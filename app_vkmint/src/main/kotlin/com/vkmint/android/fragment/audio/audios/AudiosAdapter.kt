@@ -135,13 +135,8 @@ class AudiosAdapter(
             audio.isAnimationNow = false
         }
         viewHolder.artist.text = audio.artist
-        if (!audio.isLocal && !audio.isLocalServer && Constants.DEFAULT_ACCOUNT_TYPE == AccountType.VK_ANDROID && !audio.isHLS) {
+        if (!audio.isLocal && !audio.isLocalServer && Constants.DEFAULT_ACCOUNT_TYPE == AccountType.VK_ANDROID && !audio.isHLS && audio.isHq) {
             viewHolder.quality.visibility = View.VISIBLE
-            if (audio.isHq) {
-                viewHolder.quality.setImageResource(com.vkmint.common.R.drawable.high_quality)
-            } else {
-                viewHolder.quality.setImageResource(R.drawable.low_quality)
-            }
         } else {
             viewHolder.quality.visibility = View.GONE
         }
@@ -154,7 +149,6 @@ class AudiosAdapter(
                 viewHolder.time.text = AppTextUtils.getDurationString(audio.duration)
             }
         }
-        viewHolder.lyric.visibility = if (audio.lyricsId != 0) View.VISIBLE else View.GONE
         viewHolder.isSelectedView.visibility = if (audio.isSelected) View.VISIBLE else View.GONE
         if (audio.isSelected) {
             when {
@@ -301,7 +295,6 @@ class AudiosAdapter(
         val visual: ThorVGLottieView = itemView.findViewById(R.id.item_audio_visual)
         val time: TextView = itemView.findViewById(R.id.item_audio_time)
         val saved: ImageView = itemView.findViewById(R.id.saved)
-        val lyric: ImageView = itemView.findViewById(R.id.lyric)
         val my: ImageView = itemView.findViewById(R.id.my)
         val quality: ImageView = itemView.findViewById(R.id.quality)
         val trackOption: View = itemView.findViewById(R.id.track_option)

@@ -529,14 +529,6 @@ class AudiosFragment : BaseMvpFragment<AudiosPresenter, IAudiosView>(), IAudiosV
                 false
             )
         )
-        if (audio.lyricsId != 0) menus.add(
-            OptionRequest(
-                AudioOption.get_lyrics_menu,
-                getString(R.string.get_lyrics_menu),
-                R.drawable.lyric,
-                false
-            )
-        )
         menus.add(
             OptionRequest(
                 AudioOption.bitrate_item_audio,
@@ -619,7 +611,6 @@ class AudiosFragment : BaseMvpFragment<AudiosPresenter, IAudiosView>(), IAudiosV
                     )
                 ).tryOpenWith(requireActivity())
 
-                AudioOption.get_lyrics_menu -> presenter?.fireGetLyrics(audio)
                 AudioOption.get_recommendation_by_audio -> SearchByAudioPlace(
                     accountId, audio.ownerId, audio.id
                 ).tryOpenWith(requireActivity())
@@ -683,25 +674,6 @@ class AudiosFragment : BaseMvpFragment<AudiosPresenter, IAudiosView>(), IAudiosV
                 }
             }
         }
-    }
-
-    override fun onAudioLyricsReceived(lyricText: String, audio: Audio) {
-        val title = audio.artistAndTitle
-        MaterialAlertDialogBuilder(requireActivity())
-            .setIcon(com.vkmint.common.R.drawable.dir_song)
-            .setMessage(lyricText)
-            .setTitle(title)
-            .setPositiveButton(R.string.button_ok, null)
-            .setNeutralButton(R.string.copy_text) { _, _ ->
-                val clipboard = requireActivity().getSystemService(
-                    Context.CLIPBOARD_SERVICE
-                ) as ClipboardManager?
-                val clip = ClipData.newPlainText("response", lyricText)
-                clipboard?.setPrimaryClip(clip)
-                customToast?.showToast(R.string.copied_to_clipboard)
-            }
-            .setCancelable(true)
-            .show()
     }
 
     override fun onResume() {

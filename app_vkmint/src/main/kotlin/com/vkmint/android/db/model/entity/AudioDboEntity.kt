@@ -20,7 +20,7 @@ class AudioDboEntity : DboEntity {
         private set
     var url: String? = null
         private set
-    var lyricsId = 0
+    var streamType: String? = null
         private set
     var date: Long = 0
         private set
@@ -108,8 +108,8 @@ class AudioDboEntity : DboEntity {
         return this
     }
 
-    fun setLyricsId(lyricsId: Int): AudioDboEntity {
-        this.lyricsId = lyricsId
+    fun setStreamType(streamType: String?): AudioDboEntity {
+        this.streamType = streamType
         return this
     }
 

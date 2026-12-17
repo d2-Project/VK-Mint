@@ -6,7 +6,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -14,10 +19,14 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.vkmint.android.Extra
 import com.vkmint.android.R
+import com.vkmint.android.activity.ActivityFeatures
+import com.vkmint.android.activity.ActivityUtils.supportToolbarFor
+import com.vkmint.android.activity.MainActivity
 import com.vkmint.android.fragment.audio.local.localaudioalbums.LocalAudioAlbumsFragment
 import com.vkmint.android.fragment.base.BaseMvpFragment
 import com.vkmint.android.fragment.docs.DocsUploadAdapter
 import com.vkmint.android.listener.EndlessRecyclerOnScrollListener
+import com.vkmint.android.listener.OnSectionResumeCallback
 import com.vkmint.android.listener.PicassoPauseOnScrollListener
 import com.vkmint.android.media.music.MusicPlaybackController.canPlayAfterCurrent
 import com.vkmint.android.media.music.MusicPlaybackController.currentAudio
@@ -27,6 +36,7 @@ import com.vkmint.common.modalbottomsheetdialogfragment.ModalBottomSheetDialogFr
 import com.vkmint.common.modalbottomsheetdialogfragment.OptionRequest
 import com.vkmint.android.model.Audio
 import com.vkmint.android.model.menu.options.AudioLocalOption
+import com.vkmint.android.place.Place
 import com.vkmint.android.place.PlaceFactory.getPlayerPlace
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.toColor
@@ -39,6 +49,8 @@ import com.vkmint.android.util.ViewUtils.setupSwipeRefreshLayoutWithCurrentTheme
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.common.view.MySearchView
 import com.vkmint.common.view.MySearchView.OnAdditionalButtonClickListener
+import com.vkmint.android.view.navigation.AbsNavigationView
+import kotlin.math.max
 
 class AudiosLocalFragment : BaseMvpFragment<AudiosLocalPresenter, IAudiosLocalView>(),
     MySearchView.OnQueryTextListener, DocsUploadAdapter.ActionListener,
@@ -62,6 +74,14 @@ class AudiosLocalFragment : BaseMvpFragment<AudiosLocalPresenter, IAudiosLocalVi
     private var mAudiosAdapter: AudiosLocalAdapter? = null
     private var mUploadAdapter: DocsUploadAdapter? = null
     private var mUploadRoot: View? = null
+
+    private var inTabsContainer = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        inTabsContainer = requireArguments().getBoolean(Extra.IN_TABS_CONTAINER)
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -69,6 +89,7 @@ class AudiosLocalFragment : BaseMvpFragment<AudiosLocalPresenter, IAudiosLocalVi
     ): View? {
         val root = inflater.inflate(R.layout.fragment_local_music, container, false)
         val searchView: MySearchView = root.findViewById(R.id.searchview)
+        val toolbar: Toolbar = root.findViewById(R.id.toolbar)
         searchView.setOnQueryTextListener(this)
         searchView.setRightButtonVisibility(true)
         searchView.setRightIcon(R.drawable.ic_menu_24_white)
@@ -119,6 +140,44 @@ class AudiosLocalFragment : BaseMvpFragment<AudiosLocalPresenter, IAudiosLocalVi
                 } else customToast?.showToast(R.string.audio_not_found)
             } else customToast?.showToastError(R.string.null_audio)
         }
+
+        if (!inTabsContainer) {
+            toolbar.visibility = View.VISIBLE
+            (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
+
+            if (requireActivity() is MainActivity) {
+                ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
+                    val insets =
+                        windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                    root.findViewById<View>(R.id.toolbar)?.setPadding(0, insets.top, 0, 0)
+                    WindowInsetsCompat.CONSUMED
+                }
+            } else {
+                ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
+                    val insets =
+                        windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                    val imeFixedBottom =
+                        if (windowInsets.isVisible(WindowInsetsCompat.Type.ime())) max(
+                            windowInsets.getInsets(
+                                WindowInsetsCompat.Type.ime()
+                            ).bottom, insets.bottom
+                        ) else insets.bottom
+                    root.findViewById<View>(R.id.actionbar)
+                        ?.setPadding(insets.left, 0, insets.right, 0)
+                    root.findViewById<View>(R.id.toolbar)
+                        ?.setPadding(0, insets.top, 0, 0)
+                    recyclerView.setPadding(insets.left, 0, insets.right, imeFixedBottom)
+                    (goTo.layoutParams as? CoordinatorLayout.LayoutParams)?.bottomMargin =
+                        imeFixedBottom + Utils.dp(16f)
+                    (goTo.layoutParams as? CoordinatorLayout.LayoutParams)?.rightMargin =
+                        insets.right + Utils.dp(16f)
+                    WindowInsetsCompat.CONSUMED
+                }
+            }
+        } else {
+            toolbar.visibility = View.GONE
+        }
+
         mAudiosAdapter = AudiosLocalAdapter(emptyList())
         mAudiosAdapter?.setClickListener(this)
         recyclerView.adapter = mAudiosAdapter
@@ -422,10 +481,44 @@ class AudiosLocalFragment : BaseMvpFragment<AudiosLocalPresenter, IAudiosLocalVi
         mAudiosAdapter?.onServiceBindEvent(status)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!inTabsContainer) {
+            Settings.get().ui().notifyPlaceResumed(Place.AUDIOS)
+            val actionBar = supportToolbarFor(this)
+            if (actionBar != null) {
+                actionBar.setTitle(R.string.local_audios)
+                actionBar.subtitle = null
+            }
+            if (requireActivity() is OnSectionResumeCallback) {
+                (requireActivity() as OnSectionResumeCallback).onSectionResume(AbsNavigationView.SECTION_ITEM_AUDIOS)
+            }
+            ActivityFeatures.Builder()
+                .begin()
+                .setHideNavigationMenu(false)
+                .build()
+                .apply(requireActivity())
+        }
+    }
+
     companion object {
+        fun buildArgs(accountId: Long): Bundle {
+            val args = Bundle()
+            args.putLong(Extra.ACCOUNT_ID, accountId)
+            args.putBoolean(Extra.IN_TABS_CONTAINER, false)
+            return args
+        }
+
         fun newInstance(accountId: Long): AudiosLocalFragment {
             val args = Bundle()
             args.putLong(Extra.ACCOUNT_ID, accountId)
+            args.putBoolean(Extra.IN_TABS_CONTAINER, true)
+            val fragment = AudiosLocalFragment()
+            fragment.arguments = args
+            return fragment
+        }
+
+        fun newInstance(args: Bundle): AudiosLocalFragment {
             val fragment = AudiosLocalFragment()
             fragment.arguments = args
             return fragment

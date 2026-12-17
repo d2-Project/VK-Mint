@@ -240,14 +240,14 @@ class AudioDuplicateDialog :
                     ) {
                         return null
                     }
-                    var TrackName =
+                    var trackName =
                         cursor.getString(MediaStore.MediaColumns.DISPLAY_NAME)?.replace(".mp3", "")
                             .orEmpty()
-                    var Artist = ""
-                    val arr = TrackName.split(Regex(" - ")).toTypedArray()
+                    var artist = ""
+                    val arr = trackName.split(Regex(" - ")).toTypedArray()
                     if (arr.size > 1) {
-                        Artist = arr[0]
-                        TrackName = TrackName.replace("$Artist - ", "")
+                        artist = arr[0]
+                        trackName = trackName.replace("$artist - ", "")
                     }
                     var dur =
                         cursor.getInt(MediaStore.MediaColumns.DURATION)
@@ -255,7 +255,7 @@ class AudioDuplicateDialog :
                         dur /= 1000
                     }
                     val ret = Audio().setId(data.hashCode()).setOwnerId(accountId).setDuration(dur)
-                        .setUrl(data).setTitle(TrackName).setArtist(Artist)
+                        .setUrl(data).setTitle(trackName).setArtist(artist)
                     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         ret.setThumb_image_big(data).setThumb_image_little(data)
                     } else {
@@ -273,13 +273,27 @@ class AudioDuplicateDialog :
             newAudio: Audio?,
             oldAudio: DownloadWorkUtils.DownloadInfo
         ): AudioDuplicateDialog? {
-            val oldMp3 = getAudioContent(context, oldAudio.build(), aid)
+            val oldMp3 = getAudioContent(
+                context,
+                DownloadWorkUtils.DownloadInfo(oldAudio.file, oldAudio.path, "mp3").build(),
+                aid
+            )
             val oldM4A = getAudioContent(
                 context,
                 DownloadWorkUtils.DownloadInfo(oldAudio.file, oldAudio.path, "m4a").build(),
                 aid
             )
-            val old = oldMp3 ?: oldM4A
+            val oldFlac = getAudioContent(
+                context,
+                DownloadWorkUtils.DownloadInfo(oldAudio.file, oldAudio.path, "flac").build(),
+                aid
+            )
+            val old = when {
+                oldFlac != null -> oldFlac
+                oldMp3 != null -> oldMp3
+                oldM4A != null -> oldM4A
+                else -> null
+            }
             val args = Bundle()
             args.putLong(Extra.ACCOUNT_ID, aid)
             args.putParcelable(Extra.NEW, newAudio)

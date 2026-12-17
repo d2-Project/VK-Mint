@@ -66,12 +66,14 @@ import com.vkmint.android.fragment.attachments.postcreate.PostCreateFragment
 import com.vkmint.android.fragment.attachments.postedit.PostEditFragment
 import com.vkmint.android.fragment.attachments.repost.RepostFragment
 import com.vkmint.android.fragment.audio.AudiosTabsFragment
+import com.vkmint.android.fragment.audio.audioplaylists.AudioPlaylistsFragment
 import com.vkmint.android.fragment.audio.audios.AudiosFragment
 import com.vkmint.android.fragment.audio.audiosbyartist.AudiosByArtistFragment
 import com.vkmint.android.fragment.audio.audiosrecommendation.AudiosRecommendationFragment
 import com.vkmint.android.fragment.audio.catalog_v2.listedit.CatalogV2ListEditFragment
 import com.vkmint.android.fragment.audio.catalog_v2.lists.CatalogV2ListFragment
 import com.vkmint.android.fragment.audio.catalog_v2.sections.CatalogV2SectionFragment
+import com.vkmint.android.fragment.audio.local.audioslocal.AudiosLocalFragment
 import com.vkmint.android.fragment.audio.player.AudioPlayerFragment
 import com.vkmint.android.fragment.comments.CommentsFragment
 import com.vkmint.android.fragment.communities.CommunitiesFragment
@@ -997,17 +999,17 @@ open class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks, OnSect
                         )
                         for (i in uris) {
                             val track = UploadUtils.findFileName(this, i) ?: return false
-                            var TrackName = track.replace(".mp3", "")
-                            var Artist = ""
-                            val arr = TrackName.split(Regex(" - ")).toTypedArray()
+                            var trackName = track.replace(".mp3", "")
+                            var artist = ""
+                            val arr = trackName.split(Regex(" - ")).toTypedArray()
                             if (arr.size > 1) {
-                                Artist = arr[0]
-                                TrackName = TrackName.replace("$Artist - ", "")
+                                artist = arr[0]
+                                trackName = trackName.replace("$artist - ", "")
                             }
                             val tmp = Audio().setIsLocal().setThumb_image_big(
                                 "share_$i"
                             ).setThumb_image_little("share_$i").setUrl(i.toString())
-                                .setOwnerId(mAccountId).setArtist(Artist).setTitle(TrackName)
+                                .setOwnerId(mAccountId).setArtist(artist).setTitle(trackName)
                                 .setId(i.toString().hashCode())
                             playlist.add(tmp)
                         }
@@ -1045,19 +1047,19 @@ open class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks, OnSect
                     )
                 ) {
                     val track = UploadUtils.findFileName(this, data) ?: return false
-                    var TrackName = track.replace(".mp3", "")
-                    var Artist = ""
-                    val arr = TrackName.split(Regex(" - ")).toTypedArray()
+                    var trackName = track.replace(".mp3", "")
+                    var artist = ""
+                    val arr = trackName.split(Regex(" - ")).toTypedArray()
                     if (arr.size > 1) {
-                        Artist = arr[0]
-                        TrackName = TrackName.replace("$Artist - ", "")
+                        artist = arr[0]
+                        trackName = trackName.replace("$artist - ", "")
                     }
                     val tmp =
                         Audio().setIsLocal().setThumb_image_big("share_$data")
                             .setThumb_image_little(
                                 "share_$data"
-                            ).setUrl(data.toString()).setOwnerId(mAccountId).setArtist(Artist)
-                            .setTitle(TrackName).setId(data.toString().hashCode())
+                            ).setUrl(data.toString()).setOwnerId(mAccountId).setArtist(artist)
+                            .setTitle(trackName).setId(data.toString().hashCode())
                     startForPlayList(this, ArrayList(listOf(tmp)), 0)
                     PlaceFactory.getPlayerPlace(mAccountId).tryOpenWith(this)
                     return false
@@ -1579,6 +1581,9 @@ open class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks, OnSect
                     args.getLong(Extra.OWNER_ID)
                 )
             )
+
+            Place.AUDIOS_LOCAL -> attachToFront(AudiosLocalFragment.newInstance(args))
+            Place.AUDIO_PLAYLISTS -> attachToFront(AudioPlaylistsFragment.newInstance(args))
 
             Place.MENTIONS -> attachToFront(
                 NewsfeedMentionsFragment.newInstance(

@@ -1,6 +1,7 @@
 package com.vkmint.android.api.adapters
 
 import com.vkmint.android.api.model.VKApiAudio
+import com.vkmint.android.settings.Settings
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
 import kotlinx.serialization.json.JsonElement
@@ -23,11 +24,9 @@ class AudioDtoAdapter : AbsDtoAdapter<VKApiAudio>("VKApiAudio") {
         dto.title = optString(root, "title")
         dto.duration = optInt(root, "duration")
         dto.url = optString(root, "url")
-        dto.lyrics_id = optInt(root, "lyrics_id")
         dto.date = optLong(root, "date")
         dto.genre_id = optInt(root, "genre_id")
         dto.access_key = optString(root, "access_key")
-        dto.isHq = optBoolean(root, "is_hq")
         if (hasArray(root, "main_artists")) {
             val arr = root["main_artists"]?.jsonArray
             val main_artists: HashMap<String, String> = HashMap(arr?.size.orZero())
@@ -75,6 +74,32 @@ class AudioDtoAdapter : AbsDtoAdapter<VKApiAudio>("VKApiAudio") {
                     dto.thumb_image_big = optString(thmb, "photo_300")
                     if (dto.thumb_image_very_big == null) dto.thumb_image_very_big =
                         optString(thmb, "photo_300")
+                }
+            }
+        }
+        val supportFlac = Settings.get().main().isSupport_flac
+        if (hasArray(root, "audio_streams")) {
+            var hasMp3 = false
+            val arr = root["audio_streams"]?.jsonArray
+            for (i in arr.orEmpty()) {
+                if (!checkObject(i)) {
+                    continue
+                }
+                val stream = i.jsonObject
+                val type = optString(stream, "type")
+                val url = optString(stream, "url")
+                if (supportFlac && type == "flac" && url.nonNullNoEmpty()) {
+                    dto.url = url
+                    dto.isHq = true
+                    dto.streamType = "flac"
+                    break
+                } else if (type == "mp3" && url.nonNullNoEmpty()) {
+                    dto.url = url
+                    dto.streamType = "mp3"
+                    hasMp3 = true
+                } else if (!hasMp3 && type == "aac" && url.nonNullNoEmpty()) {
+                    dto.url = url
+                    dto.streamType = "aac"
                 }
             }
         }

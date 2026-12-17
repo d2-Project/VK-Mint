@@ -9,4 +9,4 @@ interface ICatalogV2ListView : IMvpView, IErrorView {
     fun setSection(position: Int)
     fun notifyDataSetChanged()
     fun resolveLoading(visible: Boolean)
-}
+}

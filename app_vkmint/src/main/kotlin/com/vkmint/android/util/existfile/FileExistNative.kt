@@ -37,7 +37,10 @@ class FileExistNative : AbsFileExist {
         val locale = Utils.appLocale
         audios.source().buffer().use { buffered ->
             kJson.forEachJsonArrayString(buffered) {
-                RemoteAudios.insert(it.lowercase(locale))
+                val value = it.lowercase(locale).substringBeforeLast(".")
+                if (value.isNotEmpty()) {
+                    RemoteAudios.insert(value)
+                }
             }
         }
     }
@@ -77,6 +80,10 @@ class FileExistNative : AbsFileExist {
         CachedAudios.insert(file.lowercase(Utils.appLocale))
     }
 
+    override fun removeAudio(file: String) {
+        CachedAudios.delete(file.lowercase(Utils.appLocale))
+    }
+
     override fun addPhoto(file: String) {
         CachedPhotos.insert(file.lowercase(Utils.appLocale))
     }
@@ -97,7 +104,12 @@ class FileExistNative : AbsFileExist {
             CachedAudios.clear()
             val locale = Utils.appLocale
             for (u in file_list) {
-                if (u.isFile) CachedAudios.insert(u.name.lowercase(locale))
+                if (u.isFile) {
+                    val nameOnly = u.nameWithoutExtension.lowercase(locale)
+                    if (nameOnly.isNotEmpty()) {
+                        CachedAudios.insert(nameOnly)
+                    }
+                }
             }
             emit(true)
         }

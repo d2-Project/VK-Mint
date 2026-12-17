@@ -162,7 +162,7 @@ class AudiosRecommendationPresenter(
 
     fun getAudioPos(audio: Audio?): Int {
         if (audios.isNotEmpty() && audio != null) {
-            for ((pos, i) in audios.withIndex()) {
+            for ([pos, i] in audios.withIndex()) {
                 if (i.id == audio.id && i.ownerId == audio.ownerId) {
                     i.isAnimationNow = true
                     view?.notifyItemChanged(
@@ -331,28 +331,6 @@ class AudiosRecommendationPresenter(
                     view?.showThrowable(it)
                 }
             })
-    }
-
-    fun fireGetLyrics(audio: Audio) {
-        loadingNow = true
-        resolveRefreshingView()
-
-        appendJob(
-            audioInteractor.getLyrics(accountId, audio)
-                .fromIOToMain({
-                    loadingNow = false
-                    resolveRefreshingView()
-
-                    view?.onAudioLyricsReceived(
-                        it,
-                        audio
-                    )
-                }) {
-                    loadingNow = false
-                    resolveRefreshingView()
-
-                    view?.showThrowable(it)
-                })
     }
 
     fun firePrepareDownload(position: Int, audio: Audio) {

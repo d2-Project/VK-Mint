@@ -30,7 +30,6 @@ import com.vkmint.android.listener.OnSectionResumeCallback
 import com.vkmint.android.place.Place
 import com.vkmint.android.place.PlaceFactory.getAudiosTabsSearchPlace
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.AppPerms
 import com.vkmint.android.util.Utils.createPageTransform
 import com.vkmint.android.view.navigation.AbsNavigationView
 
@@ -95,7 +94,6 @@ class AudiosTabsFragment : BaseFragment(), MenuProvider {
                     VKApiAudio.Genre.getTitleByGenre(requireActivity(), fid)
             }
         }.attach()
-        AppPerms.ignoreBattery(requireActivity())
     }
 
     internal fun CreateAudiosFragment(option_menu: Int): Fragment {

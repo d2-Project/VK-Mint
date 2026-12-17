@@ -42,13 +42,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y wget unzip patch diffutils nasm make
 
-      - name: Install Android NDK 30 / CMake 4.1.2 / SDK 37.2
+      - name: Install Android NDK 31 / CMake 4.1.2 / SDK 37.2
         shell: bash
         run: |
           SDKMGR="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -r | head -n 1)"
           echo "Using sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" "ndk;30.0.16248370" "cmake;4.1.2" "build-tools;37.0.0" "platforms;android-37.2"
+          "$SDKMGR" "ndk;31.0.16996043" "cmake;4.1.2" "build-tools;37.0.0" "platforms;android-37.2"
           mkdir -p "$HOME/Android"
           ln -sfn "$ANDROID_HOME" "$HOME/Android/Sdk"
 

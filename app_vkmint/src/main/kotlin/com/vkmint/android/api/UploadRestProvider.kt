@@ -2,7 +2,6 @@ package com.vkmint.android.api
 
 import android.annotation.SuppressLint
 import com.vkmint.android.Constants
-import com.vkmint.android.UserAgentTool
 import com.vkmint.android.api.HttpLoggerAndParser.toRequestBuilder
 import com.vkmint.android.api.HttpLoggerAndParser.vkHeader
 import com.vkmint.android.api.interfaces.providers.IUploadRestProvider
@@ -57,7 +56,9 @@ class UploadRestProvider(private val proxySettings: IProxySettings) : IUploadRes
                         auth = false,
                         noCache = true
                     ).addHeader(
-                        "User-Agent", UserAgentTool.USER_AGENT_CURRENT_ACCOUNT
+                        "Origin", Constants.WEB_ORIGIN
+                    ).addHeader(
+                        "Referer", Constants.WEB_REFERER
                     ).build()
                 chain.proceed(request)
             })

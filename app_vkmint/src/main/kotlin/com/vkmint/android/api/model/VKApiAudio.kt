@@ -42,14 +42,10 @@ class VKApiAudio
     var duration = 0
 
     /**
-     * Link to mp3 or hls.
+     * Link to mp3, flac, aac or hls.
      */
     var url: String? = null
-
-    /**
-     * ID of the lyrics (if available) of the audio file.
-     */
-    var lyrics_id = 0
+    var streamType: String? = null
 
     var date: Long = 0
 

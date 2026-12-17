@@ -42,7 +42,6 @@ import com.vkmint.android.place.Place
 import com.vkmint.android.place.PlaceFactory
 import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.AppPerms
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
 import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
@@ -72,7 +71,6 @@ class CatalogV2ListFragment : BaseMvpFragment<CatalogV2ListPresenter, ICatalogV2
         if (isMain() || requireArguments().getString(Extra.ARTIST).nonNullNoEmpty()) {
             requireActivity().addMenuProvider(this, viewLifecycleOwner)
         }
-        AppPerms.ignoreBattery(requireActivity())
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {

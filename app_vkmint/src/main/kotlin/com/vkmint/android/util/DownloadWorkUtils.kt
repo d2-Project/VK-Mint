@@ -215,26 +215,38 @@ object DownloadWorkUtils {
     }
 
     private fun track_file_exist(context: Context, file: DownloadInfo, sub: Boolean = false): Int {
-        val file_name = file.buildFilename()
-        val Temp = File(file.build())
-        if (Temp.exists()) {
-            if (Temp.setLastModified(System.currentTimeMillis())) {
-                context.sendBroadcast(
-                    @Suppress("deprecation")
-                    Intent(
-                        Intent.ACTION_MEDIA_SCANNER_SCAN_FILE,
-                        Uri.fromFile(Temp)
-                    )
-                )
-            }
-            return 1
-        }
-        if (MusicPlaybackController.tracksExist.isExistRemoteAudio(file_name)) {
+        if (MusicPlaybackController.tracksExist.isExistRemoteAudio(file.file)) {
             return 2
         }
         if (!sub) {
-            val tmp = DownloadInfo(file.file, file.path, "m4a")
-            return track_file_exist(context, tmp, true)
+            var tmp = DownloadInfo(file.file, file.path, "m4a")
+            var ret = track_file_exist(context, tmp, true)
+            if (ret == 0) {
+                tmp = DownloadInfo(file.file, file.path, "mp3")
+                ret = track_file_exist(context, tmp, true)
+                if (ret == 0) {
+                    tmp = DownloadInfo(file.file, file.path, "flac")
+                    return track_file_exist(context, tmp, true)
+                } else {
+                    return ret
+                }
+            } else {
+                return ret
+            }
+        } else {
+            val tmpFile = File(file.build())
+            if (tmpFile.exists()) {
+                if (tmpFile.setLastModified(System.currentTimeMillis())) {
+                    context.sendBroadcast(
+                        @Suppress("deprecation")
+                        Intent(
+                            Intent.ACTION_MEDIA_SCANNER_SCAN_FILE,
+                            Uri.fromFile(tmpFile)
+                        )
+                    )
+                }
+                return 1
+            }
         }
         return 0
     }
@@ -243,26 +255,24 @@ object DownloadWorkUtils {
         if (audio.isLocal) {
             return 1
         }
-        var exist = MusicPlaybackController.tracksExist.isExistAllAudio(
+        return MusicPlaybackController.tracksExist.isExistAllAudio(
             makeLegalFilename(
                 audio.artist + " - " + audio.title,
-                "mp3"
+                null
             )
         )
-        if (exist <= 0) {
-            exist = MusicPlaybackController.tracksExist.isExistAllAudio(
-                makeLegalFilename(
-                    audio.artist + " - " + audio.title,
-                    "m4a"
-                )
-            )
-        }
-        return exist
     }
 
     fun GetLocalTrackLink(audio: Audio): String? {
         if (audio.url?.contains("file://") == true || audio.url?.contains("content://") == true)
             return audio.url
+        val fileFlac = File(
+            (Settings.get()
+                .main().musicDir + "/" + makeLegalFilename(
+                audio.artist + " - " + audio.title,
+                "flac"
+            ))
+        )
         val fileMp3 = File(
             (Settings.get()
                 .main().musicDir + "/" + makeLegalFilename(
@@ -277,8 +287,12 @@ object DownloadWorkUtils {
                 "m4a"
             ))
         )
-
-        return (if (!fileMp3.exists()) fileM4A.toUri() else fileMp3.toUri()).toString()
+        return when {
+            fileFlac.exists() -> fileFlac.toUri().toString()
+            fileMp3.exists() -> fileMp3.toUri().toString()
+            fileM4A.exists() -> fileM4A.toUri().toString()
+            else -> null
+        }
     }
 
     fun doSyncRemoteAudio(context: Context) {
@@ -478,13 +492,20 @@ object DownloadWorkUtils {
         if (audio.url.nonNullNoEmpty() && (audio.url?.contains("file://") == true || audio.url?.contains(
                 "content://"
             ) == true)
-        )
+        ) {
             return 3
+        }
+
+        val extResult = when (audio.streamType) {
+            "aac" -> "m4a"
+            "flac" -> "m4a"
+            else -> "mp3"
+        }
 
         val result_filename = DownloadInfo(
             makeLegalFilename(audio.artist + " - " + audio.title, null),
             Settings.get().main().musicDir,
-            "mp3"
+            extResult
         )
         CheckDirectory(result_filename.path)
         val download_status = track_file_exist(context, result_filename)
@@ -505,12 +526,30 @@ object DownloadWorkUtils {
                 dialog
             ) { _, result ->
                 if (!result.getBoolean(Extra.TYPE)) {
-                    if (File(result_filename.build()).delete()) {
-                        doDownloadAudio(context, audio, account_id, false, isLocal)
-                    }
-                } else {
-                    doDownloadAudio(context, audio, account_id, true, isLocal)
+                    File(
+                        DownloadInfo(
+                            result_filename.file,
+                            result_filename.path,
+                            "m4a"
+                        ).build()
+                    ).delete()
+                    File(
+                        DownloadInfo(
+                            result_filename.file,
+                            result_filename.path,
+                            "mp3"
+                        ).build()
+                    ).delete()
+                    File(
+                        DownloadInfo(
+                            result_filename.file,
+                            result_filename.path,
+                            "flac"
+                        ).build()
+                    ).delete()
+                    MusicPlaybackController.tracksExist.removeAudio(result_filename.file)
                 }
+                doDownloadAudio(context, audio, account_id, true, isLocal)
             }
 
             dialog.show(context.supportFragmentManager, "audio_duplicates")
@@ -541,10 +580,16 @@ object DownloadWorkUtils {
     }
 
     fun makeDownloadRequestAudio(audio: Audio, account_id: Long): OneTimeWorkRequest {
+        val extResult = when (audio.streamType) {
+            "aac" -> "m4a"
+            "flac" -> "m4a"
+            else -> "mp3"
+        }
+
         val result_filename = DownloadInfo(
             makeLegalFilename(audio.artist + " - " + audio.title, null),
             Settings.get().main().musicDir,
-            "mp3"
+            extResult
         )
         val downloadWork = OneTimeWorkRequest.Builder(TrackDownloadWorker::class)
         val data = Data.Builder()
@@ -623,7 +668,7 @@ object DownloadWorkUtils {
                 if (!M3U8(url, file_u.build()).run()) {
                     throw Exception("M3U8 error download")
                 }
-                val unpackResult = TSDemuxer.unpackNative(file_u.build(), file)
+                val unpackResult = TSDemuxer.unpack(file_u.build(), file)
                 if (unpackResult <= 0) {
                     throw Exception("Error TSDemuxer")
                 }
@@ -951,9 +996,6 @@ object DownloadWorkUtils {
     class TrackDownloadWorker(context: Context, workerParams: WorkerParameters) :
         DefaultDownloadWorker(context, workerParams) {
         override fun doWork(): Result {
-            if (!FenrirNative.isNativeLoaded) {
-                return Result.failure()
-            }
             val file_v = DownloadInfo(
                 inputData.getString(ExtraDwn.FILE)!!,
                 inputData.getString(ExtraDwn.DIR)!!, inputData.getString(ExtraDwn.EXT)!!
@@ -989,6 +1031,13 @@ object DownloadWorkUtils {
                 true, "audio"
             )
             if (ret) {
+                if (FenrirNative.isNativeLoaded && audio.streamType == "flac" && TSDemuxer.repackAudioFlac(
+                        file_v.build(),
+                        DownloadInfo(file_v.file, file_v.path, "flac").build()
+                    )
+                ) {
+                    file_v.setExt("flac")
+                }
                 val cover =
                     Utils.firstNonEmptyString(
                         audio.thumb_image_very_big,
@@ -1003,42 +1052,55 @@ object DownloadWorkUtils {
                             val pathAudio = file_v.build()
                             val pathCover = cover_file.build()
                             var ifGenre: String? = null
-                            val commentText = if (audio.lyricsId != 0) {
-                                val LyricString: String? = InteractorFactory.audio
-                                    .getLyrics(account_id, audio).syncSingleSafe()
-                                if (LyricString.isNullOrEmpty()) {
-                                    Audio.AudioCommentTag(audio.ownerId, audio.id).toText()
-                                } else {
-                                    Audio.AudioCommentTag(audio.ownerId, audio.id, LyricString)
-                                        .toText()
-                                }
-                            } else {
+                            val lyricString: String? = InteractorFactory.audio
+                                .getLyrics(account_id, audio).syncSingleSafe()
+                            val commentText = if (lyricString.isNullOrEmpty()) {
                                 Audio.AudioCommentTag(audio.ownerId, audio.id).toText()
+                            } else {
+                                Audio.AudioCommentTag(audio.ownerId, audio.id, lyricString)
+                                    .toText()
                             }
                             if (audio.genreByID3 != 0) {
                                 ifGenre = audio.genreByID3.toString()
                             }
-                            if (file_v.ext == "m4a") {
-                                updated_tag = FileUtils.videoTagModify(
-                                    pathAudio,
-                                    pathCover,
-                                    audio.title,
-                                    audio.artist,
-                                    audio.album_title,
-                                    ifGenre,
-                                    commentText
-                                )
-                            } else {
-                                updated_tag = FileUtils.audioTagModify(
-                                    pathAudio,
-                                    pathCover,
-                                    "image/jpg",
-                                    audio.title,
-                                    audio.artist,
-                                    audio.album_title,
-                                    ifGenre,
-                                    commentText
-                                )
+                            when (file_v.ext) {
+                                "m4a" -> {
+                                    updated_tag = FileUtils.mp4TagModify(
+                                        pathAudio,
+                                        pathCover,
+                                        audio.title,
+                                        audio.artist,
+                                        audio.album_title,
+                                        ifGenre,
+                                        commentText
+                                    )
+                                }
+
+                                "flac" -> {
+                                    updated_tag = FileUtils.flacTagModify(
+                                        pathAudio,
+                                        pathCover,
+                                        "image/jpg",
+                                        audio.title,
+                                        audio.artist,
+                                        audio.album_title,
+                                        ifGenre,
+                                        commentText
+                                    )
+                                }
+
+                                else -> {
+                                    updated_tag = FileUtils.mpegTagModify(
+                                        pathAudio,
+                                        pathCover,
+                                        "image/jpg",
+                                        audio.title,
+                                        audio.artist,
+                                        audio.album_title,
+                                        ifGenre,
+                                        commentText
+                                    )
+                                }
                             }
                             File(pathCover).delete()
                             applicationContext.sendBroadcast(
@@ -1112,7 +1174,7 @@ object DownloadWorkUtils {
                     NotificationHelper.NOTIFICATION_DOWNLOAD,
                     NotificationHelper.NOTIFICATION_DOWNLOADING
                 )
-                MusicPlaybackController.tracksExist.addAudio(file_v.buildFilename())
+                MusicPlaybackController.tracksExist.addAudio(file_v.file)
                 inMainThread {
                     CustomToast.createCustomToast(applicationContext, null)
                         ?.showToastBottom(if (updated_tag) R.string.tag_modified else R.string.saved)

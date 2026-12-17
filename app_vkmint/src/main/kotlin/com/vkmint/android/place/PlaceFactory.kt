@@ -17,10 +17,12 @@ import com.vkmint.android.fragment.PreferencesFragment
 import com.vkmint.android.fragment.accounts.processauthcode.ProcessAuthCodeFragment
 import com.vkmint.android.fragment.attachments.postcreate.PostCreateFragment
 import com.vkmint.android.fragment.attachments.repost.RepostFragment
+import com.vkmint.android.fragment.audio.audioplaylists.AudioPlaylistsFragment
 import com.vkmint.android.fragment.audio.audios.AudiosFragment
 import com.vkmint.android.fragment.audio.audiosbyartist.AudiosByArtistFragment
 import com.vkmint.android.fragment.audio.catalog_v2.lists.CatalogV2ListFragment
 import com.vkmint.android.fragment.audio.catalog_v2.sections.CatalogV2SectionFragment
+import com.vkmint.android.fragment.audio.local.audioslocal.AudiosLocalFragment
 import com.vkmint.android.fragment.audio.player.AudioPlayerFragment
 import com.vkmint.android.fragment.comments.CommentsFragment
 import com.vkmint.android.fragment.communities.communitycontrol.communitymembers.CommunityMembersFragment
@@ -584,6 +586,19 @@ object PlaceFactory {
     fun getAudiosPlace(accountId: Long, ownerId: Long): Place {
         return Place(Place.AUDIOS).withLongExtra(Extra.ACCOUNT_ID, accountId)
             .withLongExtra(Extra.OWNER_ID, ownerId)
+    }
+
+    fun getAudiosLocalPlace(accountId: Long): Place {
+        return Place(Place.AUDIOS_LOCAL).setArguments(AudiosLocalFragment.buildArgs(accountId))
+    }
+
+    fun getAudioPlaylistsPlace(accountId: Long, ownerId: Long): Place {
+        return Place(Place.AUDIO_PLAYLISTS).setArguments(
+            AudioPlaylistsFragment.buildArgs(
+                accountId,
+                ownerId
+            )
+        )
     }
 
     fun getShortLinks(accountId: Long): Place {

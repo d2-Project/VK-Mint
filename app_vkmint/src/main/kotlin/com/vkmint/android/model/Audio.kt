@@ -30,7 +30,7 @@ class Audio : AbsModel {
         private set
     var url: String? = null
         private set
-    var lyricsId = 0
+    var streamType: String? = null
         private set
     var date: Long = 0
         private set
@@ -74,7 +74,7 @@ class Audio : AbsModel {
         title = parcel.readString()
         duration = parcel.readInt()
         url = parcel.readString()
-        lyricsId = parcel.readInt()
+        streamType = parcel.readString()
         date = parcel.readLong()
         albumId = parcel.readInt()
         album_owner_id = parcel.readLong()
@@ -137,7 +137,7 @@ class Audio : AbsModel {
         parcel.writeString(title)
         parcel.writeInt(duration)
         parcel.writeString(url)
-        parcel.writeInt(lyricsId)
+        parcel.writeString(streamType)
         parcel.writeLong(date)
         parcel.writeInt(albumId)
         parcel.writeLong(album_owner_id)
@@ -209,6 +209,11 @@ class Audio : AbsModel {
         return this
     }
 
+    fun setStreamType(streamType: String?): Audio {
+        this.streamType = streamType
+        return this
+    }
+
     val isHLS: Boolean
         get() = url?.contains(".m3u8") == true
 
@@ -239,11 +244,6 @@ class Audio : AbsModel {
 
     fun setAlbum_access_key(album_access_key: String?): Audio {
         this.album_access_key = album_access_key
-        return this
-    }
-
-    fun setLyricsId(lyricsId: Int): Audio {
-        this.lyricsId = lyricsId
         return this
     }
 

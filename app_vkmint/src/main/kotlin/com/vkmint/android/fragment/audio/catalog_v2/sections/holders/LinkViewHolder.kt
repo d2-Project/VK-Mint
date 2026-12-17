@@ -12,6 +12,7 @@ import com.vkmint.android.link.LinkHelper.openUrl
 import com.vkmint.android.model.AbsModel
 import com.vkmint.android.model.catalog_v2_audio.CatalogV2Link
 import com.vkmint.android.picasso.PicassoInstance
+import com.vkmint.android.place.PlaceFactory
 import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Utils
@@ -69,13 +70,35 @@ class LinkViewHolder(itemView: View) : IViewHolder(itemView) {
         }
         itemView.setOnClickListener {
             if (itemView.context is Activity) {
-                openUrl(
-                    itemView.context as Activity,
-                    Settings.get().accounts().current,
-                    item.url
-                )
+                when {
+                    PATTERN_CATALOG_V2_SAVED.containsMatchIn(item.url.orEmpty()) -> {
+                        val accountId = Settings.get().accounts().current
+                        PlaceFactory.getAudiosLocalPlace(accountId).tryOpenWith(itemView.context)
+                    }
+
+                    PATTERN_CATALOG_V2_MY_PLAYLIST.containsMatchIn(item.url.orEmpty()) -> {
+                        val accountId = Settings.get().accounts().current
+                        PlaceFactory.getAudioPlaylistsPlace(accountId, accountId)
+                            .tryOpenWith(itemView.context)
+                    }
+
+                    else -> {
+                        openUrl(
+                            itemView.context as Activity,
+                            Settings.get().accounts().current,
+                            item.url
+                        )
+                    }
+                }
             }
         }
+    }
+
+    companion object {
+        private val PATTERN_CATALOG_V2_MY_PLAYLIST: Regex =
+            Regex("vk\\.(?:ru|com|me)(?:/|)audio(?:/|)\\?catalog=(my_playlists|my_albums)")
+        private val PATTERN_CATALOG_V2_SAVED: Regex =
+            Regex("vk\\.(?:ru|com|me)(?:/|)audio_offline")
     }
 
     class Fabric : ViewHolderFabric {

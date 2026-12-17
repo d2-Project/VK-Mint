@@ -413,17 +413,29 @@ class AudiosLocalPresenter(accountId: Long, savedInstanceState: Bundle?) :
                 if (cursor.moveToFirst()) cursor.getString(MediaStore.MediaColumns.DATA) else null
             }
             if (fl.nonNullNoEmpty()) {
-                if (fl.contains(".m4a")) {
-                    if (FileUtils.videoTagStrip(fl)) {
-                        emit(true)
-                    } else {
-                        throw Throwable("Can't strip metadata")
+                when {
+                    fl.contains(".m4a") -> {
+                        if (FileUtils.mp4TagStrip(fl)) {
+                            emit(true)
+                        } else {
+                            throw Throwable("Can't strip metadata")
+                        }
                     }
-                } else {
-                    if (FileUtils.audioTagStrip(fl)) {
-                        emit(true)
-                    } else {
-                        throw Throwable("Can't strip metadata")
+
+                    fl.contains(".flac") -> {
+                        if (FileUtils.flacTagStrip(fl)) {
+                            emit(true)
+                        } else {
+                            throw Throwable("Can't strip metadata")
+                        }
+                    }
+
+                    else -> {
+                        if (FileUtils.mpegTagStrip(fl)) {
+                            emit(true)
+                        } else {
+                            throw Throwable("Can't strip metadata")
+                        }
                     }
                 }
             } else {

@@ -200,16 +200,16 @@ internal class LocalMediaStorage(mRepositoryContext: AppStorages) : AbsStorage(m
             emit(albums)
         }
 
-    override fun getOldThumbnail(@Content_Local type: Int, content_Id: Long): Bitmap? {
+    override fun getOldThumbnail(@Content_Local type: Int, contentId: Long): Bitmap? {
         if (type == Content_Local.PHOTO) {
             @Suppress("deprecation")
             return MediaStore.Images.Thumbnails.getThumbnail(
                 context.contentResolver,
-                content_Id, MediaStore.Images.Thumbnails.MINI_KIND, null
+                contentId, MediaStore.Images.Thumbnails.MINI_KIND, null
             )
         } else if (type == Content_Local.AUDIO) {
             val oo =
-                ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, content_Id)
+                ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, contentId)
             return try {
                 MediaMetadataRetriever().useCompat { mediaMetadataRetriever ->
                     mediaMetadataRetriever.setDataSource(context, oo)
@@ -232,7 +232,7 @@ internal class LocalMediaStorage(mRepositoryContext: AppStorages) : AbsStorage(m
         @Suppress("deprecation")
         return MediaStore.Video.Thumbnails.getThumbnail(
             context.contentResolver,
-            content_Id, MediaStore.Video.Thumbnails.MINI_KIND, null
+            contentId, MediaStore.Video.Thumbnails.MINI_KIND, null
         )
     }
 
@@ -284,14 +284,14 @@ internal class LocalMediaStorage(mRepositoryContext: AppStorages) : AbsStorage(m
             ) {
                 return null
             }
-            var TrackName =
+            var trackName =
                 cursor.getString(MediaStore.MediaColumns.DISPLAY_NAME)?.replace(".mp3", "")
                     .orEmpty()
-            var Artist = ""
-            val arr = TrackName.split(Regex(" - ")).toTypedArray()
+            var artist = ""
+            val arr = trackName.split(Regex(" - ")).toTypedArray()
             if (arr.size > 1) {
-                Artist = arr[0]
-                TrackName = TrackName.replace("$Artist - ", "")
+                artist = arr[0]
+                trackName = trackName.replace("$artist - ", "")
             }
             var dur = cursor.getInt(MediaStore.MediaColumns.DURATION)
             if (dur != 0) {
@@ -299,7 +299,7 @@ internal class LocalMediaStorage(mRepositoryContext: AppStorages) : AbsStorage(m
             }
             return Audio().setIsLocal().setId(data.hashCode()).setOwnerId(accountId)
                 .setDuration(dur)
-                .setUrl(data).setTitle(TrackName).setArtist(Artist).setThumb_image_big(data)
+                .setUrl(data).setTitle(trackName).setArtist(artist).setThumb_image_big(data)
                 .setThumb_image_little(data)
         }
     }

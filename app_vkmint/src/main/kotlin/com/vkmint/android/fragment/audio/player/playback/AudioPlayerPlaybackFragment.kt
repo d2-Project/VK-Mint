@@ -343,7 +343,7 @@ class AudioPlayerPlaybackFragment :
                 false
             )
         )
-        if (audio.lyricsId != 0) menus.add(
+        menus.add(
             OptionRequest(
                 AudioOption.get_lyrics_menu,
                 getString(R.string.get_lyrics_menu),
