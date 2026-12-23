@@ -50,7 +50,7 @@ class UploadRestProvider(private val mainSettings: ISettings.IMainSettings) : IU
         val localSettings = mainSettings.localServer
         val builder: OkHttpClient.Builder = OkHttpClient.Builder()
             .readTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
-            .connectTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
+            .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
             .callTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
             .addInterceptor(Interceptor { chain ->

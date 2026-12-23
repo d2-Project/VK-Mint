@@ -49,6 +49,7 @@ import com.vkmint.android.util.hls.M3U8
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.msgpack.MsgPack
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.BufferedInputStream
 import java.io.File
@@ -296,10 +297,18 @@ object DownloadWorkUtils {
     }
 
     fun doSyncRemoteAudio(context: Context) {
-        val url =
-            Settings.get()
-                .main().localServer.url + "/method/audio.dumplist?password=" + Settings.get()
-                .main().localServer.password
+        val localServer = Settings.get().main().localServer
+        val baseUrl = (localServer.url + "/method/audio.dumplist").toHttpUrlOrNull()
+        val hasPassword = localServer.password.nonNullNoEmpty()
+        val url = if (baseUrl != null) {
+            baseUrl.newBuilder().apply {
+                if (hasPassword) {
+                    addQueryParameter("password", localServer.password)
+                }
+            }.build().toString()
+        } else {
+            return
+        }
         val result_filename = DownloadInfo(
             "local_server_audio_list",
             Settings.get().main().musicDir,
@@ -311,7 +320,7 @@ object DownloadWorkUtils {
             Temp.delete()
         }
         try {
-            if (!Settings.get().main().isUse_internal_downloader) {
+            if (!hasPassword && !Settings.get().main().isUse_internal_downloader) {
                 toExternalDownloader(context, url, result_filename)
             } else {
                 toDefaultInternalDownloader(context, url, result_filename, "json")
@@ -409,8 +418,6 @@ object DownloadWorkUtils {
             } else {
                 toDefaultInternalDownloader(context, link, result_filename, "sticker")
             }
-            Utils.getCachedMyStickers()
-                .add(0, Sticker.LocalSticker(result_filename.build(), sticker.isAnimated))
         } catch (e: Exception) {
             CustomToast.createCustomToast(context, null)
                 ?.showToastThrowable(e)
@@ -670,6 +677,7 @@ object DownloadWorkUtils {
                 }
                 val unpackResult = TSDemuxer.unpack(file_u.build(), file)
                 if (unpackResult <= 0) {
+                    File(file_u.build()).delete()
                     throw Exception("Error TSDemuxer")
                 }
                 File(file_u.build()).delete()
@@ -754,89 +762,87 @@ object DownloadWorkUtils {
                     val request: Request = Request.Builder()
                         .url(url)
                         .build()
-                    val response = builder.build().newCall(request).execute()
-                    if (!response.isSuccessful) {
-                        throw Exception(
-                            "Server return " + response.code +
-                                    " " + response.message
-                        )
-                    }
-                    val bfr = response.body.byteStream()
-                    val input = BufferedInputStream(bfr)
-                    val data = ByteArray(80 * 1024)
-                    var bufferLength: Int
-                    var downloadedSize = 0L
-                    var cntlength = response.header("Content-Length")
-                    if (cntlength.isNullOrEmpty()) {
-                        cntlength = response.header("Compressed-Content-Length")
-                    }
-                    var totalSize = 0L
-
-                    @Suppress("UNUSED_VARIABLE")
-                    var currentProgress = -1
-
-                    if (cntlength.nonNullNoEmpty()) {
-                        totalSize = cntlength.toLong()
-                        if (totalSize <= 0L) {
-                            totalSize = 0L
-                        } else {
-                            mBuilder.setContentText(
-                                applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
-                                    totalSize
-                                ) + "]"
-                            )
-                            mBuilder.setStyle(
-                                NotificationCompat.BigTextStyle().bigText(
-                                    applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
-                                        totalSize
-                                    ) + "]"
-                                )
-                            )
-                            show_notification(
-                                mBuilder,
-                                NotificationHelper.NOTIFICATION_DOWNLOADING,
-                                null
+                    val call = builder.build().newCall(request)
+                    call.execute().use { response ->
+                        if (!response.isSuccessful) {
+                            throw Exception(
+                                "Server return " + response.code +
+                                        " " + response.message
                             )
                         }
-                    }
-                    while (input.read(data).also { bufferLength = it } != -1) {
-                        if (isStopped) {
+                        BufferedInputStream(response.body.byteStream()).use { input ->
+                            val data = ByteArray(80 * 1024)
+                            var bufferLength: Int
+                            var downloadedSize = 0L
+                            var cntlength = response.header("Content-Length")
+                            if (cntlength.isNullOrEmpty()) {
+                                cntlength = response.header("Compressed-Content-Length")
+                            }
+                            var totalSize = 0L
+
+                            @Suppress("UNUSED_VARIABLE")
+                            var currentProgress = -1
+
+                            if (cntlength.nonNullNoEmpty()) {
+                                totalSize = cntlength.toLongOrNull() ?: 0L
+                                if (totalSize <= 0L) {
+                                    totalSize = 0L
+                                } else {
+                                    mBuilder.setContentText(
+                                        applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
+                                            totalSize
+                                        ) + "]"
+                                    )
+                                    mBuilder.setStyle(
+                                        NotificationCompat.BigTextStyle().bigText(
+                                            applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
+                                                totalSize
+                                            ) + "]"
+                                        )
+                                    )
+                                    show_notification(
+                                        mBuilder,
+                                        NotificationHelper.NOTIFICATION_DOWNLOADING,
+                                        null
+                                    )
+                                }
+                            }
+                            while (input.read(data).also { bufferLength = it } != -1) {
+                                if (isStopped) {
+                                    call.cancel()
+                                    output.flush()
+                                    File(file).delete()
+                                    if (AppPerms.hasNotificationPermissionSimple(context)) {
+                                        mNotifyManager.cancel(
+                                            id.toString(),
+                                            NotificationHelper.NOTIFICATION_DOWNLOADING
+                                        )
+                                    }
+                                    return false
+                                }
+                                output.write(data, 0, bufferLength)
+                                downloadedSize += bufferLength
+                                if (totalSize > 0L) {
+                                    val tmpProgress =
+                                        (downloadedSize.toDouble() / totalSize * 100).toInt()
+                                    if (currentProgress != tmpProgress) {
+                                        currentProgress = tmpProgress
+                                        mBuilder.setProgress(
+                                            100, currentProgress,
+                                            false
+                                        )
+                                        mBuilder.setContentTitle(applicationContext.getString(R.string.downloading) + " " + currentProgress.toString() + "%")
+                                        show_notification(
+                                            mBuilder,
+                                            NotificationHelper.NOTIFICATION_DOWNLOADING,
+                                            null
+                                        )
+                                    }
+                                }
+                            }
                             output.flush()
-                            output.close()
-                            input.close()
-                            File(file).delete()
-                            if (AppPerms.hasNotificationPermissionSimple(context)) {
-                                mNotifyManager.cancel(
-                                    id.toString(),
-                                    NotificationHelper.NOTIFICATION_DOWNLOADING
-                                )
-                            }
-                            response.close()
-                            return false
-                        }
-                        output.write(data, 0, bufferLength)
-                        downloadedSize += bufferLength
-                        if (totalSize > 0L) {
-                            val tmpProgress = (downloadedSize.toDouble() / totalSize * 100).toInt()
-                            if (currentProgress != tmpProgress) {
-                                currentProgress = tmpProgress
-                                mBuilder.setProgress(
-                                    100, currentProgress,
-                                    false
-                                )
-                                mBuilder.setContentTitle(applicationContext.getString(R.string.downloading) + " " + currentProgress.toString() + "%")
-                                show_notification(
-                                    mBuilder,
-                                    NotificationHelper.NOTIFICATION_DOWNLOADING,
-                                    null
-                                )
-                            }
                         }
                     }
-                    output.flush()
-                    output.close()
-                    input.close()
-                    response.close()
                     if (UseMediaScanner) {
                         applicationContext.sendBroadcast(
                             @Suppress("deprecation")
@@ -848,6 +854,9 @@ object DownloadWorkUtils {
                     }
                     if (type == "photo") {
                         MusicPlaybackController.tracksExist.addPhoto(file_v.buildFilename())
+                    } else if (type == "sticker") {
+                        Utils.getCachedMyStickers()
+                            .add(0, Sticker.LocalSticker(file_v.build(), file_v.ext == "json"))
                     }
                 }
             } catch (e: Exception) {
@@ -1045,79 +1054,80 @@ object DownloadWorkUtils {
                         audio.thumb_image_little
                     )
                 var updated_tag = false
-                if (needCover && cover.nonNullNoEmpty()) {
+                if (needCover) {
                     val cover_file = DownloadInfo(file_v.file, file_v.path, "jpg")
-                    if (doDownload(cover, cover_file, false, "cover")) {
-                        try {
-                            val pathAudio = file_v.build()
-                            val pathCover = cover_file.build()
-                            var ifGenre: String? = null
-                            val lyricString: String? = InteractorFactory.audio
-                                .getLyrics(account_id, audio).syncSingleSafe()
-                            val commentText = if (lyricString.isNullOrEmpty()) {
-                                Audio.AudioCommentTag(audio.ownerId, audio.id).toText()
-                            } else {
-                                Audio.AudioCommentTag(audio.ownerId, audio.id, lyricString)
-                                    .toText()
-                            }
-                            if (audio.genreByID3 != 0) {
-                                ifGenre = audio.genreByID3.toString()
-                            }
-                            when (file_v.ext) {
-                                "m4a" -> {
-                                    updated_tag = FileUtils.mp4TagModify(
-                                        pathAudio,
-                                        pathCover,
-                                        audio.title,
-                                        audio.artist,
-                                        audio.album_title,
-                                        ifGenre,
-                                        commentText
-                                    )
-                                }
-
-                                "flac" -> {
-                                    updated_tag = FileUtils.flacTagModify(
-                                        pathAudio,
-                                        pathCover,
-                                        "image/jpg",
-                                        audio.title,
-                                        audio.artist,
-                                        audio.album_title,
-                                        ifGenre,
-                                        commentText
-                                    )
-                                }
-
-                                else -> {
-                                    updated_tag = FileUtils.mpegTagModify(
-                                        pathAudio,
-                                        pathCover,
-                                        "image/jpg",
-                                        audio.title,
-                                        audio.artist,
-                                        audio.album_title,
-                                        ifGenre,
-                                        commentText
-                                    )
-                                }
-                            }
-                            File(pathCover).delete()
-                            applicationContext.sendBroadcast(
-                                @Suppress("deprecation")
-                                Intent(
-                                    Intent.ACTION_MEDIA_SCANNER_SCAN_FILE,
-                                    Uri.fromFile(File(file_v.build()))
-                                )
-                            )
-
-                        } catch (e: Throwable) {
-                            inMainThread {
-                                CustomToast.createCustomToast(applicationContext, null)
-                                    ?.showToastThrowable(e)
-                            }
-                            e.printStackTrace()
+                    val coverDownloaded =
+                        cover.nonNullNoEmpty() && doDownload(cover, cover_file, false, "cover")
+                    try {
+                        val pathAudio = file_v.build()
+                        val pathCover = if (coverDownloaded) cover_file.build() else null
+                        var ifGenre: String? = null
+                        val lyricString: String? = InteractorFactory.audio
+                            .getLyrics(account_id, audio).syncSingleSafe()
+                        val commentText = if (lyricString.isNullOrEmpty()) {
+                            Audio.AudioCommentTag(audio.ownerId, audio.id).toText()
+                        } else {
+                            Audio.AudioCommentTag(audio.ownerId, audio.id, lyricString)
+                                .toText()
                         }
+                        if (audio.genreByID3 != 0) {
+                            ifGenre = audio.genreByID3.toString()
+                        }
+                        when (file_v.ext) {
+                            "m4a" -> {
+                                updated_tag = FileUtils.mp4TagModify(
+                                    pathAudio,
+                                    pathCover,
+                                    audio.title,
+                                    audio.artist,
+                                    audio.album_title,
+                                    ifGenre,
+                                    commentText
+                                )
+                            }
+
+                            "flac" -> {
+                                updated_tag = FileUtils.flacTagModify(
+                                    pathAudio,
+                                    pathCover,
+                                    "image/jpg",
+                                    audio.title,
+                                    audio.artist,
+                                    audio.album_title,
+                                    ifGenre,
+                                    commentText
+                                )
+                            }
+
+                            else -> {
+                                updated_tag = FileUtils.mpegTagModify(
+                                    pathAudio,
+                                    pathCover,
+                                    "image/jpg",
+                                    audio.title,
+                                    audio.artist,
+                                    audio.album_title,
+                                    ifGenre,
+                                    commentText
+                                )
+                            }
+                        }
+                        if (pathCover != null) {
+                            File(pathCover).delete()
+                        }
+                        applicationContext.sendBroadcast(
+                            @Suppress("deprecation")
+                            Intent(
+                                Intent.ACTION_MEDIA_SCANNER_SCAN_FILE,
+                                Uri.fromFile(File(file_v.build()))
+                            )
+                        )
+                    } catch (e: Throwable) {
+                        inMainThread {
+                            CustomToast.createCustomToast(applicationContext, null)
+                                ?.showToastThrowable(e)
+                        }
+                        e.printStackTrace()
                     }
                 }
 

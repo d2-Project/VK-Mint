@@ -67,20 +67,17 @@ object TokenModKate {
 
     fun requestToken(): String? {
         return try {
-            println("Token register start")
             val strArr = arrayOf(
                 "4537286713832810256:3813922857350986999",
                 "4607161437294568617:4436643741345745345",
                 "4031819488942003867:1675892049294949499",
                 "3665846370517392830:3012248377502379040"
             )
-            val str3 = "AidLogin " + strArr[Random(System.nanoTime()).nextInt(strArr.size - 1)]
+            val str3 = "AidLogin " + strArr[Random(System.nanoTime()).nextInt(strArr.size)]
             val sb3 = receipt(str3)
             if (sb3.contains("REGISTRATION_ERROR")) {
-                println("Token register fail")
                 return null
             }
-            println("Token register OK")
             sb3.split(Regex("\\|ID\\|$rid\\|:")).toTypedArray()[1]
         } catch (_: Exception) {
             null
@@ -159,14 +156,16 @@ object TokenModKate {
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         val formBody = FormBody.Builder()
         for (i in list) {
-            val v = i.split(Regex("=")).toTypedArray()
-            formBody.add(v[0], v[1])
+            val v = i.split('=', limit = 2)
+            if (v.size == 2) {
+                formBody.add(v[0], v[1])
+            }
         }
         val request: Request = Request.Builder()
             .url(str)
             .post(formBody.build())
             .build()
-        return builder.build().newCall(request).execute().body.string()
+        return builder.build().newCall(request).execute().use { it.body.string() }
     }
 
     private fun genNewKey(): String {

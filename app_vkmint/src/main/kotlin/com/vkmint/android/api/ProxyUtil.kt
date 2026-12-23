@@ -9,6 +9,16 @@ import java.net.InetSocketAddress
 import java.net.Proxy
 
 object ProxyUtil {
+    private fun responseCount(response: okhttp3.Response): Int {
+        var result = 1
+        var prior = response.priorResponse
+        while (prior != null) {
+            result++
+            prior = prior.priorResponse
+        }
+        return result
+    }
+
     private fun obtainAddress(config: ProxyConfig): InetSocketAddress {
         return if (ValidationUtil.isValidIpAddress(config.getAddress())) {
             InetSocketAddress(config.getAddress(), config.getPort())
@@ -27,15 +37,16 @@ object ProxyUtil {
             builder.proxy(proxy)
             if (config.isAuthEnabled()) {
                 val authenticator = Authenticator { _, response ->
-                    val credential = config.getUser()?.let {
-                        config.getPass()?.let { it1 ->
-                            basic(
-                                it, it1
-                            )
-                        }
+                    if (responseCount(response) >= 2) {
+                        return@Authenticator null
+                    }
+                    val user = config.getUser()
+                    val pass = config.getPass()
+                    if (user.isNullOrEmpty() || pass == null) {
+                        return@Authenticator null
                     }
                     response.request.newBuilder()
-                        .header("Proxy-Authorization", credential.orEmpty())
+                        .header("Proxy-Authorization", basic(user, pass))
                         .build()
                 }
                 builder.proxyAuthenticator(authenticator)

@@ -40,7 +40,7 @@ object UncompressDefaultInterceptor : Interceptor {
             chain.request().newBuilder()
                 .header(
                     "Accept-Encoding",
-                    if (!Utils.isCompressIncomingTraffic || !FenrirNative.isNativeLoaded) "none" else "zstd"
+                    if (!Utils.isCompressIncomingTraffic || !FenrirNative.isNativeLoaded) "identity" else "zstd, gzip"
                 )
                 .build()
         )

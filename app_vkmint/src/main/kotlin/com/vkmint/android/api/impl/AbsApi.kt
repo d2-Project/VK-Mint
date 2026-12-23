@@ -70,49 +70,43 @@ internal open class AbsApi(val accountId: Long, private val restProvider: IServi
                         .build()
                     val call = client.build().newCall(request)
                     try {
-                        val response = call.execute()
-                        if (!response.isSuccessful) {
-                            throw HttpException(response.code)
-                        } else {
-                            emit(response)
+                        val k = call.execute().use { response ->
+                            if (!response.isSuccessful) {
+                                throw HttpException(response.code)
+                            }
+                            val decoded = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
+                                serializerType, response.body.source()
+                            ) as BaseResponse<T> else kJson.decodeFromBufferedSource(
+                                serializerType, response.body.source()
+                            ) as BaseResponse<T>
+                            decoded.error?.let {
+                                it.serializer = serializerType
+                                val o = ArrayList<Params>()
+                                for ((key, value) in postParams) {
+                                    val tmp = Params()
+                                    tmp.key = key
+                                    tmp.value = value
+                                    o.add(tmp)
+                                }
+                                val tmp = Params()
+                                tmp.key = "post_url"
+                                tmp.value = method
+                                o.add(tmp)
+                                var authHeader = response.request.header("Authorization")
+                                if (authHeader.nonNullNoEmpty()) {
+                                    authHeader = authHeader.removePrefix("Bearer ")
+                                    it.replayAccessToken = authHeader
+                                }
+                                it.requestParams = o
+                            }
+                            decoded
                         }
-                        response.close()
+                        emit(k)
                     } catch (e: CancellationException) {
                         call.cancel()
                         throw e
                     }
                 }
-            }
-            .map { response ->
-                val k = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
-                    serializerType, response.body.source()
-                ) as BaseResponse<T> else kJson.decodeFromBufferedSource(
-                    serializerType, response.body.source()
-                ) as BaseResponse<T>
-                k.error?.let {
-                    it.serializer = serializerType
-                    val o = ArrayList<Params>()
-                    for ((key, value) in postParams) {
-                        val tmp = Params()
-                        tmp.key = key
-                        tmp.value = value
-                        o.add(tmp)
-                    }
-                    val tmp = Params()
-                    tmp.key = "post_url"
-                    tmp.value = method
-                    o.add(tmp)
-                    var authHeader = response.request.header("Authorization")
-                    if (authHeader.nonNullNoEmpty()) {
-                        authHeader = authHeader.removePrefix("Bearer ")
-                        val accessToken = Params()
-                        accessToken.key = "access_token"
-                        accessToken.value = authHeader
-                        o.add(accessToken)
-                    }
-                    it.requestParams = o
-                }
-                k
             }
     }
 
@@ -135,24 +129,24 @@ internal open class AbsApi(val accountId: Long, private val restProvider: IServi
                         .build()
                     val call = client.build().newCall(request)
                     try {
-                        val response = call.execute()
-                        if (!response.isSuccessful) {
-                            throw HttpException(response.code)
-                        } else {
-                            emit(response)
+                        val decoded = call.execute().use { response ->
+                            if (!response.isSuccessful) {
+                                throw HttpException(response.code)
+                            }
+                            if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
+                                VKResponse.serializer(),
+                                response.body.source()
+                            ) else kJson.decodeFromBufferedSource(
+                                VKResponse.serializer(),
+                                response.body.source()
+                            )
                         }
-                        response.close()
+                        emit(decoded)
                     } catch (e: CancellationException) {
                         call.cancel()
                         throw e
                     }
                 }
-            }
-            .map {
-                if (it.body.isMsgPack()) MsgPack().decodeFromOkioStream(
-                    VKResponse.serializer(),
-                    it.body.source()
-                ) else kJson.decodeFromBufferedSource(VKResponse.serializer(), it.body.source())
             }
     }
 
@@ -166,8 +160,8 @@ internal open class AbsApi(val accountId: Long, private val restProvider: IServi
             }
 
             ApiErrorCodes.REFRESH_TOKEN, ApiErrorCodes.CLIENT_VERSION_DEPRECATED -> {
-                val token = error.requests()["access_token"] ?: Settings.get().accounts()
-                    .getAccessToken(accountId)
+                val token = error.replayAccessToken ?: error.requests()["access_token"]
+                    ?: Settings.get().accounts().getAccessToken(accountId)
                 if (token.isNullOrEmpty() || !RefreshToken.upgradeToken(
                         accountId,
                         token

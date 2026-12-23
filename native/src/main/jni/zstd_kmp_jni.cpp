@@ -58,6 +58,9 @@ Java_dev_ragnarok_fenrir_module_zstd_JniZstdCompressor_setParameter(JNIEnv *env,
                                                                     jlong cctxPointer, jint param,
                                                                     jint value) {
     auto cctx = reinterpret_cast<ZSTD_CCtx *>(cctxPointer);
+    if (!cctx) {
+        return static_cast<jlong>(-ZSTD_error_GENERIC);
+    }
     return (jlong) ZSTD_CCtx_setParameter(cctx, static_cast<ZSTD_cParameter>(param), value);
 }
 
@@ -74,6 +77,9 @@ Java_dev_ragnarok_fenrir_module_zstd_JniZstdCompressor_compressStream2(JNIEnv *e
     auto jniZstd = reinterpret_cast<JniZstd *>(jniZstdPointer);
     auto cctx = reinterpret_cast<ZSTD_CCtx *>(cctxPointer);
     if (!jniZstd || !cctx || !inputByteArray || !outputByteArray || inputStart < 0 || inputEnd < inputStart || outputStart < 0 || outputEnd < outputStart) {
+        return static_cast<jlong>(-ZSTD_error_GENERIC);
+    }
+    if (inputEnd > env->GetArrayLength(inputByteArray) || outputEnd > env->GetArrayLength(outputByteArray)) {
         return static_cast<jlong>(-ZSTD_error_GENERIC);
     }
 
@@ -135,6 +141,9 @@ Java_dev_ragnarok_fenrir_module_zstd_JniZstdDecompressor_decompressStream(JNIEnv
     auto jniZstd = reinterpret_cast<JniZstd *>(jniZstdPointer);
     auto dctx = reinterpret_cast<ZSTD_DCtx *>(dctxPointer);
     if (!jniZstd || !dctx || !inputByteArray || !outputByteArray || inputStart < 0 || inputEnd < inputStart || outputStart < 0 || outputEnd < outputStart) {
+        return static_cast<jlong>(-ZSTD_error_GENERIC);
+    }
+    if (inputEnd > env->GetArrayLength(inputByteArray) || outputEnd > env->GetArrayLength(outputByteArray)) {
         return static_cast<jlong>(-ZSTD_error_GENERIC);
     }
 

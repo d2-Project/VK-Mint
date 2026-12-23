@@ -62,11 +62,9 @@ object Auth {
     fun parseRedirectUrl(url: String): Array<String> {
         //url is something like http://api.vkontakte.ru/blank.html#access_token=66e8f7a266af0dd477fcd3916366b17436e66af77ac352aeb270be99df7deeb&expires_in=0&user_id=7657164
         val access_token = extractPattern(url, "access_token=(.*?)&")
-        Log.i(TAG, "access_token=$access_token")
         val user_id = extractPattern(url, "user_id=(\\d*)")
-        Log.i(TAG, "user_id=$user_id")
         if (user_id.isNullOrEmpty() || access_token.isNullOrEmpty()) {
-            throw Exception("Failed to parse redirect url $url")
+            throw Exception("Failed to parse redirect url")
         }
         return arrayOf(access_token, user_id)
     }

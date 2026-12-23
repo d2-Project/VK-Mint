@@ -24,6 +24,7 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.common.util.CoverSafeResize
 import com.vkmint.common.util.Logger
 import com.vkmint.android.util.UncompressDefaultInterceptor
+import com.vkmint.android.util.Utils
 import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.view.natives.animation.AnimationNetworkCache
 import com.vkmint.common.view.natives.animation.ThorVGLottieNetworkCache
@@ -86,8 +87,11 @@ class PicassoInstance @SuppressLint("CheckResult") private constructor(
             .callTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)
             .cache(cache_data)
             .addInterceptor(Interceptor { chain ->
-                val request = chain.toRequestBuilder(false)
-                    .vkHeader(Settings.get().accounts().currentType, auth = false, noCache = false)
+                val reqBuilder = chain.toRequestBuilder(false)
+                if (Utils.isTrustedVkHost(chain.request().url.host)) {
+                    reqBuilder.vkHeader(Settings.get().accounts().currentType, auth = false, noCache = false)
+                }
+                val request = reqBuilder
                     .addHeader("User-Agent", UserAgentTool.USER_AGENT_CURRENT_ACCOUNT).build()
                 chain.proceed(request)
             }).addInterceptor(UncompressDefaultInterceptor)

@@ -1,23 +1,23 @@
 package com.vkmint.android.util.hls
 
+import android.util.LruCache
 import com.google.common.io.ByteStreams
 import com.vkmint.android.Constants
+import com.vkmint.android.settings.Settings
 import com.vkmint.common.orZero
 import com.vkmint.android.util.Utils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okio.Buffer
 import java.io.BufferedReader
 import java.io.Closeable
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
-import java.io.OutputStream
 import java.net.URL
 import java.security.InvalidAlgorithmParameterException
 import java.security.InvalidKeyException
@@ -34,26 +34,28 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class M3U8 {
     private val url: String
-    private val output: OutputStream?
+    private val outputFile: File?
 
     constructor(url: String, filename: String) {
-        try {
-            this.url = url
-            val file = File(filename).absoluteFile
-            file.parentFile?.mkdirs()
-            output = FileOutputStream(file)
-        } catch (ex: FileNotFoundException) {
-            throw RuntimeException(ex)
-        }
+        this.url = url
+        outputFile = File(filename).absoluteFile
     }
 
     constructor(url: String) {
         this.url = url
-        output = null
+        outputFile = null
     }
 
     val length: Flow<Long>
         get() = flow {
+            if (Settings.get().main().isSaving_network_traffic) {
+                emit(0L)
+                return@flow
+            }
+            lengthCache.get(url)?.let { cached ->
+                emit(cached)
+                return@flow
+            }
             var ret = 0L
             val client = Utils.createOkHttp(Constants.API_TIMEOUT, false).build()
             try {
@@ -75,10 +77,7 @@ class M3U8 {
                             newurl = if (property == null) {
                                 0
                             } else if (property.type == "EXT-X-STREAM-INF") {
-                                if (property.properties?.get("BANDWIDTH") != null) (property.properties?.get(
-                                    "BANDWIDTH"
-                                )?.toLong() ?: 1)
-                                else 1
+                                property.properties?.get("BANDWIDTH")?.toLongOrNull() ?: 1
                             } else if (property.type == "FILE" && newurl > 0) {
                                 urls.add(AbstractMap.SimpleEntry(newurl, URL(m3u8Url, line)))
                                 0
@@ -122,39 +121,13 @@ class M3U8 {
                         }
                     }
                 }
-                for (i in list.indices) {
-                    var j = i
-                    while (j < list.size && j < i + 1) {
-                        val response = client.newCall(
-                            Request.Builder()
-                                .url(list[j].url)
-                                .build()
-                        ).execute()
-                        ret += if (response.isSuccessful) {
-                            val v = response.header("Content-Length")
-                            if (v.isNullOrEmpty()) {
-                                val source = response.body.source()
-                                var totalBytes = 0L
-                                val buffer = Buffer()
-                                while (source.read(buffer, 8192) != -1L) {
-                                    totalBytes += buffer.size
-                                    buffer.clear()
-                                }
-                                response.body.close()
-                                response.close()
-                                totalBytes
-                            } else {
-                                response.body.close()
-                                response.close()
-                                v.toLong()
-                            }
-                        } else {
-                            emit(0L)
-                            response.close()
-                            return@flow
-                        }
-                        j++
+                for (entry in list) {
+                    val segLength = fetchSegmentLength(client, entry.url)
+                    if (segLength <= 0L) {
+                        emit(0L)
+                        return@flow
                     }
+                    ret += segLength
                 }
             } catch (ex: Exception) {
                 if (ex is CancellationException) {
@@ -165,7 +138,11 @@ class M3U8 {
                 return@flow
             }
             val vtt = ret / 188L
-            emit(ret - vtt * 4)
+            val result = (ret - vtt * 4).coerceAtLeast(0L)
+            if (result > 0L) {
+                lengthCache.put(url, result)
+            }
+            emit(result)
         }
 
     @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE", "UNUSED_VALUE")
@@ -189,9 +166,7 @@ class M3U8 {
                         newurl = if (property == null) {
                             0
                         } else if (property.type == "EXT-X-STREAM-INF") {
-                            if (property.properties?.get("BANDWIDTH") != null) property.properties?.get(
-                                "BANDWIDTH"
-                            )?.toLong() ?: 1 else 1
+                            property.properties?.get("BANDWIDTH")?.toLongOrNull() ?: 1
                         } else if (property.type == "FILE" && newurl > 0) {
                             urls.add(AbstractMap.SimpleEntry(newurl, URL(m3u8Url, line)))
                             0
@@ -256,17 +231,23 @@ class M3U8 {
                     }
                 } while (line != null)
             }
-            output.use { fileStream ->
-                for (i in list.indices) {
-                    var j = i
-                    while (j < list.size && j < i + 1) {
-                        if (list[j].start(client)) {
-                            fileStream?.write(list[j].data)
+            val targetFile = outputFile ?: return false
+            targetFile.parentFile?.mkdirs()
+            var completed = false
+            try {
+                FileOutputStream(targetFile).use { fileStream ->
+                    for (segment in list) {
+                        if (segment.start(client)) {
+                            fileStream.write(segment.data)
                         } else {
                             return false
                         }
-                        j++
                     }
+                    completed = true
+                }
+            } finally {
+                if (!completed) {
+                    targetFile.delete()
                 }
             }
         } catch (ex: Exception) {
@@ -289,17 +270,17 @@ class M3U8 {
         fun start(client: OkHttpClient): Boolean {
             try {
                 val iis = getStream(client, url) ?: return false
-                val type = type
-                val bytes: ByteArray
-                when (type) {
-                    KeyType.AES128 -> {
-                        val stream = CipherInputStream(iis, getAesCp(key, iv))
-                        bytes = ByteStreams.toByteArray(stream)
-                        closeQuietly(stream)
-                    }
+                val bytes: ByteArray = iis.use { raw ->
+                    when (type) {
+                        KeyType.AES128 -> {
+                            CipherInputStream(raw, getAesCp(key, iv)).use { stream ->
+                                ByteStreams.toByteArray(stream)
+                            }
+                        }
 
-                    KeyType.NONE -> {
-                        bytes = ByteStreams.toByteArray(iis)
+                        KeyType.NONE -> {
+                            ByteStreams.toByteArray(raw)
+                        }
                     }
                 }
                 check(bytes.size % TS_PACKET_SIZE == 0) { "MPEG2 TS Files that are not" }
@@ -376,6 +357,48 @@ class M3U8 {
     }
 
     companion object {
+        private val lengthCache = LruCache<String, Long>(128)
+
+        internal fun fetchSegmentLength(client: OkHttpClient, url: URL): Long {
+            try {
+                val headReq = Request.Builder().url(url).head().build()
+                client.newCall(headReq).execute().use { response ->
+                    if (response.isSuccessful) {
+                        val len = response.header("Content-Length")?.toLongOrNull()
+                            ?: response.header("Compressed-Content-Length")?.toLongOrNull()
+                        if (len != null && len > 0L) {
+                            return len
+                        }
+                    }
+                }
+            } catch (_: IOException) {
+                // Fall back to a 1-byte range probe.
+            }
+            return try {
+                val rangeReq = Request.Builder()
+                    .url(url)
+                    .header("Range", "bytes=0-0")
+                    .build()
+                client.newCall(rangeReq).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        return 0L
+                    }
+                    val contentRange = response.header("Content-Range")
+                    val fromRange = contentRange?.substringAfter('/', "")?.toLongOrNull()
+                    if (fromRange != null && fromRange > 0L) {
+                        return fromRange
+                    }
+                    if (response.code == 200) {
+                        response.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0L } ?: 0L
+                    } else {
+                        0L
+                    }
+                }
+            } catch (_: IOException) {
+                0L
+            }
+        }
+
         internal fun getStream(client: OkHttpClient, url: URL): InputStream? {
             val request: Request = Request.Builder()
                 .url(url)
@@ -383,8 +406,19 @@ class M3U8 {
             return try {
                 val response = client.newCall(request).execute()
                 if (!response.isSuccessful) {
+                    response.close()
                     null
-                } else response.body.byteStream()
+                } else {
+                    object : FilterInputStream(response.body.byteStream()) {
+                        override fun close() {
+                            try {
+                                super.close()
+                            } finally {
+                                response.close()
+                            }
+                        }
+                    }
+                }
             } catch (_: Exception) {
                 null
             }

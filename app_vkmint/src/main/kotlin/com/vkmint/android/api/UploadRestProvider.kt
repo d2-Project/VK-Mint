@@ -2,12 +2,14 @@ package com.vkmint.android.api
 
 import android.annotation.SuppressLint
 import com.vkmint.android.Constants
+import com.vkmint.android.UserAgentTool
 import com.vkmint.android.api.HttpLoggerAndParser.toRequestBuilder
 import com.vkmint.android.api.HttpLoggerAndParser.vkHeader
 import com.vkmint.android.api.interfaces.providers.IUploadRestProvider
 import com.vkmint.android.api.rest.SimplePostHttp
 import com.vkmint.android.settings.IProxySettings
 import com.vkmint.android.settings.Settings
+import com.vkmint.android.util.Utils
 import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -46,12 +48,13 @@ class UploadRestProvider(private val proxySettings: IProxySettings) : IUploadRes
     private fun createUploadRest(): SimplePostHttp {
         val builder: OkHttpClient.Builder = OkHttpClient.Builder()
             .readTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
-            .connectTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
+            .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
             .callTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
             .addInterceptor(Interceptor { chain ->
-                val request =
-                    chain.toRequestBuilder(false).vkHeader(
+                val reqBuilder = chain.toRequestBuilder(false)
+                if (Utils.isTrustedVkHost(chain.request().url.host)) {
+                    reqBuilder.vkHeader(
                         Settings.get().accounts().currentType,
                         auth = false,
                         noCache = true
@@ -59,8 +62,10 @@ class UploadRestProvider(private val proxySettings: IProxySettings) : IUploadRes
                         "Origin", Constants.WEB_ORIGIN
                     ).addHeader(
                         "Referer", Constants.WEB_REFERER
-                    ).build()
-                chain.proceed(request)
+                    )
+                }
+                reqBuilder.addHeader("User-Agent", UserAgentTool.USER_AGENT_CURRENT_ACCOUNT)
+                chain.proceed(reqBuilder.build())
             })
         ProxyUtil.applyProxyConfig(builder, proxySettings.activeProxy)
         HttpLoggerAndParser.adjustUpload(builder)

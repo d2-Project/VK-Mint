@@ -43,12 +43,21 @@ object HttpLoggerAndParser {
     }
 
     private val DEFAULT_LOGGING_INTERCEPTOR: OkHttp3LoggingInterceptor by lazy {
-        OkHttp3LoggingInterceptor().setLevel(OkHttp3LoggingInterceptor.Level.BODY)
+        OkHttp3LoggingInterceptor().apply {
+            redactHeader("Authorization")
+            redactHeader("Proxy-Authorization")
+            redactHeader("Cookie")
+            setLevel(OkHttp3LoggingInterceptor.Level.BODY)
+        }
     }
 
     private val UPLOAD_LOGGING_INTERCEPTOR: OkHttp3LoggingInterceptor by lazy {
-        //OkHttp3LoggingInterceptor().setLevel(OkHttp3LoggingInterceptor.Level.HEADERS)
-        OkHttp3LoggingInterceptor().setLevel(OkHttp3LoggingInterceptor.Level.BODY)
+        OkHttp3LoggingInterceptor().apply {
+            redactHeader("Authorization")
+            redactHeader("Proxy-Authorization")
+            redactHeader("Cookie")
+            setLevel(OkHttp3LoggingInterceptor.Level.HEADERS)
+        }
     }
 
     fun adjust(builder: OkHttpClient.Builder) {
@@ -99,7 +108,7 @@ object HttpLoggerAndParser {
                     }
                 }
             )
-            val sslContext: SSLContext = SSLContext.getInstance("SSL")
+            val sslContext: SSLContext = SSLContext.getInstance("TLS")
             sslContext.init(null, trustAllCerts, SecureRandom())
             val sslSocketFactory: SSLSocketFactory = sslContext.socketFactory
             builder.sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)

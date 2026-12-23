@@ -29,6 +29,7 @@ class SimplePostHttp(
 
     fun stop() {
         client.dispatcher.cancelAll()
+        client.connectionPool.evictAll()
     }
 
     fun <T : Any> requestFullUrl(
@@ -58,23 +59,23 @@ class SimplePostHttp(
             )
             val call = client.newCall(request.build())
             try {
-                val response = call.execute()
-                if (response.isSuccessful) {
-                    val ret = VKUrlResponse()
-                    ret.resultUrl = response.request.url.toString()
-                    emit(ret)
-                } else {
-                    val ret = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
-                        VKUrlResponse.serializer(), response.body.source()
-                    ) else if (response.body.isJson()) kJson.decodeFromBufferedSource(
-                        VKUrlResponse.serializer(), response.body.source()
-                    ) else {
-                        throw UnsupportedOperationException()
+                call.execute().use { response ->
+                    if (response.isSuccessful) {
+                        val ret = VKUrlResponse()
+                        ret.resultUrl = response.request.url.toString()
+                        emit(ret)
+                    } else {
+                        val ret = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
+                            VKUrlResponse.serializer(), response.body.source()
+                        ) else if (response.body.isJson()) kJson.decodeFromBufferedSource(
+                            VKUrlResponse.serializer(), response.body.source()
+                        ) else {
+                            throw UnsupportedOperationException()
+                        }
+                        ret.resultUrl = null
+                        emit(ret)
                     }
-                    ret.resultUrl = null
-                    emit(ret)
                 }
-                response.close()
             } catch (e: CancellationException) {
                 call.cancel()
                 throw e
@@ -111,62 +112,60 @@ class SimplePostHttp(
             )
             val call = client.newCall(request.build())
             try {
-                val response = call.execute()
-                if (response.code == 429 || (!response.isSuccessful && onlySuccessful)) {
-                    throw HttpException(
-                        response.code,
-                        response.header("Retry-After")?.toLongOrNull()
-                    )
-                } else {
-                    val ret = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
-                        serial, response.body.source()
-                    ) else kJson.decodeFromBufferedSource(
-                        serial, response.body.source()
-                    )
-                    if (ret is VKResponse) {
-                        ret.error?.let {
-                            it.serializer = serial
-                            val o: ArrayList<Params> = when (val stmp = response.request.body) {
-                                is FormBody -> {
-                                    val f = ArrayList<Params>(stmp.size)
-                                    for (i in 0 until stmp.size) {
-                                        val tmp = Params()
-                                        tmp.key = stmp.name(i)
-                                        tmp.value = stmp.value(i)
-                                        f.add(tmp)
+                val ret = call.execute().use { response ->
+                    if (response.code == 429 || (!response.isSuccessful && onlySuccessful)) {
+                        throw HttpException(
+                            response.code,
+                            response.header("Retry-After")?.toLongOrNull()
+                        )
+                    } else {
+                        val decoded = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
+                            serial, response.body.source()
+                        ) else kJson.decodeFromBufferedSource(
+                            serial, response.body.source()
+                        )
+                        if (decoded is VKResponse) {
+                            decoded.error?.let {
+                                it.serializer = serial
+                                val o: ArrayList<Params> = when (val stmp = response.request.body) {
+                                    is FormBody -> {
+                                        val f = ArrayList<Params>(stmp.size)
+                                        for (i in 0 until stmp.size) {
+                                            val tmp = Params()
+                                            tmp.key = stmp.name(i)
+                                            tmp.value = stmp.value(i)
+                                            f.add(tmp)
+                                        }
+                                        f
                                     }
-                                    f
+
+                                    is HttpLoggerAndParser.GzipFormBody -> {
+                                        val f = ArrayList<Params>(stmp.original.size)
+                                        f.addAll(stmp.original)
+                                        f
+                                    }
+
+                                    else -> {
+                                        ArrayList()
+                                    }
+                                }
+                                val tmp = Params()
+                                tmp.key = "post_url"
+                                tmp.value = response.request.url.toString()
+                                o.add(tmp)
+                                var authHeader = response.request.header("Authorization")
+                                if (authHeader.nonNullNoEmpty()) {
+                                    authHeader = authHeader.removePrefix("Bearer ")
+                                    it.replayAccessToken = authHeader
                                 }
 
-                                is HttpLoggerAndParser.GzipFormBody -> {
-                                    val f = ArrayList<Params>(stmp.original.size)
-                                    f.addAll(stmp.original)
-                                    f
-                                }
-
-                                else -> {
-                                    ArrayList()
-                                }
+                                it.requestParams = o
                             }
-                            val tmp = Params()
-                            tmp.key = "post_url"
-                            tmp.value = response.request.url.toString()
-                            o.add(tmp)
-                            var authHeader = response.request.header("Authorization")
-                            if (authHeader.nonNullNoEmpty()) {
-                                authHeader = authHeader.removePrefix("Bearer ")
-                                val accessToken = Params()
-                                accessToken.key = "access_token"
-                                accessToken.value = authHeader
-                                o.add(accessToken)
-                            }
-
-                            it.requestParams = o
                         }
+                        decoded
                     }
-                    emit(ret)
                 }
-                response.close()
+                emit(ret)
             } catch (e: CancellationException) {
                 call.cancel()
                 throw e

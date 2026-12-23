@@ -9,6 +9,7 @@ import okio.BufferedSource
 import okio.buffer
 import okio.sink
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicInteger
 
 class ThorVGLottieNetworkCache(context: Context) {
@@ -88,6 +89,8 @@ class ThorVGLottieNetworkCache(context: Context) {
 
         fun releaseOkHttpClient() {
             synchronized(this) {
+                okHttpClient?.dispatcher?.cancelAll()
+                okHttpClient?.connectionPool?.evictAll()
                 okHttpClient = null
             }
         }
@@ -101,11 +104,17 @@ class ThorVGLottieNetworkCache(context: Context) {
             }
         }
 
+        private fun sha256Hex(value: String): String {
+            val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+            val sb = StringBuilder(digest.size * 2)
+            for (b in digest) {
+                sb.append(String.format("%02x", b))
+            }
+            return sb.toString()
+        }
+
         internal fun filenameForUrl(url: String, isTemp: Boolean) =
-            "lottie_cache_" + url.replace(
-                "\\W+".toRegex(),
-                ""
-            ) + if (isTemp) "$EXTENSION." + counter.addAndGet(1)
+            "lottie_cache_" + sha256Hex(url) + if (isTemp) "$EXTENSION." + counter.addAndGet(1)
                 .toString() + ".temp" else EXTENSION
 
         internal fun parentDir(context: Context): File {

@@ -72,40 +72,7 @@ class PushRegistrationResolver(
     }
 
     private fun register(registration: VKPushRegistration): Flow<Boolean> {
-        //try {
-        /*
-            JSONArray fr_of_fr = new JSONArray();
-            fr_of_fr.put("fr_of_fr");
-
-            JSONObject json = new JSONObject();
-            json.put("msg", "on"); // личные сообщения +
-            json.put("sdk_open", "on");
-            json.put("mention", "on");
-            json.put("event_soon", "on");
-            json.put("app_request", "on");
-            json.put("chat", "on"); // групповые чаты +
-            json.put("wall_post", "on"); // новая запись на стене пользователя +
-            json.put("comment", "on"); // комментарии +
-            json.put("reply", "on"); // ответы +
-            json.put("wall_publish", "on"); // размещение предложенной новости +
-            json.put("friend", "on");  // запрос на добавления в друзья +
-            json.put("friend_accepted", "on"); // подтверждение заявки в друзья +
-            json.put("group_invite", "on"); // приглашение в сообщество +
-            json.put("birthday", "on"); // уведомления о днях рождениях на текущую дату
-
-            //(хер приходят)
-            json.put("like", fr_of_fr); // отметки "Мне нравится"
-            json.put("group_accepted", fr_of_fr); // подтверждение заявки на вступление в группу - (хер приходят) 09.01.2016
-            json.put("mention", fr_of_fr); // упоминания - (хер приходят) 09.01.2016
-            json.put("repost", fr_of_fr); // действия "Рассказать друзьям" - (хер приходят) 09.01.2016
-
-            json.put("new_post", "on"); //записи выбранных людей и сообществ;
-
-            String targetSettingsStr = json.toString();
-
-             */
         val deviceModel = deviceName
-        //String osVersion = Utils.getAndroidVersion();
         return if (Constants.DEFAULT_ACCOUNT_TYPE == AccountType.KATE) {
             networker.vkDefault(registration.userId)
                 .account()

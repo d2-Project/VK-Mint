@@ -31,19 +31,6 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 object HttpLoggerAndParser {
-    /*
-    fun selectConverterFactory(
-        json: Converter.Factory,
-        msgpack: Converter.Factory
-    ): Converter.Factory {
-        return if (Settings.get().main().currentParser == ParserType.MSGPACK) {
-            msgpack
-        } else {
-            json
-        }
-    }
-     */
-
     abstract class GzipFormBody(val original: List<Params>) : RequestBody()
 
     fun FormBody.gzipFormBody(): GzipFormBody {
@@ -55,23 +42,25 @@ object HttpLoggerAndParser {
             o.add(tmp)
         }
         return object : GzipFormBody(o) {
+            private val compressedBytes: ByteArray by lazy {
+                val g = Buffer()
+                GzipSink(g).buffer().use { f ->
+                    this@gzipFormBody.writeTo(f)
+                }
+                g.readByteArray()
+            }
+
             override fun contentType(): MediaType {
                 return this@gzipFormBody.contentType()
             }
 
             override fun contentLength(): Long {
-                val g = Buffer()
-                val f = GzipSink(g).buffer()
-                this@gzipFormBody.writeTo(f)
-                f.close()
-                return g.size
+                return compressedBytes.size.toLong()
             }
 
             @Throws(IOException::class)
             override fun writeTo(sink: BufferedSink) {
-                val buf = sink.gzip().buffer()
-                this@gzipFormBody.writeTo(buf)
-                buf.close()
+                sink.write(compressedBytes)
             }
 
             override fun isOneShot(): Boolean {
@@ -85,7 +74,7 @@ object HttpLoggerAndParser {
         val o = request.newBuilder()
         if (supportCompressGzip && request.body is FormBody && Utils.isCompressOutgoingTraffic) {
             (request.body as FormBody).gzipFormBody().let {
-                o.addHeader("Content-Encoding", "gzip")
+                o.header("Content-Encoding", "gzip")
                 o.post(it)
             }
         }
@@ -96,7 +85,7 @@ object HttpLoggerAndParser {
         val request = build()
         if (supportCompressGzip && request.body is FormBody && Utils.isCompressOutgoingTraffic) {
             (request.body as FormBody).gzipFormBody().let {
-                addHeader("Content-Encoding", "gzip")
+                header("Content-Encoding", "gzip")
                 post(it)
             }
         }
@@ -152,12 +141,21 @@ object HttpLoggerAndParser {
     }
 
     private val DEFAULT_LOGGING_INTERCEPTOR: OkHttp3LoggingInterceptor by lazy {
-        OkHttp3LoggingInterceptor().setLevel(OkHttp3LoggingInterceptor.Level.BODY)
+        OkHttp3LoggingInterceptor().apply {
+            redactHeader("Authorization")
+            redactHeader("Proxy-Authorization")
+            redactHeader("Cookie")
+            setLevel(OkHttp3LoggingInterceptor.Level.BODY)
+        }
     }
 
     private val UPLOAD_LOGGING_INTERCEPTOR: OkHttp3LoggingInterceptor by lazy {
-        //OkHttp3LoggingInterceptor().setLevel(OkHttp3LoggingInterceptor.Level.HEADERS)
-        OkHttp3LoggingInterceptor().setLevel(OkHttp3LoggingInterceptor.Level.BODY)
+        OkHttp3LoggingInterceptor().apply {
+            redactHeader("Authorization")
+            redactHeader("Proxy-Authorization")
+            redactHeader("Cookie")
+            setLevel(OkHttp3LoggingInterceptor.Level.HEADERS)
+        }
     }
 
     fun adjust(builder: OkHttpClient.Builder) {
@@ -208,7 +206,7 @@ object HttpLoggerAndParser {
                     }
                 }
             )
-            val sslContext: SSLContext = SSLContext.getInstance("SSL")
+            val sslContext: SSLContext = SSLContext.getInstance("TLS")
             sslContext.init(null, trustAllCerts, SecureRandom())
             val sslSocketFactory: SSLSocketFactory = sslContext.socketFactory
             builder.sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)

@@ -21,16 +21,17 @@ internal class UserLongpoll(
     override val accountId: Long,
     private val callback: Callback
 ) : ILongpoll {
-    private val delayedObservable: Flow<Boolean> = flow {
-        while (isActive()) {
-            delay(DELAY_ON_ERROR.milliseconds)
-            emit(true)
-        }
-    }
     private val compositeJob = CompositeJob()
     private var key: String? = null
     private var server: String? = null
     private var ts: Long? = null
+    private var retryAttempt: Int = 0
+
+    private fun nextRetryDelayMs(): Long {
+        val index = retryAttempt.coerceAtMost(BACKOFF_DELAYS_MS.lastIndex)
+        retryAttempt = (retryAttempt + 1).coerceAtMost(BACKOFF_DELAYS_MS.lastIndex)
+        return BACKOFF_DELAYS_MS[index]
+    }
 
     private fun resetServerAttrs() {
         server = null
@@ -46,6 +47,7 @@ internal class UserLongpoll(
     override fun connect() {
         d(TAG, "connect, aid: $accountId")
         if (!isListeningNow) {
+            retryAttempt = 0
             get()
         }
     }
@@ -55,6 +57,7 @@ internal class UserLongpoll(
 
     private fun onServerInfoReceived(info: VKApiLongpollServer) {
         d(TAG, "onResponse, info: $info")
+        retryAttempt = 0
         ts = info.ts
         key = info.key
         server = info.server
@@ -63,7 +66,12 @@ internal class UserLongpoll(
 
     private fun onServerGetError(throwable: Throwable) {
         logThrowable("Longpoll, ServerGet", throwable)
-        withDelay
+        if (throwable is com.vkmint.android.api.exceptions.ApiException &&
+            throwable.error.errorCode == com.vkmint.android.service.ApiErrorCodes.USER_AUTHORIZATION_FAILED
+        ) {
+            return
+        }
+        scheduleRetry()
     }
 
     private fun get() {
@@ -100,10 +108,15 @@ internal class UserLongpoll(
 
     private fun onUpdates(updates: VKApiLongpollUpdates) {
         d(TAG, "onUpdates, updates: $updates")
-        if (updates.failed > 0) {
+        if (updates.failed == 1 && updates.ts > 0L) {
+            retryAttempt = 0
+            ts = updates.ts
+            get()
+        } else if (updates.failed > 0) {
             resetServerAttrs()
-            withDelay
+            scheduleRetry()
         } else {
+            retryAttempt = 0
             ts = updates.ts
             if (updates.updatesCount > 0) {
                 fixUpdates(updates)
@@ -128,13 +141,18 @@ internal class UserLongpoll(
 
     private fun onUpdatesGetError(throwable: Throwable) {
         logThrowable("Longpoll, UpdatesGet", throwable)
-        withDelay
+        scheduleRetry()
     }
 
-    private val withDelay: Unit
-        get() {
-            compositeJob.add(delayedObservable.toMain { get() })
-        }
+    private fun scheduleRetry() {
+        val waitMs = nextRetryDelayMs()
+        compositeJob.add(
+            flow {
+                delay(waitMs.milliseconds)
+                emit(true)
+            }.toMain { get() }
+        )
+    }
 
     interface Callback {
         fun onUpdates(aid: Long, updates: VKApiLongpollUpdates)
@@ -142,7 +160,7 @@ internal class UserLongpoll(
 
     companion object {
         private const val TAG = "Longpoll_TAG"
-        private const val DELAY_ON_ERROR = 10 * 1000
+        private val BACKOFF_DELAYS_MS = longArrayOf(2_000L, 4_000L, 8_000L, 16_000L, 30_000L, 60_000L)
         private const val V = 21
         private const val MODE = (1 shl 1) or  //получать вложения;
                 (1 shl 3) or // возвращать расширенный набор событий;

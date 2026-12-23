@@ -48,9 +48,21 @@ class TempDataHelper(context: Context) :
         onCreate(db)
     }
 
+    private fun recreateCacheTablesOnly(db: SQLiteDatabase) {
+        db.transaction {
+            execSQL("DROP TABLE IF EXISTS " + TempDataColumns.TABLENAME)
+            execSQL("DROP TABLE IF EXISTS " + AudiosColumns.TABLENAME)
+            execSQL("DROP TABLE IF EXISTS " + StickerSetsColumns.TABLENAME)
+            execSQL("DROP TABLE IF EXISTS " + StickerSetsCustomColumns.TABLENAME)
+            execSQL("DROP TABLE IF EXISTS " + StickersKeywordsColumns.TABLENAME)
+            execSQL("DROP TABLE IF EXISTS " + ReactionsColumns.TABLENAME)
+        }
+        onCreate(db)
+    }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion != Constants.DATABASE_TEMPORARY_VERSION) {
-            doRecreateBase(db)
+            recreateCacheTablesOnly(db)
         }
     }
 

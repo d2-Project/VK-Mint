@@ -65,10 +65,7 @@ class FcmListenerService : FirebaseMessagingService() {
         if (Constants.IS_DEBUG) {
             Logger.d(
                 TAG,
-                "onMessage, from: " + message.from + ", pushType: " + pushType + ", data: " + kJsonPretty.encodeToString(
-                    MapSerializer(String.serializer(), String.serializer()),
-                    message.data
-                )
+                "onMessage, from: ${message.from}, pushType: $pushType, keys: ${message.data.keys}"
             )
         }
         if (Settings.get().main().isDump_fcm && PushType.ERASE != pushType) {

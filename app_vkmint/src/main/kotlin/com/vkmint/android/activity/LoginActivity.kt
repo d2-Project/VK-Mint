@@ -6,10 +6,13 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Log
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewClientCompat
@@ -34,6 +37,7 @@ class LoginActivity : AppCompatActivity() {
     private var TPassword: String? = null
     private var TwoFA: String? = null
     private var isSave = false
+    private var mWebView: WebView? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +45,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
         val webview = findViewById<WebView>(R.id.item_web_auth)
+        mWebView = webview
         webview.settings.javaScriptEnabled = true
         webview.settings.domStorageEnabled = true
         webview.settings.blockNetworkLoads = false
@@ -55,6 +60,7 @@ class LoginActivity : AppCompatActivity() {
                 view: WebView?,
                 detail: RenderProcessGoneDetail?
             ): Boolean {
+                mWebView = null
                 webview.destroy()
                 createCustomToast(
                     this@LoginActivity,
@@ -113,12 +119,26 @@ class LoginActivity : AppCompatActivity() {
         Utils.applyEdgeToEdgeActivity(this)
     }
 
+    override fun onDestroy() {
+        mWebView?.let { webView ->
+            webView.stopLoading()
+            webView.webChromeClient = null
+            webView.webViewClient = WebViewClient()
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.removeAllViews()
+            webView.destroy()
+        }
+        mWebView = null
+        super.onDestroy()
+    }
+
     internal fun parseUrl(url: String?) {
         try {
             if (url == null) {
                 return
             }
-            Logger.d(TAG, "url=$url")
+            val parsed = url.toUri()
+            Logger.d(TAG, "url=${parsed.scheme}://${parsed.host}${parsed.path}")
             if (url.startsWith(Auth.getRedirectUrl())) {
                 if (!url.contains("error=")) {
                     val intent = Intent()
@@ -207,7 +227,7 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
             if (tokens.isEmpty()) {
-                throw Exception("Failed to parse redirect url $url")
+                throw Exception("Failed to parse redirect url")
             }
             return tokens
         }

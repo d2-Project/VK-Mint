@@ -226,8 +226,6 @@ Java_dev_ragnarok_fenrir_module_hls_TSDemuxer_unpackNative(JNIEnv *env, jobject,
         }
     }
     if (n > 0) {
-        data.resize(n);
-        n = fread(data.data(), sizeof(uint8_t), n, fileIn);
         demuxer->ProcessBytes(reinterpret_cast<const uint8_t *>(data.data()), n);
         if (*isHasWriteError) {
             fclose(fileIn);

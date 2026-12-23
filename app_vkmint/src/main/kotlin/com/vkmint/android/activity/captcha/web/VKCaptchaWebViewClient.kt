@@ -43,8 +43,10 @@ internal class VKCaptchaWebViewClient(
         request: WebResourceRequest,
         error: WebResourceErrorCompat
     ) {
-        view.loadUrl(HTML_PATH)
-        closeWebView("Error loading WebView.")
+        if (request.isForMainFrame) {
+            view.loadUrl(HTML_PATH)
+            closeWebView("Error loading WebView.")
+        }
         super.onReceivedError(view, request, error)
     }
 

@@ -21,6 +21,8 @@ import java.util.concurrent.TimeUnit
 class LocalServerRestProvider @SuppressLint("CheckResult") constructor(private val mainSettings: IMainSettings) :
     ILocalServerRestProvider {
     private val localServerRestLock = Any()
+
+    @Volatile
     private var localServerRestInstance: SimplePostHttp? = null
     private fun onLocalServerSettingsChanged() {
         synchronized(localServerRestLock) {

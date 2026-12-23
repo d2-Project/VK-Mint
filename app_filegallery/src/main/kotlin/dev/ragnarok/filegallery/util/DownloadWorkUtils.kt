@@ -360,87 +360,85 @@ object DownloadWorkUtils {
                     val request: Request = Request.Builder()
                         .url(url)
                         .build()
-                    val response = builder.build().newCall(request).execute()
-                    if (!response.isSuccessful) {
-                        throw Exception(
-                            "Server return " + response.code +
-                                    " " + response.message
-                        )
-                    }
-                    val bfr = response.body.byteStream()
-                    val input = BufferedInputStream(bfr)
-                    val data = ByteArray(80 * 1024)
-                    var bufferLength: Int
-                    var downloadedSize = 0L
-                    var cntlength = response.header("Content-Length")
-                    if (cntlength.isNullOrEmpty()) {
-                        cntlength = response.header("Compressed-Content-Length")
-                    }
-                    var totalSize = 0L
-
-                    @Suppress("UNUSED_VARIABLE")
-                    var currentProgress = -1
-
-                    if (cntlength.nonNullNoEmpty()) {
-                        totalSize = cntlength.toLong()
-                        if (totalSize <= 0L) {
-                            totalSize = 0L
-                        } else {
-                            mBuilder.setContentText(
-                                applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
-                                    totalSize
-                                ) + "]"
-                            )
-                            mBuilder.setStyle(
-                                NotificationCompat.BigTextStyle().bigText(
-                                    applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
-                                        totalSize
-                                    ) + "]"
-                                )
-                            )
-                            show_notification(
-                                mBuilder,
-                                NotificationHelper.NOTIFICATION_DOWNLOADING,
-                                null
+                    val call = builder.build().newCall(request)
+                    call.execute().use { response ->
+                        if (!response.isSuccessful) {
+                            throw Exception(
+                                "Server return " + response.code +
+                                        " " + response.message
                             )
                         }
-                    }
-                    while (input.read(data).also { bufferLength = it } != -1) {
-                        if (isStopped) {
-                            output.flush()
-                            output.close()
-                            input.close()
-                            response.close()
-                            File(file).delete()
-                            mNotifyManager.cancel(
-                                id.toString(),
-                                NotificationHelper.NOTIFICATION_DOWNLOADING
-                            )
-                            return false
-                        }
-                        output.write(data, 0, bufferLength)
-                        downloadedSize += bufferLength
-                        if (totalSize > 0L) {
-                            val tmpProgress = (downloadedSize.toDouble() / totalSize * 100).toInt()
-                            if (currentProgress != tmpProgress) {
-                                currentProgress = tmpProgress
-                                mBuilder.setProgress(
-                                    100, currentProgress,
-                                    false
-                                )
-                                mBuilder.setContentTitle(applicationContext.getString(R.string.downloading) + " " + currentProgress.toString() + "%")
-                                show_notification(
-                                    mBuilder,
-                                    NotificationHelper.NOTIFICATION_DOWNLOADING,
-                                    null
-                                )
+                        BufferedInputStream(response.body.byteStream()).use { input ->
+                            val data = ByteArray(80 * 1024)
+                            var bufferLength: Int
+                            var downloadedSize = 0L
+                            var cntlength = response.header("Content-Length")
+                            if (cntlength.isNullOrEmpty()) {
+                                cntlength = response.header("Compressed-Content-Length")
                             }
+                            var totalSize = 0L
+
+                            @Suppress("UNUSED_VARIABLE")
+                            var currentProgress = -1
+
+                            if (cntlength.nonNullNoEmpty()) {
+                                totalSize = cntlength.toLongOrNull() ?: 0L
+                                if (totalSize <= 0L) {
+                                    totalSize = 0L
+                                } else {
+                                    mBuilder.setContentText(
+                                        applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
+                                            totalSize
+                                        ) + "]"
+                                    )
+                                    mBuilder.setStyle(
+                                        NotificationCompat.BigTextStyle().bigText(
+                                            applicationContext.getString(R.string.downloading) + " " + file_v.buildFilename() + " [" + Utils.BytesToSize(
+                                                totalSize
+                                            ) + "]"
+                                        )
+                                    )
+                                    show_notification(
+                                        mBuilder,
+                                        NotificationHelper.NOTIFICATION_DOWNLOADING,
+                                        null
+                                    )
+                                }
+                            }
+                            while (input.read(data).also { bufferLength = it } != -1) {
+                                if (isStopped) {
+                                    call.cancel()
+                                    output.flush()
+                                    File(file).delete()
+                                    mNotifyManager.cancel(
+                                        id.toString(),
+                                        NotificationHelper.NOTIFICATION_DOWNLOADING
+                                    )
+                                    return false
+                                }
+                                output.write(data, 0, bufferLength)
+                                downloadedSize += bufferLength
+                                if (totalSize > 0L) {
+                                    val tmpProgress =
+                                        (downloadedSize.toDouble() / totalSize * 100).toInt()
+                                    if (currentProgress != tmpProgress) {
+                                        currentProgress = tmpProgress
+                                        mBuilder.setProgress(
+                                            100, currentProgress,
+                                            false
+                                        )
+                                        mBuilder.setContentTitle(applicationContext.getString(R.string.downloading) + " " + currentProgress.toString() + "%")
+                                        show_notification(
+                                            mBuilder,
+                                            NotificationHelper.NOTIFICATION_DOWNLOADING,
+                                            null
+                                        )
+                                    }
+                                }
+                            }
+                            output.flush()
                         }
                     }
-                    output.flush()
-                    output.close()
-                    input.close()
-                    response.close()
                     if (UseMediaScanner) {
                         applicationContext.sendBroadcast(
                             @Suppress("deprecation")

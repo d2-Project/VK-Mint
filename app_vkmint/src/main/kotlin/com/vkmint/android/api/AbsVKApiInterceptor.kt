@@ -4,7 +4,7 @@ import com.vkmint.android.AccountType
 import com.vkmint.android.Constants
 import com.vkmint.android.Includes.provideApplicationContext
 import com.vkmint.android.UserAgentTool.getAccountUserAgent
-import com.vkmint.android.api.HttpLoggerAndParser.makeVK
+import com.vkmint.android.api.HttpLoggerAndParser.gzipFormBody
 import com.vkmint.android.api.HttpLoggerAndParser.vkHeader
 import com.vkmint.android.exception.UnauthorizedException
 import com.vkmint.common.nonNullNoEmpty
@@ -23,22 +23,6 @@ abstract class AbsVKApiInterceptor(private val version: String) :
     protected abstract val type: Int
     protected abstract val accountId: Long
     protected abstract val customDeviceName: String?
-
-    /*
-   private String RECEIPT_GMS_TOKEN() {
-       try {
-           GoogleApiAvailability instance = GoogleApiAvailability.getInstance();
-           int isGooglePlayServicesAvailable = instance.isGooglePlayServicesAvailable(Includes.provideApplicationContext());
-           if (isGooglePlayServicesAvailable != 0) {
-               return null;
-           }
-           return FirebaseInstanceId.getInstance().getToken("54740537194", "id" + getAccountId());
-       } catch (Throwable th) {
-           th.printStackTrace();
-           return null;
-       }
-   }
-    */
 
     @Throws(IOException::class)
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -80,13 +64,18 @@ abstract class AbsVKApiInterceptor(private val version: String) :
                 Utils.getDeviceId(type, provideApplicationContext())
             )
         }
-        return chain.proceed(
-            original.newBuilder().vkHeader(type, auth = false, noCache = true)
-                .header("Authorization", "Bearer $vkAccessToken")
-                .header("User-Agent", getAccountUserAgent(type, customDeviceName, false))
-                .post(formBuilder.build())
-                .makeVK(true)
-                .build()
-        )
+        val reqBuilder = original.newBuilder().vkHeader(type, auth = false, noCache = true)
+            .header("Authorization", "Bearer $vkAccessToken")
+            .header("User-Agent", getAccountUserAgent(type, customDeviceName, false))
+        if (body == null || body is FormBody) {
+            val builtForm = formBuilder.build()
+            if (Utils.isCompressOutgoingTraffic) {
+                reqBuilder.header("Content-Encoding", "gzip")
+                reqBuilder.post(builtForm.gzipFormBody())
+            } else {
+                reqBuilder.post(builtForm)
+            }
+        }
+        return chain.proceed(reqBuilder.build())
     }
 }

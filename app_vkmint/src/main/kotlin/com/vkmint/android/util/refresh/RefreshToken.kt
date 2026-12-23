@@ -43,7 +43,6 @@ object RefreshToken {
         val token =
             InteractorFactory.account.refreshToken(account, gms, null, null, null)
                 .singleOrNull()?.token
-        Log.w("refresh", "$oldToken $token $gms")
         if (oldToken == token || token.isNullOrEmpty()) {
             return false
         }
@@ -69,7 +68,6 @@ object RefreshToken {
             timestamp
         )
             .singleOrNull()?.token
-        Log.w("refresh", "$oldToken $token $gms")
         if (oldToken == token || token.isNullOrEmpty()) {
             return false
         }

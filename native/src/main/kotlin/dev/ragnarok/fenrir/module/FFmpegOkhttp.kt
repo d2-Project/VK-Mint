@@ -36,6 +36,7 @@ class FFmpegOkhttp(val pUrl: String, val pHeaders: String?) {
             -5
         } else {
             try {
+                okhttpClose()
                 val httpHeaders = splitHttpHeaders(pHeaders)
                 if (seekable) {
                     httpHeaders["Range"] = "bytes=$position-"
@@ -127,8 +128,16 @@ class FFmpegOkhttp(val pUrl: String, val pHeaders: String?) {
                     response = client.newCall(
                         Request.Builder().url(pUrl).headers(httpHeaders.toHeaders()).build()
                     ).execute()
+                    return if (response?.isSuccessful == true) {
+                        position = 0L
+                        0L
+                    } else {
+                        okhttpClose()
+                        -5L
+                    }
                 }
-                if (response?.isSuccessful == true) {
+                return if (response?.isSuccessful == true) {
+                    position = off
                     off
                 } else {
                     okhttpClose()
@@ -165,16 +174,15 @@ class FFmpegOkhttp(val pUrl: String, val pHeaders: String?) {
         } else if (whence == 65536) {
             if (contentSize == Long.MAX_VALUE) position else contentSize
         } else if (whence == 0) {
-            position = off
-            okhttpSeek(off)
+            okhttpSeek(off.coerceAtLeast(0L))
         } else if (whence == 1) {
-            position += off
-            okhttpSeek(position)
+            okhttpSeek((position + off).coerceAtLeast(0L))
         } else if (whence != 2) {
             -4L
+        } else if (contentSize == Long.MAX_VALUE) {
+            -1L
         } else {
-            position = contentSize
-            okhttpSeek(position)
+            okhttpSeek((contentSize + off).coerceAtLeast(0L))
         }
     }
 
@@ -193,6 +201,8 @@ class FFmpegOkhttp(val pUrl: String, val pHeaders: String?) {
 
         fun releaseOkHttpClient() {
             synchronized(this) {
+                okHttpClient?.dispatcher?.cancelAll()
+                okHttpClient?.connectionPool?.evictAll()
                 okHttpClient = null
             }
         }

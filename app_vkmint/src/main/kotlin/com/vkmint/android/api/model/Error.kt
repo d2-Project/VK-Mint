@@ -29,6 +29,9 @@ class Error {
     @Transient
     var serializer: KSerializer<*>? = null
 
+    @Transient
+    var replayAccessToken: String? = null
+
     fun requests(): HashMap<String, String> {
         val params: HashMap<String, String> = HashMap(requestParams?.size.orZero())
         for (i in requestParams.orEmpty()) {

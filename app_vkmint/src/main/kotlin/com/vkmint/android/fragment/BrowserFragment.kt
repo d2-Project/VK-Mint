@@ -197,7 +197,11 @@ class BrowserFragment : BaseFragment(), MenuProvider, BackPressCallback,
                 "left_options"
             ) { _, option ->
                 if (option.id == 0) {
-                    val urlObj = URL(imageUrl)
+                    val urlObj = try {
+                        URL(imageUrl)
+                    } catch (_: Exception) {
+                        return@show
+                    }
                     val urlPath: String = urlObj.path
                     var fileName = urlPath.substring(urlPath.lastIndexOf('/') + 1)
                     if (fileName.lastIndexOf('.') != -1) {
@@ -312,11 +316,13 @@ class BrowserFragment : BaseFragment(), MenuProvider, BackPressCallback,
             detail: RenderProcessGoneDetail?
         ): Boolean {
             view.destroy()
-            CustomToast.createCustomToast(
-                requireActivity(),
-                null,
-                null
-            )?.showToastError(R.string.crash_error_activity_out_of_memory)
+            activity?.let { act ->
+                CustomToast.createCustomToast(
+                    act,
+                    null,
+                    null
+                )?.showToastError(R.string.crash_error_activity_out_of_memory)
+            }
             return true
         }
 
@@ -327,7 +333,7 @@ class BrowserFragment : BaseFragment(), MenuProvider, BackPressCallback,
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url.toString()
-            if (Regex("((?:vk\\.(?:ru|com|me)/?$)|(?:github.com)|(?:vk\\.(?:ru|com|me)/(?:@|activation|login|app))|(?:login\\.vk\\.(?:ru|com|me)))").containsMatchIn(
+            if (Regex("((?:vk\\.(?:ru|com|me)/?$)|(?:github\\.com)|(?:vk\\.(?:ru|com|me)/(?:@|activation|login|app))|(?:login\\.vk\\.(?:ru|com|me)))").containsMatchIn(
                     url
                 )
             ) {

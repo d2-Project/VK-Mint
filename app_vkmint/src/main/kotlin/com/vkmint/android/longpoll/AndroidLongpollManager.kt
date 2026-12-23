@@ -38,7 +38,6 @@ class AndroidLongpollManager internal constructor(
     }
 
     private fun createLongpoll(accountId: Long): ILongpoll {
-        //return accountId > 0 ? new UserLongpoll(networker, accountId, this) : new GroupLongpoll(networker, Math.abs(accountId), this);
         return UserLongpoll(networker, accountId, this)
     }
 
@@ -77,18 +76,10 @@ class AndroidLongpollManager internal constructor(
     override fun onUpdates(aid: Long, updates: VKApiLongpollUpdates) {
         d(TAG, "updates, accountId: $aid")
         updates.addMessageUpdates.nonNullNoEmpty {
-            val deletes = ArrayList<Int>()
             updates.messageReactionChangedUpdates.nonNullNoEmpty { st ->
-                for (i in st.indices) {
-                    for (s in it) {
-                        if (s.cmId == st[i].cmId && s.peerId == st[i].peerId) {
-                            deletes.add(i)
-                        }
-                    }
+                it.removeAll { msg ->
+                    st.any { r -> msg.cmId == r.cmId && msg.peerId == r.peerId }
                 }
-            }
-            for (i in deletes.reversed()) {
-                it.removeAt(i)
             }
 
             messagesProcessor.process(aid, it)

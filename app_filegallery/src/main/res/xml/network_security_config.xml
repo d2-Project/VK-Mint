@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Android XML does not support CIDR ranges for RFC1918 LAN localServer addresses,
+         so base-config stays permissive while VK and Google hosts strictly require HTTPS. -->
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">vk.com</domain>
+        <domain includeSubdomains="true">vk.ru</domain>
+        <domain includeSubdomains="true">vk.me</domain>
+        <domain includeSubdomains="true">userapi.com</domain>
+        <domain includeSubdomains="true">vkuser.net</domain>
+        <domain includeSubdomains="true">vkuseraudio.net</domain>
+        <domain includeSubdomains="true">vkuservideo.net</domain>
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+    </domain-config>
+</network-security-config>

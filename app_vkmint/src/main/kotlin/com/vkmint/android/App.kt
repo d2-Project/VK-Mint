@@ -73,16 +73,16 @@ class App : Application() {
             ImageProcessingUtil.setProcessingUtil(Camera2ImageProcessingUtil)
             SurfaceUtil.setSurfaceUtil(Camera2SurfaceUtil)
             FFmpegOkhttp.setOnFFmpegOkhttpCreate {
-                Utils.createOkHttp(Constants.EXO_PLAYER_TIMEOUT, true)
+                Utils.createOkHttp(Constants.EXO_PLAYER_TIMEOUT, false)
             }
         } else {
             MusicPlaybackController.tracksExist = FileExistJVM()
         }
         AnimationNetworkCache.setOnOkhttpCreate {
-            Utils.createOkHttp(Constants.GIF_TIMEOUT, true)
+            Utils.createOkHttp(Constants.GIF_TIMEOUT, false)
         }
         ThorVGLottieNetworkCache.setOnOkhttpCreate {
-            Utils.createOkHttp(Constants.GIF_TIMEOUT, true)
+            Utils.createOkHttp(Constants.GIF_TIMEOUT, false)
         }
         Utils.isCompressIncomingTraffic = Settings.get().main().isCompress_incoming_traffic
         Utils.isCompressOutgoingTraffic = Settings.get().main().isCompress_outgoing_traffic

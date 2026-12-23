@@ -1159,30 +1159,50 @@ object Utils {
         )
     }
 
+    private val sharedOkHttpClient: OkHttpClient by lazy { OkHttpClient() }
+
+    internal fun isTrustedVkHost(host: String): Boolean {
+        val h = host.lowercase(Locale.ROOT)
+        val apiHost = Settings.get().main().apiDomain.lowercase(Locale.ROOT)
+        val authHost = Settings.get().main().authDomain.lowercase(Locale.ROOT)
+        return h == apiHost || h.endsWith(".$apiHost") ||
+                h == authHost || h.endsWith(".$authHost") ||
+                h == "vk.com" || h.endsWith(".vk.com") ||
+                h == "vk.ru" || h.endsWith(".vk.ru") ||
+                h == "vk.me" || h.endsWith(".vk.me")
+    }
+
     fun downloadTaskFlow(file: File, url: String, timeout: Long): Flow<Boolean> = flow {
-        val output: OutputStream = FileOutputStream(file)
         val builder: OkHttpClient.Builder = createOkHttp(timeout, false)
         val request: Request = Request.Builder()
             .url(url)
             .build()
-        val response: Response = builder.build().newCall(request).execute()
-        if (!response.isSuccessful) {
-            throw Exception(
-                "Server return " + response.code +
-                        " " + response.message
-            )
+        val call = builder.build().newCall(request)
+        try {
+            call.execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw Exception(
+                        "Server return " + response.code +
+                                " " + response.message
+                    )
+                }
+                BufferedInputStream(response.body.byteStream()).use { input ->
+                    FileOutputStream(file).use { output ->
+                        val data = ByteArray(80 * 1024)
+                        var bufferLength: Int
+                        while (input.read(data).also { bufferLength = it } != -1) {
+                            output.write(data, 0, bufferLength)
+                        }
+                        output.flush()
+                    }
+                }
+            }
+            emit(true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            call.cancel()
+            file.delete()
+            throw e
         }
-        val inputStream = response.body.byteStream()
-        val input = BufferedInputStream(inputStream)
-        val data = ByteArray(80 * 1024)
-        var bufferLength = 0
-        while (input.read(data).also { bufferLength = it } != -1) {
-            output.write(data, 0, bufferLength)
-        }
-        output.flush()
-        input.close()
-        response.close()
-        emit(true)
     }
 
     fun shareExternal(activity: Activity, file: File?, mime: String) {
@@ -1357,20 +1377,21 @@ object Utils {
         userAgent: String?,
         proxyConfig: ProxyConfig?
     ): OkHttpDataSource.Factory {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = sharedOkHttpClient.newBuilder()
             .readTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
-            .connectTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
+            .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
             .callTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
             .addInterceptor(Interceptor { chain ->
-                val request =
-                    chain.toRequestBuilder(false)
-                        .vkHeader(
-                            Settings.get().accounts().currentType,
-                            auth = false,
-                            noCache = false
-                        ).build()
-                chain.proceed(request)
+                val reqBuilder = chain.toRequestBuilder(false)
+                if (isTrustedVkHost(chain.request().url.host)) {
+                    reqBuilder.vkHeader(
+                        Settings.get().accounts().currentType,
+                        auth = false,
+                        noCache = false
+                    )
+                }
+                chain.proceed(reqBuilder.build())
             })
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         applyProxyConfig(builder, proxyConfig)
@@ -1565,22 +1586,24 @@ object Utils {
     }
 
     fun createOkHttp(timeouts: Long, compressIntercept: Boolean): OkHttpClient.Builder {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
-            .connectTimeout(timeouts, TimeUnit.SECONDS)
+        val builder: OkHttpClient.Builder = sharedOkHttpClient.newBuilder()
+            .connectTimeout(minOf(timeouts, Constants.API_TIMEOUT), TimeUnit.SECONDS)
             .readTimeout(timeouts, TimeUnit.SECONDS)
             .writeTimeout(timeouts, TimeUnit.SECONDS)
             .callTimeout(timeouts, TimeUnit.SECONDS)
             .addInterceptor(Interceptor { chain ->
-                chain.proceed(
-                    chain.toRequestBuilder(false)
-                        .vkHeader(
-                            Settings.get().accounts().currentType,
-                            auth = false,
-                            noCache = false
-                        ).addHeader(
-                            "User-Agent", UserAgentTool.USER_AGENT_CURRENT_ACCOUNT
-                        ).build()
+                val reqBuilder = chain.toRequestBuilder(false)
+                if (isTrustedVkHost(chain.request().url.host)) {
+                    reqBuilder.vkHeader(
+                        Settings.get().accounts().currentType,
+                        auth = false,
+                        noCache = false
+                    )
+                }
+                reqBuilder.addHeader(
+                    "User-Agent", UserAgentTool.USER_AGENT_CURRENT_ACCOUNT
                 )
+                chain.proceed(reqBuilder.build())
             })
         if (compressIntercept) {
             builder.addInterceptor(UncompressDefaultInterceptor)

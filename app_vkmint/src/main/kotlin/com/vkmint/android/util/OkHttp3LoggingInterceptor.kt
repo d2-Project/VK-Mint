@@ -247,9 +247,14 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
                 logger.log("<-- END HTTP (streaming)")
             } else {
                 val source = responseBody.source()
-                source.request(Long.MAX_VALUE) // Buffer the entire body.
+                val exceedsLimit = source.request(MAX_LOG_BODY_BYTES + 1)
 
                 val totalMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNs)
+
+                if (exceedsLimit) {
+                    logger.log("<-- END HTTP (${totalMs}ms, body > $MAX_LOG_BODY_BYTES bytes omitted)")
+                    return response
+                }
 
                 var buffer = source.buffer
 
@@ -314,5 +319,9 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
                     "gzip",
                     ignoreCase = true
                 ) && !contentEncoding.equals("zstd", ignoreCase = true)
+    }
+
+    companion object {
+        private const val MAX_LOG_BODY_BYTES = 256L * 1024L
     }
 }

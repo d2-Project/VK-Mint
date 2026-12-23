@@ -9,9 +9,9 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.vkmint.android.R
 import com.vkmint.android.longpoll.ILongpollManager
 import com.vkmint.android.longpoll.LongpollInstance
@@ -26,14 +26,8 @@ import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
 class KeepLongpollService : Service() {
     private val compositeJob = CompositeJob()
     private lateinit var longpollManager: ILongpollManager
-    private var wakeLock: PowerManager.WakeLock? = null
     override fun onCreate() {
         super.onCreate()
-        if (wakeLock == null) {
-            val powerManager = getSystemService(POWER_SERVICE) as PowerManager?
-            wakeLock = powerManager?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, javaClass.name)
-            wakeLock?.setReferenceCounted(false)
-        }
         startWithNotification()
         longpollManager = LongpollInstance.longpollManager
         sendKeepAlive()
@@ -69,7 +63,6 @@ class KeepLongpollService : Service() {
     }
 
     override fun onDestroy() {
-        wakeLock?.release()
         compositeJob.cancel()
         cancelNotification()
         super.onDestroy()
@@ -110,7 +103,6 @@ class KeepLongpollService : Service() {
             .addAction(action_stop)
             .setColor("#dd0000".toColor())
             .setOngoing(true)
-            .build()
         val War = NotificationCompat.WearableExtender()
         War.addAction(action_stop)
         War.startScrollBottom = true
@@ -132,7 +124,10 @@ class KeepLongpollService : Service() {
         private const val FOREGROUND_SERVICE = 120
         fun start(context: Context) {
             try {
-                context.startService(Intent(context, KeepLongpollService::class.java))
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, KeepLongpollService::class.java)
+                )
             } catch (e: IllegalStateException) {
                 e.printStackTrace()
             } catch (e: SecurityException) {

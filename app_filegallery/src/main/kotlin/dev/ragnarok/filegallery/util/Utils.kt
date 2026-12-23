@@ -324,9 +324,11 @@ object Utils {
         return value
     }
 
+    private val sharedOkHttpClient: OkHttpClient by lazy { OkHttpClient() }
+
     fun createOkHttp(timeouts: Long): OkHttpClient.Builder {
-        val builder = OkHttpClient.Builder()
-            .connectTimeout(timeouts, TimeUnit.SECONDS)
+        val builder = sharedOkHttpClient.newBuilder()
+            .connectTimeout(minOf(timeouts, Constants.API_TIMEOUT), TimeUnit.SECONDS)
             .readTimeout(timeouts, TimeUnit.SECONDS)
             .writeTimeout(timeouts, TimeUnit.SECONDS)
             .callTimeout(timeouts, TimeUnit.SECONDS)
@@ -457,9 +459,9 @@ object Utils {
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     fun getExoPlayerFactory(userAgent: String?): OkHttpDataSource.Factory {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = sharedOkHttpClient.newBuilder()
             .readTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
-            .connectTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
+            .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
             .callTimeout(Constants.EXO_PLAYER_TIMEOUT, TimeUnit.SECONDS)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)

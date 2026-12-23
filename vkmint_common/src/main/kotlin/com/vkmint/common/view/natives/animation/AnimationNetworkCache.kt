@@ -11,6 +11,7 @@ import okio.buffer
 import okio.sink
 import okio.source
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicInteger
 
 class AnimationNetworkCache(context: Context) {
@@ -153,6 +154,8 @@ class AnimationNetworkCache(context: Context) {
 
         fun releaseOkHttpClient() {
             synchronized(this) {
+                okHttpClient?.dispatcher?.cancelAll()
+                okHttpClient?.connectionPool?.evictAll()
                 okHttpClient = null
             }
         }
@@ -166,11 +169,17 @@ class AnimationNetworkCache(context: Context) {
             }
         }
 
+        private fun sha256Hex(value: String): String {
+            val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+            val sb = StringBuilder(digest.size * 2)
+            for (b in digest) {
+                sb.append(String.format("%02x", b))
+            }
+            return sb.toString()
+        }
+
         internal fun filenameForUrl(url: String, isTemp: Boolean) =
-            "video_cache_" + url.replace(
-                "\\W+".toRegex(),
-                ""
-            ) + if (isTemp) "$EXTENSION." + counterUrl.addAndGet(1)
+            "video_cache_" + sha256Hex(url) + if (isTemp) "$EXTENSION." + counterUrl.addAndGet(1)
                 .toString() + ".temp" else EXTENSION
 
         internal fun filenameForRes(@RawRes res: Int, isTemp: Boolean) =
