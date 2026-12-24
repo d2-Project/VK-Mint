@@ -33,180 +33,191 @@
         app:cardElevation="0dp"
         tools:ignore="UnusedAttribute">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/cover"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
             android:padding="16dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+            <FrameLayout
+                android:id="@+id/header_group_avatar_root"
+                android:layout_width="@dimen/avatar_size_big"
+                android:layout_height="@dimen/avatar_size_big"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
 
-                <FrameLayout
-                    android:id="@+id/header_group_avatar_root"
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/header_group_avatar"
                     android:layout_width="@dimen/avatar_size_big"
-                    android:layout_height="@dimen/avatar_size_big">
+                    android:layout_height="@dimen/avatar_size_big"
+                    android:background="@drawable/sel_button_round_5_white"
+                    android:contentDescription="@null"
+                    android:padding="1.5dp" />
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/header_group_avatar"
-                        android:layout_width="@dimen/avatar_size_big"
-                        android:layout_height="@dimen/avatar_size_big"
-                        android:background="@drawable/sel_button_round_5_white"
-                        android:contentDescription="@null"
-                        android:padding="1.5dp" />
+                <com.vkmint.common.view.natives.animation.ThorVGLottieView
+                    android:id="@+id/donated_anim"
+                    android:layout_width="@dimen/avatar_size_big"
+                    android:layout_height="@dimen/avatar_size_big"
+                    android:visibility="gone" />
 
-                    <com.vkmint.common.view.natives.animation.ThorVGLottieView
-                        android:id="@+id/donated_anim"
-                        android:layout_width="@dimen/avatar_size_big"
-                        android:layout_height="@dimen/avatar_size_big"
-                        android:visibility="gone" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/item_verified"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/sel_button_round_5_white"
+                    android:backgroundTint="#009900"
+                    android:backgroundTintMode="add"
+                    android:contentDescription="@null"
+                    android:padding="4dp"
+                    android:src="@drawable/verified"
+                    android:visibility="gone"
+                    app:tint="?white_color_contrast_fix" />
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/item_verified"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginStart="4dp"
-                        android:layout_marginTop="4dp"
-                        android:background="@drawable/sel_button_round_5_white"
-                        android:backgroundTint="#009900"
-                        android:backgroundTintMode="add"
-                        android:contentDescription="@null"
-                        android:padding="4dp"
-                        android:src="@drawable/verified"
-                        android:visibility="gone"
-                        app:tint="?white_color_contrast_fix" />
+                <com.vkmint.common.view.natives.animation.ThorVGLottieView
+                    android:id="@+id/item_blacklisted"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end|bottom"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:contentDescription="@null"
+                    android:visibility="gone"
+                    app:loopAnimation="true"
+                    tools:src="@drawable/audio_died" />
 
-                    <com.vkmint.common.view.natives.animation.ThorVGLottieView
-                        android:id="@+id/item_blacklisted"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginStart="4dp"
-                        android:layout_marginBottom="4dp"
-                        android:contentDescription="@null"
-                        android:visibility="gone"
-                        app:loopAnimation="true"
-                        tools:src="@drawable/audio_died" />
+            </FrameLayout>
 
-                </FrameLayout>
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/header_group_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:gravity="end"
+                android:maxLines="3"
+                android:textAppearance="@style/ProfileText"
+                app:layout_constraintBottom_toTopOf="@id/header_group_id"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/header_group_avatar_root"
+                app:layout_constraintTop_toTopOf="@id/header_group_avatar_root"
+                app:layout_constraintVertical_chainStyle="packed" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="end"
-                    android:orientation="vertical">
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/header_group_id"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                app:layout_constraintBottom_toTopOf="@id/header_group_status"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/header_group_avatar_root"
+                app:layout_constraintTop_toBottomOf="@id/header_group_name" />
 
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/header_group_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:maxLines="3"
-                        android:textAppearance="@style/ProfileText" />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/fragment_group_audio"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/song"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/header_group_status"
+                app:layout_constraintEnd_toStartOf="@id/header_group_status"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toEndOf="@id/header_group_avatar_root"
+                app:layout_constraintTop_toTopOf="@id/header_group_status"
+                app:tint="?colorOnSurface" />
 
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/header_group_id"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:gravity="end"
-                        android:maxLines="2"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+            <com.vkmint.android.view.LinkHelperTextView
+                android:id="@+id/header_group_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="6"
+                android:stateListAnimator="@animator/clicked"
+                android:textAppearance="@style/ProfileSubText"
+                android:visibility="visible"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintBottom_toBottomOf="@id/header_group_avatar_root"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/fragment_group_audio"
+                app:layout_constraintTop_toBottomOf="@id/header_group_id"
+                app:layout_goneMarginStart="12dp" />
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/header_bottom_barrier"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="header_group_avatar_root,header_group_name,header_group_id,header_group_status" />
 
-                        <androidx.appcompat.widget.AppCompatImageView
-                            android:id="@+id/fragment_group_audio"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="center_vertical"
-                            android:contentDescription="@null"
-                            android:src="@drawable/song"
-                            android:visibility="gone"
-                            app:tint="?colorOnSurface" />
-
-                        <com.vkmint.android.view.LinkHelperTextView
-                            android:id="@+id/header_group_status"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:gravity="end"
-                            android:maxLines="6"
-                            android:stateListAnimator="@animator/clicked"
-                            android:textAppearance="@style/ProfileSubText"
-                            android:visibility="visible" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.button.MaterialSplitButton
+                android:id="@+id/header_actions_split"
+                style="@style/MySplitButton"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="12dp"
-                android:layout_marginEnd="8dp"
-                android:baselineAligned="false"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialSplitButton
-                    style="@style/MySplitButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/header_group_primary_button"
-                        style="@style/MyOutlinedHeaderButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:insetTop="3dp"
-                        android:insetBottom="3dp"
-                        android:maxLines="1"
-                        android:textSize="12sp"
-                        tools:text="Primary" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/header_group_btn_message"
-                        style="?attr/materialSplitButtonIconFilledStyle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:insetTop="3dp"
-                        android:insetBottom="3dp"
-                        android:minWidth="56dp"
-                        app:icon="@drawable/email" />
-
-                </com.google.android.material.button.MaterialSplitButton>
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/header_group_secondary_button"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/header_bottom_barrier">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/header_group_secondary_button"
-                    style="@style/MyOutlinedButtonAllCaps"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/header_group_primary_button"
+                    style="@style/MyOutlinedHeaderButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:insetTop="3dp"
                     android:insetBottom="3dp"
                     android:maxLines="1"
                     android:textSize="12sp"
-                    app:backgroundTint="@color/button_profile_tint"
-                    tools:text="Secondary" />
-            </LinearLayout>
+                    tools:text="Primary" />
 
-        </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/header_group_btn_message"
+                    style="?attr/materialSplitButtonIconFilledStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:insetTop="3dp"
+                    android:insetBottom="3dp"
+                    android:minWidth="56dp"
+                    app:icon="@drawable/email" />
+
+            </com.google.android.material.button.MaterialSplitButton>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/header_group_secondary_button"
+                style="@style/MyOutlinedButtonAllCaps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:insetTop="3dp"
+                android:insetBottom="3dp"
+                android:maxLines="1"
+                android:textSize="12sp"
+                app:backgroundTint="@color/button_profile_tint"
+                app:layout_constraintBottom_toBottomOf="@id/header_actions_split"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/header_actions_split"
+                app:layout_constraintTop_toTopOf="@id/header_actions_split"
+                tools:text="Secondary" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.google.android.material.card.MaterialCardView>
 
@@ -218,7 +229,8 @@
         android:layout_marginTop="@dimen/card_margin"
         android:layout_marginEnd="@dimen/card_margin_horizontal"
         android:layout_marginBottom="@dimen/card_margin_horizontal"
-        android:background="?materialCardBackgroundStyle">
+        android:background="?materialCardBackgroundStyle"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -228,375 +240,176 @@
 
             <LinearLayout
                 android:id="@+id/header_group_members_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bmembers"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/counter_followers"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_followers" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_topics_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_btopics"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_topics"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_topics" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_chats_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bchats"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_chats"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_chats" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_articles_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_barticles"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_articles"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_articles" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_photos_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bphotos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_photos"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_photos" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_videos_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bvideos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_videos"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_videos" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_audios_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_baudios"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_audios"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_audios" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_documents_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bdocuments"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_documents"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_documents" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_products_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bproducts"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_markets"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_markets" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_products_services_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bservices_products"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_markets_services"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_markets_services" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_narratives_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bnarratives"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_narratives"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_narratives" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/header_group_clips_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked">
+                style="@style/ProfileCounterContainer">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/header_group_bclips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/ProfileText" />
+                    style="@style/ProfileCounterValue" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-
-                    android:gravity="center"
-                    android:text="@string/counter_clips"
-                    android:textAppearance="@style/ProfileSubText" />
-
+                    style="@style/ProfileCounterLabel"
+                    android:text="@string/counter_clips" />
             </LinearLayout>
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/header_group_contacts_container"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="bottom"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked"
+                style="@style/ProfileActionTile"
                 android:text="@string/community_managers_contacts"
-                android:textAppearance="@style/ProfileSubText"
-                app:drawableTint="?android:attr/textColorPrimary"
                 app:drawableTopCompat="@drawable/account_circle" />
-
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/header_group_links_container"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="bottom"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked"
+                style="@style/ProfileActionTile"
                 android:text="@string/links"
-                android:textAppearance="@style/ProfileSubText"
-                app:drawableTint="?android:attr/textColorPrimary"
                 app:drawableTopCompat="@drawable/share" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/header_group_about_container"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="bottom"
-                android:padding="8dp"
-                android:stateListAnimator="@animator/clicked"
+                style="@style/ProfileActionTile"
                 android:text="@string/description_hint"
-                android:textAppearance="@style/ProfileSubText"
-                app:drawableTint="?android:attr/textColorPrimary"
                 app:drawableTopCompat="@drawable/about_writed" />
 
         </LinearLayout>
@@ -617,4 +430,3 @@
         android:visibility="gone" />
 
 </LinearLayout>
-

@@ -23,13 +23,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="4dp">
 
             <include layout="@layout/content_post_header" />
 
-            <include
+            <View
                 android:id="@+id/top_divider"
-                layout="@layout/line_divider" />
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:visibility="gone" />
 
             <include layout="@layout/content_post" />
 

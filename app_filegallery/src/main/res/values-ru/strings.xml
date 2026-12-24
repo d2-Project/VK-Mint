@@ -118,7 +118,7 @@
     <string name="slidr_sensitive">Чувствительность %1$d</string>
     <string name="slidr_velocity_threshold">Порог скорости %1$d</string>
     <string name="slidr_distance_threshold">Порог дистанции %1$d</string>
-    <string name="not_available">НЕДОСТУПНО</string>
+    <string name="not_available">Недоступно</string>
     <string name="theme_edit_title">Выбор цветового оформления</string>
     <string name="enabled">Включен</string>
     <string name="enabled_audio_local_sync">Синхронизировать скачанные</string>

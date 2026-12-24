@@ -52,7 +52,7 @@
                 app:active_icon_color="#ffffff"
                 app:always_counter="true"
                 app:button_icon="@drawable/person"
-                app:noactive_background_color="#45dcdcdc"
+                app:noactive_background_color="#66000000"
                 app:noactive_icon_color="#ffffff"
                 app:text_color="#ffffff" />
 
@@ -66,7 +66,7 @@
                 app:active_icon_color="#ffffff"
                 app:always_counter="true"
                 app:button_icon="@drawable/heart"
-                app:noactive_background_color="#45dcdcdc"
+                app:noactive_background_color="#66000000"
                 app:noactive_icon_color="#ffffff"
                 app:text_color="#ffffff" />
 
@@ -79,7 +79,7 @@
                 app:active_background_color="?icon_color_active"
                 app:active_icon_color="#ffffff"
                 app:button_icon="@drawable/comment"
-                app:noactive_background_color="#45dcdcdc"
+                app:noactive_background_color="#66000000"
                 app:noactive_icon_color="#ffffff"
                 app:text_color="#ffffff" />
 
@@ -92,7 +92,7 @@
                 app:active_background_color="?icon_color_active"
                 app:active_icon_color="#ffffff"
                 app:button_icon="@drawable/ic_outline_share"
-                app:noactive_background_color="#45dcdcdc"
+                app:noactive_background_color="#66000000"
                 app:noactive_icon_color="#ffffff" />
 
         </LinearLayout>

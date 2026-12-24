@@ -11,9 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center_vertical"
-        android:padding="0.8dp"
         android:scaleType="centerCrop"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.MediumRoundedPictures"
-        app:strokeWidth="0.8dp" />
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.MediumRoundedPictures" />
 </FrameLayout>

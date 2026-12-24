@@ -146,7 +146,7 @@
     <string name="video_message">[видео]</string>
     <string name="wall_message">[репост]</string>
     <string name="forward_messages">[пересланные]</string>
-    <string name="forward_messages_view">ПЕРЕСЛАННЫЕ</string>
+    <string name="forward_messages_view">Пересланные</string>
     <string name="service_message">[служебное]</string>
     <string name="title_messages">Сообщения</string>
 
@@ -291,7 +291,7 @@
 
     <string name="wall_post">Запись на стене</string>
 
-    <string name="wall_post_view">(ЗАПИСЬ НА СТЕНЕ)</string>
+    <string name="wall_post_view">(Запись на стене)</string>
 
     <string name="repost_post_title">Поделиться постом</string>
     <string name="repost_video_title">Поделиться видео</string>
@@ -1146,7 +1146,7 @@
     <string name="login_password_hint">Пароль</string>
     <string name="login_phone_or_email_hint">Телефон или email</string>
     <string name="login_hint">Логин</string>
-    <string name="login_title">ВХОД | ВК</string>
+    <string name="login_title">Вход | ВК</string>
     <string name="button_login_via_web">Через Web</string>
     <string name="button_login">Войти</string>
     <string name="drawer_edit_title">Всплывающее меню</string>
@@ -1248,7 +1248,7 @@
     <string name="scan_qr">Сканировать QR</string>
     <string name="empty_clipboard_url">Буфер обмена не содержит ссылку</string>
     <string name="empty_url">Пустая ссылка</string>
-    <string name="get_lyrics">ТЕКСТ ПЕСНИ</string>
+    <string name="get_lyrics">Текст песни</string>
     <string name="get_lyrics_menu">Текст песни</string>
     <string name="get_recommendation_by_audio">Искать похожее</string>
     <string name="uploaded">Загружено:</string>
@@ -1559,7 +1559,7 @@
     <string name="pin_digit">Пин код</string>
     <string name="delete_dynamic_shortcuts">Удалить динамические ярлыки</string>
     <string name="reset_notifications_groups">Сбросить уведомления</string>
-    <string name="not_available">НЕДОСТУПНО</string>
+    <string name="not_available">Недоступно</string>
     <string name="refresh_audio_token">Обновить аудио токен</string>
     <string name="compress_incoming_traffic">Сжимать входящий траффик</string>
     <string name="compress_outgoing_traffic">Сжимать исходящий траффик</string>
@@ -1673,7 +1673,7 @@
     <string name="long_click_photo">Долгое нажатие на фото</string>
     <string name="photo_zoom_enable_list">Листать приближенные изображения</string>
     <string name="only_not_viewed_followers">Показывать только непросмотренных подписчиков</string>
-    <string name="sms_auth_help">Если не получилось войти, в браузере открываем настройки VK ID -> Двухфакторная аутентификация -> Резервные коды, и вводим вместо пароля!</string>
+    <string name="sms_auth_help">Если не получилось войти, в браузере открываем настройки VK ID → Двухфакторная аутентификация → Резервные коды, и вводим вместо пароля!</string>
     <string name="repeat_mode">Повтор</string>
     <string name="saving_network_traffic">Экономия трафика</string>
     <string name="select_storage">Выберите хранилище</string>
@@ -1705,19 +1705,19 @@
     <string name="token_type_invalid_exception">Аккаунт %1$d не совместим с политикой токенов: %2$s</string>
     <string name="read_by">Прочитавшие сообщение</string>
     <string name="re_register_fcm_subscribe">Регистрация пуш уведомлений</string>
-    <string name="auth_session_expired">Сессия для этого шага недоступна или её нельзя безопасно использовать повторно. Начните вход заново вручную. Автоматического повтора не было.</string>
-    <string name="auth_temporarily_limited">VK временно ограничил вход. Дождитесь восстановления доступа со стороны VK. VK Mint не будет автоматически повторять запросы.</string>
-    <string name="auth_request_failed">Не удалось выполнить шаг входа. Проверьте подключение или код перед повтором. Диагностика ниже не содержит учётных данных.</string>
+    <string name="auth_session_expired">Сессия устарела. Начните вход заново вручную.</string>
+    <string name="auth_temporarily_limited">VK временно ограничил вход. Подождите и попробуйте снова вручную.</string>
+    <string name="auth_request_failed">Шаг входа не удался. Проверьте подключение или код и повторите.</string>
     <string name="auth_invalid_response">VK вернул неполный или неподдерживаемый ответ. Начните вход заново вручную.</string>
     <string name="auth_enter_code">Введите код подтверждения, запрошенный VK.</string>
     <string name="auth_complete_captcha">Пройдите проверку VK перед продолжением.</string>
     <string name="auth_network_failed">Ошибка подключения при входе. Проверьте сеть перед повтором вручную. Автоматического повтора не было.</string>
-    <string name="auth_http_failed">Сервер входа вернул ошибку HTTP. Код HTTP указан в безопасной диагностике ниже. Автоматического повтора не было.</string>
-    <string name="auth_api_failed">VK отклонил этот запрос API. Код API указан в безопасной диагностике ниже. Сам по себе этот отказ не означает неверный SID. Автоматического повтора не было.</string>
-    <string name="auth_credentials_rejected">VK отклонил аутентификацию этого запроса. Код API или OAuth указан в безопасной диагностике ниже. Автоматического повтора не было.</string>
+    <string name="auth_http_failed">Сервер вернул ошибку HTTP. Код — в диагностике ниже; автоповтор отключён.</string>
+    <string name="auth_api_failed">VK отклонил запрос. Код ошибки — в диагностике ниже; автоповтор отключён.</string>
+    <string name="auth_credentials_rejected">VK отклонил аутентификацию. Код — в диагностике ниже; автоповтор отключён.</string>
     <string name="auth_captcha_ready">Ответ CAPTCHA получен. Нажмите «Далее» или «Войти», чтобы отправить его вручную. Автоматического запроса входа не было.</string>
-    <string name="auth_captcha_unavailable">VK требует CAPTCHA (API 14), но для этого шага нет доступного задания. Запрос без решения не повторялся. Отмените вход и начните заново вручную, когда VK разрешит.</string>
-    <string name="auth_image_captcha_title">CAPTCHA VK</string>
+    <string name="auth_captcha_unavailable">VK требует CAPTCHA, но задание недоступно. Повторите вход позже вручную.</string>
+    <string name="auth_image_captcha_title">Captcha VK</string>
     <string name="auth_image_captcha_hint">Текст с изображения</string>
     <string name="topic_go_page">Перейти на страницу</string>
     <string name="topic_go_offset">Перейти к смещению</string>

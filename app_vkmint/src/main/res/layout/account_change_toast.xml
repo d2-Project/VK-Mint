@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="8dp"
-    app:fill_color="#eeffffff"
+    app:fill_color="?attr/colorSurfaceContainerHigh"
     app:radius_bottom_left="10dp"
     app:radius_bottom_right="10dp"
     app:radius_top_left="0dp"
@@ -35,7 +35,7 @@
             android:maxLines="1"
             android:text="@string/account_switched_to"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="#aa000000"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/font_size_additional" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -46,7 +46,7 @@
             android:maxLines="1"
             android:textAllCaps="false"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="#ee000000"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/font_size_title"
             android:textStyle="bold"
             tools:text="Thor Odinson" />

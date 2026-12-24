@@ -238,7 +238,7 @@
     <string name="slidr_sensitive">Sensitivity %1$d</string>
     <string name="slidr_velocity_threshold">Velocity threshold %1$d</string>
     <string name="slidr_distance_threshold">Distance threshold %1$d</string>
-    <string name="not_available">NOT AVAILABLE</string>
+    <string name="not_available">Not available</string>
     <string name="theme_edit_title">Choosing a color theme</string>
     <string name="enabled">Enabled</string>
     <string name="enabled_audio_local_sync">Synchronize downloads</string>

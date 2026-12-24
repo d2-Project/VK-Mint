@@ -39,11 +39,11 @@ class BigVKPhotosAdapter(
 
     @ColorInt
     private val mColorPrimaryWithAlpha: Int =
-        Utils.adjustAlpha(CurrentTheme.getColorPrimary(context), 0.75f)
+        Utils.adjustAlpha(CurrentTheme.getColorPrimary(context), 0.88f)
 
     @ColorInt
     private val mColorSecondaryWithAlpha: Int =
-        Utils.adjustAlpha(CurrentTheme.getColorSecondary(context), 0.60f)
+        Utils.adjustAlpha(CurrentTheme.getColorSecondary(context), 0.85f)
     private val mPicassoTag: String = picassoTag
     private var isShowBDate = false
     private var mPhotosActionListener: PhotosActionListener? = null

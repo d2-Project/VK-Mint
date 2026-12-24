@@ -327,7 +327,7 @@
     <string name="video_message">[video]</string>
     <string name="wall_message">[repost]</string>
     <string name="forward_messages">[forwarded]</string>
-    <string name="forward_messages_view">FORWARDED</string>
+    <string name="forward_messages_view">Forwarded</string>
     <string name="service_message">[service]</string>
     <string name="title_messages">Messages</string>
 
@@ -494,7 +494,7 @@
 
     <string name="wall_post">Wall post</string>
 
-    <string name="wall_post_view">(WALL POST)</string>
+    <string name="wall_post_view">(Wall post)</string>
 
     <string name="repost_post_title">Share this post</string>
     <string name="repost_video_title">Share this video</string>
@@ -1381,7 +1381,7 @@
     <string name="login_password_hint">Password</string>
     <string name="login_phone_or_email_hint">Phone and email</string>
     <string name="login_hint">Login</string>
-    <string name="login_title">LOGIN | VK</string>
+    <string name="login_title">Login | VK</string>
     <string name="button_login_via_web">Via Web</string>
     <string name="button_login">Login</string>
     <string name="drawer_edit_title">Pop-up menu</string>
@@ -1493,7 +1493,7 @@
     <string name="scan_qr">Scan QR code</string>
     <string name="empty_clipboard_url">Clipboard does not contain a link</string>
     <string name="empty_url">Empty link</string>
-    <string name="get_lyrics">LYRICS</string>
+    <string name="get_lyrics">Lyrics</string>
     <string name="get_lyrics_menu">Lyrics</string>
     <string name="get_recommendation_by_audio">Search similar</string>
     <string name="uploaded">Uploaded:</string>
@@ -1805,7 +1805,7 @@
     <string name="pin_digit">PIN code</string>
     <string name="delete_dynamic_shortcuts">Delete dynamic shortcuts</string>
     <string name="reset_notifications_groups">Reset notifications</string>
-    <string name="not_available">NOT AVAILABLE</string>
+    <string name="not_available">Not available</string>
     <string name="refresh_audio_token">Refresh audio token</string>
     <string name="compress_incoming_traffic">Compress incoming traffic</string>
     <string name="compress_outgoing_traffic">Compress outgoing traffic</string>
@@ -1920,7 +1920,7 @@
     <string name="long_click_photo">Long press on the photo</string>
     <string name="photo_zoom_enable_list">Swipe zoomed images</string>
     <string name="only_not_viewed_followers">Show only unviewed followers</string>
-    <string name="sms_auth_help">If login fails, open VK ID settings in a browser: Two-factor authentication -> Backup codes, and use them instead of a password!</string>
+    <string name="sms_auth_help">If login fails, open VK ID settings in a browser: Two-factor authentication → Backup codes, and use them instead of a password!</string>
     <string name="repeat_mode">Repeat</string>
     <string name="saving_network_traffic">Data saving mode</string>
     <string name="select_storage">Select storage</string>
@@ -1952,19 +1952,19 @@
     <string name="token_type_invalid_exception">Unsupported account %1$d with token policy: %2$s</string>
     <string name="read_by">Read by</string>
     <string name="re_register_fcm_subscribe">Re register FCM Subscribe</string>
-    <string name="auth_session_expired">The session for this step is unavailable or cannot safely be reused. Start sign-in again manually. No automatic retry was made.</string>
-    <string name="auth_temporarily_limited">VK has temporarily limited sign-in. Wait until VK allows access again. VK Mint will not repeat requests automatically.</string>
-    <string name="auth_request_failed">The sign-in step failed. Check your connection or the code before trying again. The diagnostic below contains no credentials.</string>
+    <string name="auth_session_expired">Session expired. Start sign-in again manually.</string>
+    <string name="auth_temporarily_limited">VK temporarily limited sign-in. Wait and try again manually.</string>
+    <string name="auth_request_failed">Sign-in step failed. Check your connection or code and retry.</string>
     <string name="auth_invalid_response">VK returned an incomplete or unsupported sign-in response. Start again manually.</string>
     <string name="auth_enter_code">Enter the verification code requested by VK.</string>
     <string name="auth_complete_captcha">Complete the VK verification before continuing.</string>
     <string name="auth_network_failed">The connection failed during sign-in. Check the network before retrying manually. No automatic retry was made.</string>
-    <string name="auth_http_failed">The sign-in server returned an HTTP error. Check the HTTP code in the safe diagnostic below. No automatic retry was made.</string>
-    <string name="auth_api_failed">VK rejected this API request. Check the API code in the safe diagnostic below. This does not by itself indicate an invalid SID. No automatic retry was made.</string>
-    <string name="auth_credentials_rejected">VK rejected authentication of this request. Check the API or OAuth code in the safe diagnostic below. No automatic retry was made.</string>
+    <string name="auth_http_failed">Server returned an HTTP error. Code is in diagnostics below; auto-retry is off.</string>
+    <string name="auth_api_failed">VK rejected the API request. Code is in diagnostics below; auto-retry is off.</string>
+    <string name="auth_credentials_rejected">VK rejected authentication. Code is in diagnostics below; auto-retry is off.</string>
     <string name="auth_captcha_ready">CAPTCHA answer received. Press Next or Sign in to submit it manually. No sign-in request was made automatically.</string>
-    <string name="auth_captcha_unavailable">VK requires a CAPTCHA (API 14), but no usable challenge is available for this step. No blind retry was made. Cancel and start again manually when VK allows it.</string>
-    <string name="auth_image_captcha_title">VK CAPTCHA</string>
+    <string name="auth_captcha_unavailable">VK requires CAPTCHA, but no challenge is available. Retry later manually.</string>
+    <string name="auth_image_captcha_title">VK Captcha</string>
     <string name="auth_image_captcha_hint">Text from the image</string>
     <string name="topic_go_page">Go to page</string>
     <string name="topic_go_offset">Go to offset</string>

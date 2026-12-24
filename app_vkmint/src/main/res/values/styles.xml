@@ -1137,9 +1137,46 @@
     </style>
 
     <style name="ProfileSubText" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">sans-serif-light</item>
-        <item name="fontFamily">sans-serif-light</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
         <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ProfileCounterContainer">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:stateListAnimator">@animator/clicked</item>
+    </style>
+
+    <style name="ProfileCounterValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/ProfileText</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="ProfileCounterLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/ProfileSubText</item>
+    </style>
+
+    <style name="ProfileActionTile">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:gravity">bottom</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:stateListAnimator">@animator/clicked</item>
+        <item name="android:textAppearance">@style/ProfileSubText</item>
+        <item name="drawableTint">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="Theme.FloatingActionButton" parent="Widget.Material3Expressive.FloatingActionButton">

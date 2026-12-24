@@ -48,7 +48,7 @@ class FavePhotosAdapter(context: Context, private var data: List<Photo>) :
         viewHolder.tvComment.text = AppTextUtils.getCounterWithK(photo.commentsCount)
         viewHolder.tvComment.visibility = if (photo.commentsCount > 0) View.VISIBLE else View.GONE
         viewHolder.ivComment.visibility = if (photo.commentsCount > 0) View.VISIBLE else View.GONE
-        viewHolder.vgBottom.setBackgroundColor(Utils.adjustAlpha(colorPrimary, 0.75f))
+        viewHolder.vgBottom.setBackgroundColor(Utils.adjustAlpha(colorPrimary, 0.88f))
         viewHolder.vgBottom.visibility =
             if (photo.likesCount + photo.commentsCount > 0) View.VISIBLE else View.GONE
         if (FenrirNative.isNativeLoaded) {
