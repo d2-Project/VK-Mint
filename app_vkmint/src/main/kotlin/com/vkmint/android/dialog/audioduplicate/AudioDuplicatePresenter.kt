@@ -15,8 +15,8 @@ import com.vkmint.android.model.Audio
 import com.vkmint.android.util.Mp3InfoHelper.getBitrate
 import com.vkmint.android.util.Mp3InfoHelper.getLength
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.android.util.hls.M3U8
 import com.vkmint.common.util.useCompat
 import kotlinx.coroutines.flow.Flow

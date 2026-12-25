@@ -5,9 +5,10 @@ import android.os.Build
 import com.vkmint.android.AccountType
 import com.vkmint.android.Constants
 import com.vkmint.android.api.model.Params
+import com.vkmint.android.api.auth.AuthFailurePolicy
 import com.vkmint.android.model.ParserType
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.OkHttp3LoggingInterceptor
+import com.vkmint.common.net.OkHttp3LoggingInterceptor
 import com.vkmint.android.util.Utils
 import okhttp3.CacheControl
 import okhttp3.FormBody
@@ -141,7 +142,9 @@ object HttpLoggerAndParser {
     }
 
     private val DEFAULT_LOGGING_INTERCEPTOR: OkHttp3LoggingInterceptor by lazy {
-        OkHttp3LoggingInterceptor().apply {
+        OkHttp3LoggingInterceptor(
+            pathSuppressor = AuthFailurePolicy::suppressBodyLogging
+        ).apply {
             redactHeader("Authorization")
             redactHeader("Proxy-Authorization")
             redactHeader("Cookie")
@@ -150,7 +153,9 @@ object HttpLoggerAndParser {
     }
 
     private val UPLOAD_LOGGING_INTERCEPTOR: OkHttp3LoggingInterceptor by lazy {
-        OkHttp3LoggingInterceptor().apply {
+        OkHttp3LoggingInterceptor(
+            pathSuppressor = AuthFailurePolicy::suppressBodyLogging
+        ).apply {
             redactHeader("Authorization")
             redactHeader("Proxy-Authorization")
             redactHeader("Cookie")

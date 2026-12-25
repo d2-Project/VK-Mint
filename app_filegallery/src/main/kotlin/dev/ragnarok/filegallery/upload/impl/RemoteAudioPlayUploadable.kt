@@ -14,7 +14,7 @@ import dev.ragnarok.filegallery.upload.UploadResult
 import dev.ragnarok.filegallery.upload.UploadUtils
 import dev.ragnarok.filegallery.util.Utils.firstNonEmptyString
 import dev.ragnarok.filegallery.util.Utils.safelyClose
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.toFlowThrowable
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlowThrowable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion

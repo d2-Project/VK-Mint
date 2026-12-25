@@ -17,7 +17,7 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.AppPerms.hasReadWriteStoragePermission
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.firstNonEmptyString
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class ShortVideoPagerPresenter(
     accountId: Long,

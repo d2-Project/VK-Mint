@@ -6,7 +6,7 @@ import com.vkmint.android.fragment.search.criteria.BaseSearchCriteria
 import com.vkmint.android.fragment.search.nextfrom.AbsNextFrom
 import com.vkmint.android.util.WeakActionHandler
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.Flow
 
 abstract class AbsSearchPresenter<V : IBaseSearchView<T>, C : BaseSearchCriteria, T, N : AbsNextFrom> internal constructor(

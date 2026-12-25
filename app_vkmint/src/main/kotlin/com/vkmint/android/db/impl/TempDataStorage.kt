@@ -30,8 +30,8 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Exestime.log
 import com.vkmint.android.util.UnixTime
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.builtins.MapSerializer

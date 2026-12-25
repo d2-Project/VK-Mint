@@ -17,8 +17,8 @@ import com.vkmint.common.nonNullNoEmpty
 import dev.ragnarok.filegallery.util.Utils
 import dev.ragnarok.filegallery.util.Utils.parseLocalServerURL
 import com.vkmint.common.util.coroutines.CancelableJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.fromIOToMain
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 class FileManagerRemotePresenter : RxSupportPresenter<IFileManagerRemoteView>() {
     private val fileList: ArrayList<FileRemote> = ArrayList()

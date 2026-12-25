@@ -15,10 +15,10 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.util.FindAt
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import kotlinx.coroutines.flow.flow
 
 class PhotosLocalServerPresenter(accountId: Long, savedInstanceState: Bundle?) :

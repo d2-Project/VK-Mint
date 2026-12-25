@@ -18,7 +18,7 @@ import com.vkmint.android.util.DownloadWorkUtils.makeLegalFilename
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.join
 import com.vkmint.android.util.Utils.safelyClose
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json

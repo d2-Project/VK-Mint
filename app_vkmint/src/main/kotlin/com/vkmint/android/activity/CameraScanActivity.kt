@@ -65,8 +65,8 @@ import com.vkmint.android.util.AppPerms
 import com.vkmint.android.util.AppPerms.requestPermissionsResultAbs
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 
 class CameraScanActivity : NoMainActivity(), ActivityFuturesListener {
     private lateinit var viewFinder: PreviewView

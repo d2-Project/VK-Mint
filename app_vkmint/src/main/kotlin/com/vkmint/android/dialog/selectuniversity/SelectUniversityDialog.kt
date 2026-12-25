@@ -18,7 +18,7 @@ import com.vkmint.android.domain.interfaces.IDatabaseInteractor
 import com.vkmint.android.fragment.search.filteredit.FilterEditFragment
 import com.vkmint.common.listener.TextWatcherAdapter
 import com.vkmint.android.model.database.University
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class SelectUniversityDialog : AccountDependencyDialogFragment(), UniversitiesAdapter.Listener {
     private val mHandler = Handler(Looper.getMainLooper())

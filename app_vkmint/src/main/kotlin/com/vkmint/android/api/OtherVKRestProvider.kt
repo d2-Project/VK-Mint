@@ -11,9 +11,8 @@ import com.vkmint.android.api.rest.SimplePostHttp
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.IProxySettings
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.UncompressDefaultInterceptor
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.FormBody
@@ -58,7 +57,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
         customDevice: String?
     ): Flow<SimplePostHttp> {
         return flow {
-            val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+            val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
                 .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
                 .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
                 .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
@@ -76,7 +75,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
                             ).build()
                     chain.proceed(request)
                 })
-                .addInterceptor(UncompressDefaultInterceptor)
+                .addInterceptor(Utils.uncompressInterceptor)
             ProxyUtil.applyProxyConfig(builder, proxySettings.activeProxy)
             HttpLoggerAndParser.adjust(builder)
             HttpLoggerAndParser.configureToIgnoreCertificates(builder)
@@ -86,7 +85,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
 
     override fun provideAuthServiceRest(): Flow<SimplePostHttp> {
         return flow {
-            val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+            val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
                 .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
                 .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
                 .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
@@ -132,7 +131,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
                         chain.proceed(request.build())
                     }
                 })
-                .addInterceptor(UncompressDefaultInterceptor)
+                .addInterceptor(Utils.uncompressInterceptor)
             ProxyUtil.applyProxyConfig(builder, proxySettings.activeProxy)
             HttpLoggerAndParser.adjust(builder)
             HttpLoggerAndParser.configureToIgnoreCertificates(builder)
@@ -147,7 +146,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
 
     private fun createLocalServerRest(): SimplePostHttp {
         val localSettings = Settings.get().main().localServer
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
@@ -179,7 +178,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
                     .post(formBuilder.build())
                     .build()
                 chain.proceed(request)
-            }).addInterceptor(UncompressDefaultInterceptor)
+            }).addInterceptor(Utils.uncompressInterceptor)
         HttpLoggerAndParser.adjust(builder)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         val url = Utils.firstNonEmptyString(localSettings.url, "https://debug.dev")!!
@@ -187,7 +186,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
     }
 
     private fun createLongpollRestInstance(): SimplePostHttp {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.LONGPOLL_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.LONGPOLL_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.LONGPOLL_TIMEOUT, TimeUnit.SECONDS)
@@ -204,7 +203,7 @@ class OtherVKRestProvider @SuppressLint("CheckResult") constructor(private val p
                         ).build()
                 chain.proceed(request)
             })
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
         ProxyUtil.applyProxyConfig(builder, proxySettings.activeProxy)
         HttpLoggerAndParser.adjust(builder)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)

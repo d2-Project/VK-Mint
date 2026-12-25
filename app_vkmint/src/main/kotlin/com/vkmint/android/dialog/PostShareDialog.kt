@@ -14,7 +14,7 @@ import com.vkmint.android.model.Text
 import com.vkmint.android.model.menu.Item
 import com.vkmint.common.util.AssertUtils.assertTrue
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class PostShareDialog : DialogFragment() {
     private val compositeJob = CompositeJob()

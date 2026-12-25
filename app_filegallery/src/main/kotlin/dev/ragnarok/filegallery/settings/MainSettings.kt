@@ -17,8 +17,8 @@ import dev.ragnarok.filegallery.model.PlayerCoverBackgroundSettings
 import dev.ragnarok.filegallery.model.SlidrSettings
 import dev.ragnarok.filegallery.settings.ISettings.IMainSettings
 import dev.ragnarok.filegallery.settings.theme.ThemeOverlay
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.createPublishSubject
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import com.vkmint.common.view.pager.Transformers_Types
 import kotlinx.coroutines.flow.SharedFlow
 import java.io.File

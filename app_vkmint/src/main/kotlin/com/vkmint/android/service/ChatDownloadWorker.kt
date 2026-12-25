@@ -43,9 +43,9 @@ import com.vkmint.android.util.DownloadWorkUtils.makeLegalFilename
 import com.vkmint.android.util.FileUtil
 import com.vkmint.android.util.Utils.appLocale
 import com.vkmint.android.util.Utils.makeImmutablePendingIntent
-import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingle
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingle
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import java.io.File
 import java.io.FileOutputStream

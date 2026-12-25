@@ -45,8 +45,8 @@ import com.vkmint.android.util.AppPerms.requestPermissionsAbs
 import com.vkmint.android.util.DownloadWorkUtils
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.toast.CustomToast
 import com.vkmint.android.view.CircleCounterButton
 import com.vkmint.common.view.TouchImageView
@@ -54,9 +54,8 @@ import com.vkmint.common.view.natives.animation.ThorVGLottieView
 import com.vkmint.common.view.pager.WeakPicassoLoadCallback
 import java.io.File
 import java.lang.ref.WeakReference
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 class SinglePhotoActivity : NoMainActivity(), PlaceProvider, ActivityFuturesListener {
     private var url: String? = null
@@ -260,8 +259,6 @@ class SinglePhotoActivity : NoMainActivity(), PlaceProvider, ActivityFuturesList
             } else dir_final.setLastModified(System.currentTimeMillis())
             dir = dir_final
         }
-        val DOWNLOAD_DATE_FORMAT: DateFormat =
-            SimpleDateFormat("yyyyMMdd_HHmmss", Utils.appLocale)
         url?.let {
             DownloadWorkUtils.doDownloadPhoto(
                 this,
@@ -270,7 +267,8 @@ class SinglePhotoActivity : NoMainActivity(), PlaceProvider, ActivityFuturesList
                 Utils.firstNonEmptyString(prefix, "null") + "." + Utils.firstNonEmptyString(
                     photo_prefix,
                     "null"
-                ) + ".profile." + DOWNLOAD_DATE_FORMAT.format(Date())
+                ) + ".profile." + ZonedDateTime.now()
+                    .format(DOWNLOAD_DATE_FORMAT.withLocale(Utils.appLocale))
             )
         }
     }
@@ -438,6 +436,8 @@ class SinglePhotoActivity : NoMainActivity(), PlaceProvider, ActivityFuturesList
     }
 
     companion object {
+        private val DOWNLOAD_DATE_FORMAT: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
         private const val ACTION_OPEN =
             "com.vkmint.android.activity.SinglePhotoActivity"
 

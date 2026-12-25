@@ -4,8 +4,8 @@ import com.vkmint.android.api.model.longpoll.VKApiLongpollUpdates
 import com.vkmint.android.domain.Repository.messages
 import com.vkmint.android.domain.interfaces.IMessagesRepository
 import com.vkmint.common.nonNullNoEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.andThen
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.andThen
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyTaskFlow
 import kotlinx.coroutines.flow.Flow
 
 class LongPollEventSaver {

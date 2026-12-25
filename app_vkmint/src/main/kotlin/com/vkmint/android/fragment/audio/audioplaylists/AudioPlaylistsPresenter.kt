@@ -21,8 +21,8 @@ import com.vkmint.android.util.Utils.isValueAssigned
 import com.vkmint.android.util.Utils.safeCheck
 import com.vkmint.common.util.coroutines.CancelableJob
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.Flow
 
 class AudioPlaylistsPresenter(accountId: Long, val owner_id: Long, savedInstanceState: Bundle?) :

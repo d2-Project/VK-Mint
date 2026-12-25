@@ -42,7 +42,7 @@ import com.vkmint.android.model.criteria.FavePostsCriteria
 import com.vkmint.android.model.criteria.FaveProductsCriteria
 import com.vkmint.android.model.criteria.FaveVideosCriteria
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.singleOrNull

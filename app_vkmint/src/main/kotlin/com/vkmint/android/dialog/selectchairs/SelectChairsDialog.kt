@@ -13,7 +13,7 @@ import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.interfaces.IDatabaseInteractor
 import com.vkmint.android.fragment.search.filteredit.FilterEditFragment
 import com.vkmint.android.model.database.Chair
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class SelectChairsDialog : AccountDependencyDialogFragment(), ChairsAdapter.Listener {
     private var chairId = 0

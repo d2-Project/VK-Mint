@@ -38,11 +38,11 @@ import com.vkmint.android.util.Utils.firstNonEmptyString
 import com.vkmint.android.util.Utils.getCauseIfRuntime
 import com.vkmint.android.util.Utils.makeImmutablePendingIntent
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asCoroutineDispatcher

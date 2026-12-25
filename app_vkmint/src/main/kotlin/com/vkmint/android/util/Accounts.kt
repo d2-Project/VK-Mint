@@ -15,7 +15,7 @@ import com.vkmint.android.picasso.PicassoInstance.Companion.with
 import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.settings.ISettings
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingle
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingle
 
 object Accounts {
     fun showAccountSwitchedToast(context: Activity) {

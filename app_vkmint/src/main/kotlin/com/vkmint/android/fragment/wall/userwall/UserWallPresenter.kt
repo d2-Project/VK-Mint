@@ -41,8 +41,8 @@ import com.vkmint.common.requireNonNull
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.ShortcutUtils.createWallShortcutRx
 import com.vkmint.android.util.Utils.singletonArrayList
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.flow
 
 class UserWallPresenter(

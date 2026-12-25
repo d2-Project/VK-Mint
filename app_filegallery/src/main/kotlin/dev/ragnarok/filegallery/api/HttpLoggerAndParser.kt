@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import dev.ragnarok.filegallery.Constants
 import dev.ragnarok.filegallery.model.ParserType
 import dev.ragnarok.filegallery.settings.Settings
-import dev.ragnarok.filegallery.util.OkHttp3LoggingInterceptor
+import com.vkmint.common.net.OkHttp3LoggingInterceptor
 import dev.ragnarok.filegallery.util.Utils
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient

@@ -6,7 +6,7 @@ import com.vkmint.android.fragment.base.RxSupportPresenter
 import com.vkmint.android.model.ProxyConfig
 import com.vkmint.android.settings.IProxySettings
 import com.vkmint.android.util.Utils.findIndexById
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 class ProxyManagerPresenter(savedInstanceState: Bundle?) :
     RxSupportPresenter<IProxyManagerView>(savedInstanceState) {

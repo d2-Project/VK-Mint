@@ -6,7 +6,7 @@ import com.vkmint.android.api.interfaces.ILikesApi
 import com.vkmint.android.api.interfaces.providers.IServiceProvider
 import com.vkmint.android.api.model.response.LikesListResponse
 import com.vkmint.android.api.services.ILikesService
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkIntOverZero
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkIntOverZero
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

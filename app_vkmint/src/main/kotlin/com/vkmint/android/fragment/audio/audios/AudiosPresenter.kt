@@ -28,11 +28,11 @@ import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.safeCheck
 import com.vkmint.common.util.coroutines.CancelableJob
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.android.util.hls.M3U8
 import kotlinx.coroutines.flow.Flow
 

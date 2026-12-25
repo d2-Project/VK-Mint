@@ -11,7 +11,7 @@ import com.vkmint.android.api.model.response.RepostReponse
 import com.vkmint.android.api.model.response.WallResponse
 import com.vkmint.android.api.model.response.WallSearchResponse
 import com.vkmint.android.api.services.IWallService
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

@@ -8,7 +8,7 @@ import com.vkmint.android.model.LoadMoreState
 import com.vkmint.android.model.feedback.Feedback
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class FeedbackPresenter(accountId: Long, savedInstanceState: Bundle?) :
     PlaceSupportPresenter<IFeedbackView>(accountId, savedInstanceState) {

@@ -10,8 +10,8 @@ import com.vkmint.android.fragment.base.RxSupportPresenter
 import com.vkmint.android.model.ShortcutStored
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.ShortcutUtils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
 
 class ShortcutsViewPresenter(savedInstanceState: Bundle?) :
     RxSupportPresenter<IShortcutsView>(savedInstanceState) {

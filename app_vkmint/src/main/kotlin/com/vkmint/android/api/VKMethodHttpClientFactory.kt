@@ -8,7 +8,7 @@ import com.vkmint.android.api.HttpLoggerAndParser.vkHeader
 import com.vkmint.android.api.interfaces.providers.IVKMethodHttpClientFactory
 import com.vkmint.android.model.ProxyConfig
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.UncompressDefaultInterceptor
+import com.vkmint.android.util.Utils
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -46,13 +46,13 @@ class VKMethodHttpClientFactory : IVKMethodHttpClientFactory {
         interceptor: AbsVKApiInterceptor,
         config: ProxyConfig?
     ): OkHttpClient.Builder {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .addInterceptor(interceptor)
             .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .callTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
         ProxyUtil.applyProxyConfig(builder, config)
         HttpLoggerAndParser.adjust(builder)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
@@ -64,7 +64,7 @@ class VKMethodHttpClientFactory : IVKMethodHttpClientFactory {
         customDeviceName: String?,
         config: ProxyConfig?
     ): OkHttpClient.Builder {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
@@ -80,7 +80,7 @@ class VKMethodHttpClientFactory : IVKMethodHttpClientFactory {
                         UserAgentTool.getAccountUserAgent(type, customDeviceName, false)
                     ).build()
                 chain.proceed(request)
-            }).addInterceptor(UncompressDefaultInterceptor)
+            }).addInterceptor(Utils.uncompressInterceptor)
         ProxyUtil.applyProxyConfig(builder, config)
         HttpLoggerAndParser.adjust(builder)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)

@@ -14,8 +14,8 @@ import com.vkmint.common.trimmedIsNullOrEmpty
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.indexOf
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.flatMapConcat
 
 class AllFriendsPresenter(accountId: Long, private val userId: Long, savedInstanceState: Bundle?) :

@@ -6,7 +6,7 @@ import com.vkmint.android.domain.interfaces.IMessagesRepository
 import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.AppChatUser
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class ChatUsersDomainPresenter(
     accountId: Long,

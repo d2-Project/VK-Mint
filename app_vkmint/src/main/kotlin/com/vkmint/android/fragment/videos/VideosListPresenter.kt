@@ -29,10 +29,10 @@ import com.vkmint.android.util.Utils.findIndexById
 import com.vkmint.android.util.Utils.safeCheck
 import com.vkmint.common.util.coroutines.CancelableJob
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 

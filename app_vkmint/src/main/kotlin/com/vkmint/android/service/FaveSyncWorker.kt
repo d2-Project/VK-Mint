@@ -41,7 +41,7 @@ import com.vkmint.common.toColor
 import com.vkmint.android.util.AppPerms
 import com.vkmint.android.util.DownloadWorkUtils
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay

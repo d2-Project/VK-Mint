@@ -9,8 +9,8 @@ import com.vkmint.android.domain.mappers.Dto2Model.transformCommunities
 import com.vkmint.android.domain.mappers.Entity2Model.buildCommunitiesFromDbos
 import com.vkmint.android.model.Community
 import com.vkmint.android.util.Utils.listEmptyIfNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

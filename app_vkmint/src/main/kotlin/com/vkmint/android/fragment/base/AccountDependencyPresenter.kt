@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.annotation.CallSuper
 import com.vkmint.android.fragment.base.core.IMvpView
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 abstract class AccountDependencyPresenter<V>(
     accountId: Long,

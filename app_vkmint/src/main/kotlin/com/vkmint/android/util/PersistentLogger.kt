@@ -4,9 +4,9 @@ import android.annotation.SuppressLint
 import com.vkmint.android.Includes
 import com.vkmint.android.model.LogEvent
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow

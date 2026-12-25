@@ -6,8 +6,8 @@ import androidx.core.content.edit
 import com.vkmint.common.kJson
 import com.vkmint.android.model.ProxyConfig
 import com.vkmint.common.nonNullNoEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import kotlinx.coroutines.flow.SharedFlow
 
 class ProxySettingsImpl(context: Context) : IProxySettings {

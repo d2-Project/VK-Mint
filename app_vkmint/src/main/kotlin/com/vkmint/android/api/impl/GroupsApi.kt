@@ -19,8 +19,8 @@ import com.vkmint.android.api.services.IGroupsService
 import com.vkmint.android.exception.NotFoundException
 import com.vkmint.common.requireNonNull
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

@@ -48,9 +48,9 @@ import dev.ragnarok.filegallery.util.DownloadWorkUtils.doDownloadAudio
 import dev.ragnarok.filegallery.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
 import com.vkmint.common.util.coroutines.CompositeJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.delayTaskFlow
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.sharedFlowToMain
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import com.vkmint.common.view.CustomSeekBar

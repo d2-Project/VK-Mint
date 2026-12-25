@@ -22,9 +22,9 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.needReloadNews
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 class FeedPresenter(accountId: Long, savedInstanceState: Bundle?) :
     PlaceSupportPresenter<IFeedView>(accountId, savedInstanceState) {

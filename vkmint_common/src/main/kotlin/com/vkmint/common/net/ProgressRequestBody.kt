@@ -1,4 +1,4 @@
-package dev.ragnarok.filegallery.api.util
+package com.vkmint.common.net
 
 import okhttp3.MediaType
 import okhttp3.RequestBody

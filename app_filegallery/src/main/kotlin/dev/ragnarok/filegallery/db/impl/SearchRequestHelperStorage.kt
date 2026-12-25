@@ -23,7 +23,7 @@ import dev.ragnarok.filegallery.model.tags.TagFull.TagDirEntry
 import dev.ragnarok.filegallery.model.tags.TagOwner
 import dev.ragnarok.filegallery.settings.Settings
 import com.vkmint.common.trimmedIsNullOrEmpty
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.File

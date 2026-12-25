@@ -13,7 +13,7 @@ import com.vkmint.android.api.model.response.AccountsBannedResponse
 import com.vkmint.android.api.model.response.ContactsResponse
 import com.vkmint.android.api.model.response.PushSettingsResponse
 import com.vkmint.android.api.services.IAccountService
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

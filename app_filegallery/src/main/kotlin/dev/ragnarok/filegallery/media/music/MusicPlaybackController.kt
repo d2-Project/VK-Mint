@@ -13,8 +13,8 @@ import dev.ragnarok.filegallery.R
 import dev.ragnarok.filegallery.model.Audio
 import com.vkmint.common.orZero
 import dev.ragnarok.filegallery.settings.Settings
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.createPublishSubject
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import dev.ragnarok.filegallery.util.existfile.AbsFileExist
 import kotlinx.coroutines.flow.SharedFlow
 import java.util.WeakHashMap

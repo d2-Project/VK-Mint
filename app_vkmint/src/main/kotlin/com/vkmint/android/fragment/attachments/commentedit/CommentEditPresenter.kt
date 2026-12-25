@@ -19,8 +19,8 @@ import com.vkmint.android.upload.UploadDestination
 import com.vkmint.android.upload.UploadResult
 import com.vkmint.android.upload.UploadUtils
 import com.vkmint.android.util.Utils.copyToArrayListWithPredicate
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 class CommentEditPresenter(
     comment: Comment,

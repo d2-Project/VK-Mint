@@ -5,7 +5,7 @@ import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.interfaces.IVideosInteractor
 import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.VideoAlbum
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class VideoAlbumsByVideoPresenter(
     accountId: Long,

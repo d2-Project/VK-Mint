@@ -12,7 +12,7 @@ import android.widget.Toast
 import androidx.core.graphics.createBitmap
 import com.vkmint.android.R
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils
+import com.vkmint.common.util.coroutines.CoroutinesUtils
 import com.vkmint.common.util.toast.CustomToast
 import java.io.File
 import java.io.FileOutputStream

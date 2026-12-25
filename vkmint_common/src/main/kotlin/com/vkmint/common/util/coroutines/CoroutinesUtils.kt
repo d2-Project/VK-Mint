@@ -1,11 +1,6 @@
-package dev.ragnarok.filegallery.util.coroutines
+package com.vkmint.common.util.coroutines
 
-import android.os.Handler
-import dev.ragnarok.filegallery.Constants
-import dev.ragnarok.filegallery.Includes
-import dev.ragnarok.filegallery.settings.Settings
-import dev.ragnarok.filegallery.util.ErrorLocalizer
-import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
+import com.vkmint.common.Common
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -28,23 +23,16 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 object CoroutinesUtils {
+    @Volatile
+    var toastErrorHandler: ((Throwable) -> Unit)? = null
+
     val coroutineExceptionHandlerWithToast = CoroutineExceptionHandler { _, throwable ->
         throwable.printStackTrace()
-        val ctx = Includes.provideApplicationContext()
-        Handler(ctx.mainLooper).post {
-            if (Settings.get().main().isDeveloper_mode) {
-                createCustomToast(ctx, null)?.showToastError(
-                    ErrorLocalizer.localizeThrowable(
-                        ctx,
-                        throwable
-                    )
-                )
-            }
-        }
+        toastErrorHandler?.invoke(throwable)
     }
 
     val coroutineExceptionHandlerEmpty = CoroutineExceptionHandler { _, throwable ->
-        if (Constants.IS_DEBUG) {
+        if (Common.isDebug) {
             throwable.printStackTrace()
         }
     }
@@ -61,7 +49,7 @@ object CoroutinesUtils {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
-                        if (Constants.IS_DEBUG) {
+                        if (Common.isDebug) {
                             e.printStackTrace()
                         }
                     }
@@ -78,7 +66,7 @@ object CoroutinesUtils {
                         } catch (ce: CancellationException) {
                             throw ce
                         } catch (inner: Throwable) {
-                            if (Constants.IS_DEBUG) {
+                            if (Common.isDebug) {
                                 inner.printStackTrace()
                             }
                         }
@@ -93,7 +81,7 @@ object CoroutinesUtils {
     ): Job {
         return CoroutineScope(Dispatchers.IO + coroutineExceptionHandlerEmpty).launch {
             catch {
-                if (Constants.IS_DEBUG) {
+                if (Common.isDebug) {
                     it.printStackTrace()
                 }
             }.collect {
@@ -103,7 +91,7 @@ object CoroutinesUtils {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
-                        if (Constants.IS_DEBUG) {
+                        if (Common.isDebug) {
                             e.printStackTrace()
                         }
                     }
@@ -115,7 +103,7 @@ object CoroutinesUtils {
     inline fun <reified T> Flow<T>.fromIO(crossinline onSuccess: suspend CoroutineScope.(result: T) -> Unit): Job {
         return CoroutineScope(Dispatchers.IO + coroutineExceptionHandlerEmpty).launch {
             catch {
-                if (Constants.IS_DEBUG) {
+                if (Common.isDebug) {
                     it.printStackTrace()
                 }
             }.collect {
@@ -127,7 +115,7 @@ object CoroutinesUtils {
     inline fun <reified T> Flow<T>.hiddenIO(): Job {
         return CoroutineScope(Dispatchers.IO + coroutineExceptionHandlerEmpty).launch {
             catch {
-                if (Constants.IS_DEBUG) {
+                if (Common.isDebug) {
                     it.printStackTrace()
                 }
             }.collect {}
@@ -139,7 +127,7 @@ object CoroutinesUtils {
     ): Job {
         return CoroutineScope(Dispatchers.Main + coroutineExceptionHandlerEmpty).launch {
             catch {
-                if (Constants.IS_DEBUG) {
+                if (Common.isDebug) {
                     it.printStackTrace()
                 }
             }.collect {
@@ -148,7 +136,7 @@ object CoroutinesUtils {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
-                    if (Constants.IS_DEBUG) {
+                    if (Common.isDebug) {
                         e.printStackTrace()
                     }
                 }
@@ -207,7 +195,7 @@ object CoroutinesUtils {
 
     inline fun <reified T> dummy(): suspend CoroutineScope.(T) -> Unit = {}
     fun ignore(): suspend CoroutineScope.(Throwable) -> Unit = {
-        if (Constants.IS_DEBUG) {
+        if (Common.isDebug) {
             it.printStackTrace()
         }
     }
@@ -289,7 +277,7 @@ object CoroutinesUtils {
     ): Job {
         return scope.launch {
             catch {
-                if (Constants.IS_DEBUG) {
+                if (Common.isDebug) {
                     it.printStackTrace()
                 }
             }.collect {
@@ -314,7 +302,7 @@ object CoroutinesUtils {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (Constants.IS_DEBUG) {
+            if (Common.isDebug) {
                 e.printStackTrace()
             }
             return null
@@ -329,7 +317,7 @@ object CoroutinesUtils {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (Constants.IS_DEBUG) {
+            if (Common.isDebug) {
                 e.printStackTrace()
             }
             default
@@ -347,7 +335,7 @@ object CoroutinesUtils {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
-                        if (Constants.IS_DEBUG) {
+                        if (Common.isDebug) {
                             e.printStackTrace()
                         }
                     }

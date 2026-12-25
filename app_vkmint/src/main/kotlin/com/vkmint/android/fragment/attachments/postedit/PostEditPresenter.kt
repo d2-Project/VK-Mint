@@ -27,8 +27,8 @@ import com.vkmint.common.util.Logger.d
 import com.vkmint.android.util.UnixTime.now
 import com.vkmint.android.util.Utils.copyToArrayListWithPredicate
 import com.vkmint.android.util.Utils.intValueIn
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 class PostEditPresenter(
     accountId: Long,

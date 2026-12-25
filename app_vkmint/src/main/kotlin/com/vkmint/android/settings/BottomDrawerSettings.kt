@@ -6,8 +6,8 @@ import de.maxr1998.modernpreferences.PreferenceScreen
 import com.vkmint.common.kJson
 import com.vkmint.android.model.DrawerCategory
 import com.vkmint.android.model.SwitchableCategory
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.builtins.ListSerializer
 

@@ -7,7 +7,7 @@ import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.PhotoAlbum
 import com.vkmint.android.model.PhotoAlbumEditor
 import com.vkmint.common.orZero
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.android.view.steppers.impl.CreatePhotoAlbumStepsHost
 import com.vkmint.android.view.steppers.impl.CreatePhotoAlbumStepsHost.PhotoAlbumState
 import kotlin.math.abs

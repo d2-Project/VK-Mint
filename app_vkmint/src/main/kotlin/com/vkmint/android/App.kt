@@ -3,6 +3,7 @@ package com.vkmint.android
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Handler
 import android.view.MotionEvent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.camera.core.ImageProcessingUtil
@@ -28,9 +29,10 @@ import com.vkmint.common.CommonSlidrSettings
 import com.vkmint.common.CommonUiBridge
 import com.vkmint.common.util.Camera2ImageProcessingUtil
 import com.vkmint.common.util.Camera2SurfaceUtil
+import com.vkmint.common.util.coroutines.CoroutinesUtils
 import com.vkmint.android.util.PersistentLogger
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.android.util.existfile.FileExistJVM
 import com.vkmint.android.util.existfile.FileExistNative
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
@@ -48,6 +50,15 @@ class App : Application() {
         super.onCreate()
         Common.isDebug = Constants.IS_DEBUG
         Common.uiBridge = createCommonUiBridge(this)
+        CoroutinesUtils.toastErrorHandler = { throwable ->
+            Handler(mainLooper).post {
+                if (Settings.get().main().isDeveloper_mode) {
+                    createCustomToast(this, null)?.showToastError(
+                        ErrorLocalizer.localizeThrowable(this, throwable)
+                    )
+                }
+            }
+        }
 
         AppCompatDelegate.setDefaultNightMode(Settings.get().ui().nightMode)
         if (Settings.get().main().isDeveloper_mode) {

@@ -5,7 +5,7 @@ import dev.ragnarok.filegallery.api.interfaces.ILocalServerApi
 import dev.ragnarok.filegallery.api.interfaces.providers.ILocalServerServiceProvider
 import dev.ragnarok.filegallery.api.model.Items
 import dev.ragnarok.filegallery.api.model.response.BaseResponse
-import dev.ragnarok.filegallery.api.util.ProgressRequestBody
+import com.vkmint.common.net.ProgressRequestBody
 import dev.ragnarok.filegallery.model.Audio
 import dev.ragnarok.filegallery.model.FileRemote
 import dev.ragnarok.filegallery.model.Photo

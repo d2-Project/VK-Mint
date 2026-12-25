@@ -11,10 +11,10 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.realtime.IRealtimeMessagesProcessor
 import com.vkmint.common.util.Logger.d
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.coroutineExceptionHandlerEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromScopeToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.coroutineExceptionHandlerEmpty
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromScopeToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher

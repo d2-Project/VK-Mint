@@ -14,8 +14,8 @@ import dev.ragnarok.filegallery.model.Video
 import dev.ragnarok.filegallery.model.tags.TagDir
 import dev.ragnarok.filegallery.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.fromIOToMain
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 
 class TagDirPresenter(private val ownerId: Long) :
     RxSupportPresenter<ITagDirView>() {

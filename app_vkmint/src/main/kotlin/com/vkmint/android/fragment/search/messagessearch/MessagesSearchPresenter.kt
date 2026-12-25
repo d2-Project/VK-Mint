@@ -18,13 +18,13 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.common.trimmedNonNullNoEmpty
 import com.vkmint.android.util.Lookup
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class MessagesSearchPresenter(
     accountId: Long,
@@ -87,14 +87,9 @@ class MessagesSearchPresenter(
             criteria.findOptionByKey<SimpleDateOption>(MessageSearchCriteria.KEY_END_TIME)?.timeUnix
         var dateString: String? = null
         if (endDate != null) {
-            val dateFormat = SimpleDateFormat("ddMMyyyy", Utils.appLocale)
-            val calendar = Calendar.getInstance()
-            val date = Date()
-            calendar.timeInMillis = System.currentTimeMillis()
-            date.time = endDate * 1000
-            calendar[calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DATE], 0, 0] =
-                0
-            dateString = dateFormat.format(date)
+            dateString = Instant.ofEpochSecond(endDate)
+                .atZone(ZoneId.systemDefault())
+                .format(SEARCH_DATE_FORMAT.withLocale(Utils.appLocale))
         }
         return messagesInteractor
             .searchMessages(
@@ -260,6 +255,8 @@ class MessagesSearchPresenter(
 
     companion object {
         private const val COUNT = 50
+        private val SEARCH_DATE_FORMAT: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("ddMMyyyy")
     }
 
     init {

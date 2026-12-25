@@ -35,7 +35,7 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
 import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import com.vkmint.android.view.emoji.section.Cars
 import com.vkmint.android.view.emoji.section.Electronics
 import com.vkmint.android.view.emoji.section.Emojicon

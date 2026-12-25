@@ -47,22 +47,23 @@ import com.vkmint.android.util.AppTextUtils.getDateFromUnixTime
 import com.vkmint.android.util.DownloadWorkUtils
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.serialization.json.decodeFromBufferedSource
 import okio.buffer
 import okio.source
 import java.io.File
 import java.io.FileOutputStream
-import java.text.DateFormat
-import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.max
 
 class DeltaOwnerActivity : AppCompatActivity(), PlaceProvider, ActivityFuturesListener {
     private var mToolbar: Toolbar? = null
     private var disposable = CancelableJob()
-    private val DOWNLOAD_DATE_FORMAT: DateFormat =
-        SimpleDateFormat("yyyyMMdd_HHmmss", Utils.appLocale)
+    private val DOWNLOAD_DATE_FORMAT: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemesController.currentStyle())
@@ -145,9 +146,10 @@ class DeltaOwnerActivity : AppCompatActivity(), PlaceProvider, ActivityFuturesLi
                         DownloadWorkUtils.CheckDirectory(Settings.get().main().docDir)
                         val file = File(
                             Settings.get().main().docDir, DownloadWorkUtils.makeLegalFilename(
-                                "OwnerChanges_" + owner.owner.fullName.orEmpty() + "_" + DOWNLOAD_DATE_FORMAT.format(
-                                    delta.time * 1000L
-                                ), "json"
+                                "OwnerChanges_" + owner.owner.fullName.orEmpty() + "_" +
+                                        Instant.ofEpochMilli(delta.time * 1000L)
+                                            .atZone(ZoneId.systemDefault())
+                                            .format(DOWNLOAD_DATE_FORMAT.withLocale(Utils.appLocale)), "json"
                             )
                         )
                         var out: FileOutputStream? = null

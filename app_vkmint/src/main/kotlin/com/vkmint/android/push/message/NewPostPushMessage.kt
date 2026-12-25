@@ -20,7 +20,7 @@ import com.vkmint.android.settings.theme.ThemesController.toastColor
 import com.vkmint.android.util.AppPerms
 import com.vkmint.common.util.Logger.wtf
 import com.vkmint.android.util.Utils.makeImmutablePendingIntent
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromScopeToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromScopeToMain
 
 class NewPostPushMessage {
     private var accountId = 0L

@@ -81,7 +81,8 @@ import com.vkmint.android.api.model.interfaces.IdentificableOwner
 import com.vkmint.android.api.model.interfaces.IdentificablePair
 import com.vkmint.common.applyAlpha
 import com.vkmint.android.link.internal.OwnerLinkSpanFactory
-import com.vkmint.android.media.exo.OkHttpDataSource
+import com.vkmint.common.media.exo.OkHttpDataSource
+import com.vkmint.common.net.UncompressDefaultInterceptor
 import com.vkmint.android.model.ISelectable
 import com.vkmint.android.model.ISomeones
 import com.vkmint.android.model.InternalVideoSize
@@ -1160,6 +1161,10 @@ object Utils {
     }
 
     private val sharedOkHttpClient: OkHttpClient by lazy { OkHttpClient() }
+    val uncompressInterceptor: UncompressDefaultInterceptor =
+        UncompressDefaultInterceptor { isCompressIncomingTraffic }
+
+    fun newOkHttpBuilder(): OkHttpClient.Builder = sharedOkHttpClient.newBuilder()
 
     internal fun isTrustedVkHost(host: String): Boolean {
         val h = host.lowercase(Locale.ROOT)
@@ -1606,7 +1611,7 @@ object Utils {
                 chain.proceed(reqBuilder.build())
             })
         if (compressIntercept) {
-            builder.addInterceptor(UncompressDefaultInterceptor)
+            builder.addInterceptor(uncompressInterceptor)
         }
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         applyProxyConfig(builder, proxySettings.activeProxy)

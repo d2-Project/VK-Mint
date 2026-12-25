@@ -7,7 +7,7 @@ import com.vkmint.android.domain.interfaces.IWallsRepository
 import com.vkmint.android.fragment.attachments.absattachmentsedit.AbsAttachmentsEditPresenter
 import com.vkmint.android.model.AttachmentEntry
 import com.vkmint.android.model.Post
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class RepostPresenter(
     accountId: Long, private val post: Post,

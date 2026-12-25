@@ -1,6 +1,6 @@
 package com.vkmint.android.util.coroutines
 
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf

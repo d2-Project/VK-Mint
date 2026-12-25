@@ -11,7 +11,7 @@ import com.vkmint.android.db.model.entity.CountryDboEntity
 import com.vkmint.common.getInt
 import com.vkmint.common.getString
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 

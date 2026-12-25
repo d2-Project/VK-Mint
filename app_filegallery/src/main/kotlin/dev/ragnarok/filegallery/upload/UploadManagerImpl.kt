@@ -18,11 +18,11 @@ import dev.ragnarok.filegallery.util.Utils.firstNonEmptyString
 import dev.ragnarok.filegallery.util.Utils.getCauseIfRuntime
 import dev.ragnarok.filegallery.util.Utils.makeImmutablePendingIntent
 import com.vkmint.common.util.coroutines.CompositeJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.createPublishSubject
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.inMainThread
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.isActive
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.myEmit
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asCoroutineDispatcher

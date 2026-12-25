@@ -13,7 +13,7 @@ import com.vkmint.android.model.FaveLink
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class FaveLinksPresenter(accountId: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<IFaveLinksView>(accountId, savedInstanceState) {

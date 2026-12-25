@@ -15,7 +15,7 @@ import com.vkmint.android.model.WallEditorAttrs
 import com.vkmint.android.place.PlaceFactory.getCreatePostPlace
 import com.vkmint.android.place.PlaceFactory.getEditPostPlace
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.android.util.spots.SpotsDialog
 import java.lang.ref.WeakReference
 

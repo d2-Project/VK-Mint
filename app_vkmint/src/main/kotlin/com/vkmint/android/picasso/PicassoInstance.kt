@@ -23,9 +23,8 @@ import com.vkmint.android.settings.IProxySettings
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.util.CoverSafeResize
 import com.vkmint.common.util.Logger
-import com.vkmint.android.util.UncompressDefaultInterceptor
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.view.natives.animation.AnimationNetworkCache
 import com.vkmint.common.view.natives.animation.ThorVGLottieNetworkCache
 import okhttp3.Cache
@@ -80,7 +79,7 @@ class PicassoInstance @SuppressLint("CheckResult") private constructor(
     private fun create(): Picasso {
         Logger.d(TAG, "Picasso singleton creation")
         getCache_data()
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)
@@ -94,7 +93,7 @@ class PicassoInstance @SuppressLint("CheckResult") private constructor(
                 val request = reqBuilder
                     .addHeader("User-Agent", UserAgentTool.USER_AGENT_CURRENT_ACCOUNT).build()
                 chain.proceed(request)
-            }).addInterceptor(UncompressDefaultInterceptor)
+            }).addInterceptor(Utils.uncompressInterceptor)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         ProxyUtil.applyProxyConfig(builder, proxySettings.activeProxy)
         BitmapSafeResize.setMaxResolution(Settings.get().main().maxBitmapResolution)

@@ -26,7 +26,7 @@ import com.vkmint.android.util.Utils.findById
 import com.vkmint.android.util.Utils.join
 import com.vkmint.android.util.Utils.listEmptyIfNull
 import com.vkmint.android.util.VKOwnIds
-import com.vkmint.android.util.coroutines.CoroutinesUtils.andThen
+import com.vkmint.common.util.coroutines.CoroutinesUtils.andThen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

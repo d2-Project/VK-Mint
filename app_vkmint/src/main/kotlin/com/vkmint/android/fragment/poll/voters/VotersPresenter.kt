@@ -8,7 +8,7 @@ import com.vkmint.android.fragment.absownerslist.ISimpleOwnersView
 import com.vkmint.android.fragment.absownerslist.SimpleOwnersPresenter
 import com.vkmint.android.model.User
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class VotersPresenter(
     accountId: Long,

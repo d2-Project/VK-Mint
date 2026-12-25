@@ -8,7 +8,7 @@ import com.vkmint.android.model.ShortLink
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.UnixTime.now
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class ShortedLinksPresenter(accountId: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<IShortedLinksView>(accountId, savedInstanceState) {

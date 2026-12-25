@@ -43,8 +43,8 @@ import com.vkmint.android.settings.ISettings
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.settings.theme.ThemesController
 import com.vkmint.common.toColor
-import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import com.vkmint.android.util.hls.M3U8
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.coroutines.flow.map

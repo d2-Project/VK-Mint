@@ -1,4 +1,4 @@
-package dev.ragnarok.filegallery.util
+package com.vkmint.common.net
 
 import dev.ragnarok.fenrir.module.FenrirNative
 import dev.ragnarok.fenrir.module.zstd.ZstdJni.zstdDecompress
@@ -9,7 +9,9 @@ import okhttp3.internal.http.promisesBody
 import okio.GzipSource
 import okio.buffer
 
-object UncompressDefaultInterceptor : Interceptor {
+class UncompressDefaultInterceptor(
+    private val isCompressionEnabled: () -> Boolean
+) : Interceptor {
     private fun uncompress(response: Response): Response {
         if (!response.promisesBody()) {
             return response
@@ -40,7 +42,7 @@ object UncompressDefaultInterceptor : Interceptor {
             chain.request().newBuilder()
                 .header(
                     "Accept-Encoding",
-                    if (!Utils.isCompressIncomingTraffic || !FenrirNative.isNativeLoaded) "identity" else "zstd, gzip"
+                    if (!isCompressionEnabled() || !FenrirNative.isNativeLoaded) "identity" else "zstd, gzip"
                 )
                 .build()
         )

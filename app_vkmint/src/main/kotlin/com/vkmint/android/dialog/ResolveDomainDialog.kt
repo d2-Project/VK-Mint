@@ -10,7 +10,7 @@ import com.vkmint.android.domain.interfaces.IUtilsInteractor
 import com.vkmint.android.model.Owner
 import com.vkmint.android.place.PlaceFactory.getExternalLinkPlace
 import com.vkmint.android.place.PlaceFactory.getOwnerWallPlace
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.android.util.spots.SpotsDialog
 
 class ResolveDomainDialog : AccountDependencyDialogFragment() {

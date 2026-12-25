@@ -140,10 +140,10 @@ import com.vkmint.common.util.CoverSafeResize
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.android.util.refresh.RefreshToken
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast

@@ -44,7 +44,7 @@ import com.vkmint.android.util.AppPerms.requestPermissionsAbs
 import com.vkmint.android.util.AppTextUtils.getSizeString
 import com.vkmint.android.util.DownloadWorkUtils.doDownloadDoc
 import com.vkmint.android.util.Utils.shareLink
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.android.view.CircleCounterButton
 import com.vkmint.android.view.LinkHelperTextView

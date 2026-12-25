@@ -11,7 +11,7 @@ import com.vkmint.android.fragment.search.nextfrom.IntNextFrom
 import com.vkmint.common.getParcelableCompat
 import com.vkmint.android.model.AudioPlaylist
 import com.vkmint.common.trimmedNonNullNoEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

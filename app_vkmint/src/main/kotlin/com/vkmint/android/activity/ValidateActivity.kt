@@ -31,7 +31,7 @@ import com.vkmint.android.settings.theme.ThemesController.currentStyle
 import com.vkmint.common.util.Logger
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import kotlinx.coroutines.flow.filter
 import kotlin.math.max

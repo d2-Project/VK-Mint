@@ -13,8 +13,8 @@ import com.vkmint.android.domain.mappers.Entity2Model.fillOwnerIds
 import com.vkmint.android.domain.mappers.Model2Entity.buildDboAttachments
 import com.vkmint.android.model.AbsModel
 import com.vkmint.android.util.VKOwnIds
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.flatMapConcat

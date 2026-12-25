@@ -74,8 +74,8 @@ import com.vkmint.common.util.Logger
 import dev.ragnarok.filegallery.util.Utils
 import dev.ragnarok.filegallery.util.ViewUtils.keyboardHide
 import com.vkmint.common.util.coroutines.CompositeJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import java.io.File

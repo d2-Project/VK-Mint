@@ -26,8 +26,9 @@ import com.vkmint.android.util.ViewUtils.displayAvatar
 import com.vkmint.common.view.AspectRatioImageView
 import com.vkmint.android.view.PollGradientDrawable
 import com.vkmint.android.view.ProgressButton
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class PollFragment : BaseMvpFragment<PollPresenter, IPollView>(), IPollView,
     OnAnswerChangedCallback {
@@ -101,8 +102,9 @@ class PollFragment : BaseMvpFragment<PollPresenter, IPollView>(), IPollView,
                 actionBar.setSubtitle(R.string.unknown_error)
                 return
             }
-            val formattedDate = SimpleDateFormat("dd.MM.yyyy HH:mm", appLocale)
-                .format(Date(unixTime * 1000))
+            val formattedDate = Instant.ofEpochSecond(unixTime)
+                .atZone(ZoneId.systemDefault())
+                .format(CREATION_DATE_FORMAT.withLocale(appLocale))
             actionBar.subtitle = formattedDate
         }
     }
@@ -172,6 +174,8 @@ class PollFragment : BaseMvpFragment<PollPresenter, IPollView>(), IPollView,
     }
 
     companion object {
+        private val CREATION_DATE_FORMAT: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
         fun buildArgs(aid: Long, poll: Poll?): Bundle {
             val bundle = Bundle()
             bundle.putParcelable(Extra.POLL, poll)

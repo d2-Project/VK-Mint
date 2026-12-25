@@ -23,8 +23,8 @@ import com.vkmint.android.util.AppPerms.hasReadStoragePermission
 import com.vkmint.android.util.Utils.findIndexById
 import com.vkmint.android.util.Utils.intValueIn
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.filter
 
 class DocsListPresenter(

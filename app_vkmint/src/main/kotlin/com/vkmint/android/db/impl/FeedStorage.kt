@@ -24,7 +24,7 @@ import com.vkmint.android.model.criteria.FeedCriteria
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
 import com.vkmint.android.util.Utils.join
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.builtins.ListSerializer

@@ -17,7 +17,7 @@ import com.vkmint.android.model.SimplePrivacy
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.Utils.findIndexById
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class PhotoAlbumsPresenter(
     accountId: Long,

@@ -8,8 +8,8 @@ import com.vkmint.android.api.model.VKApiPoll
 import com.vkmint.android.api.model.VKApiUser
 import com.vkmint.android.api.services.IPollsService
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyListFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyListFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

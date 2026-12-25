@@ -15,8 +15,8 @@ import com.vkmint.android.model.Owner
 import com.vkmint.android.model.User
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.Utils.findIndexByPredicate
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.filter
 
 class CommunityBlacklistPresenter(

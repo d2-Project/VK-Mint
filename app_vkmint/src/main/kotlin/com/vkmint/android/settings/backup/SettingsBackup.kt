@@ -9,7 +9,7 @@ import com.vkmint.common.kJson
 import com.vkmint.android.model.ShortcutStored
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer

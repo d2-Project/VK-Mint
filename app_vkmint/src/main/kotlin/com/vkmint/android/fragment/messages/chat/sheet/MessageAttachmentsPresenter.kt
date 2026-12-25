@@ -32,9 +32,9 @@ import com.vkmint.android.util.AppPerms.hasCameraPermission
 import com.vkmint.android.util.FileUtil.createImageFile
 import com.vkmint.android.util.FileUtil.getExportedUriForFile
 import com.vkmint.android.util.Utils.findIndexByPredicate
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map

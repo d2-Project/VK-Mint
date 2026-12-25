@@ -1,10 +1,8 @@
-package dev.ragnarok.filegallery.util
+package com.vkmint.common.net
 
-import com.vkmint.common.util.Logger
-
-import dev.ragnarok.fenrir.module.zstd.ZstdJni.zstdDecompress
 import com.vkmint.common.kJson
 import com.vkmint.common.kJsonNotPretty
+import dev.ragnarok.fenrir.module.zstd.ZstdJni.zstdDecompress
 import kotlinx.serialization.msgpack.MsgPack
 import okhttp3.Headers
 import okhttp3.Interceptor
@@ -19,7 +17,8 @@ import java.util.TreeSet
 import java.util.concurrent.TimeUnit
 
 class OkHttp3LoggingInterceptor @JvmOverloads constructor(
-    private val logger: Logger = Logger.DEFAULT
+    private val logger: Logger = Logger.DEFAULT,
+    private val pathSuppressor: (String) -> Boolean = { false }
 ) : Interceptor {
 
     @Volatile
@@ -33,58 +32,13 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
         /** No logs. */
         NONE,
 
-        /**
-         * Logs request and response lines.
-         *
-         * Example:
-         * ```
-         * --> POST /greeting http/1.1 (3-byte body)
-         *
-         * <-- 200 OK (22ms, 6-byte body)
-         * ```
-         */
+        /** Logs request and response lines. */
         BASIC,
 
-        /**
-         * Logs request and response lines and their respective headers.
-         *
-         * Example:
-         * ```
-         * --> POST /greeting http/1.1
-         * Host: example.com
-         * Content-Type: plain/text
-         * Content-Length: 3
-         * --> END POST
-         *
-         * <-- 200 OK (22ms)
-         * Content-Type: plain/text
-         * Content-Length: 6
-         * <-- END HTTP
-         * ```
-         */
+        /** Logs request and response lines and their respective headers. */
         HEADERS,
 
-        /**
-         * Logs request and response lines and their respective headers and bodies (if present).
-         *
-         * Example:
-         * ```
-         * --> POST /greeting http/1.1
-         * Host: example.com
-         * Content-Type: plain/text
-         * Content-Length: 3
-         *
-         * Hi?
-         * --> END POST
-         *
-         * <-- 200 OK (22ms)
-         * Content-Type: plain/text
-         * Content-Length: 6
-         *
-         * Hello!
-         * <-- END HTTP
-         * ```
-         */
+        /** Logs request and response lines and their respective headers and bodies (if present). */
         BODY
     }
 
@@ -111,13 +65,6 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
         headersToRedact = newHeadersToRedact
     }
 
-    /**
-     * Sets the level and returns this.
-     *
-     * This was deprecated in OkHttp 4.0 in favor of the [level] val. In OkHttp 4.3 it is
-     * un-deprecated because Java callers can't chain when assigning Kotlin vals. (The getter remains
-     * deprecated).
-     */
     fun setLevel(level: Level) = apply {
         this.level = level
     }
@@ -127,6 +74,7 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
         val level = this.level
 
         val request = chain.request()
+        if (pathSuppressor(request.url.encodedPath)) return chain.proceed(request)
         if (level == Level.NONE) {
             return chain.proceed(request)
         }
@@ -148,8 +96,6 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
             val headers = request.headers
 
             if (requestBody != null) {
-                // Request body headers are only present when installed as a network interceptor. When not
-                // already present, force them to be included (if available) so their values are known.
                 requestBody.contentType()?.let {
                     if (headers["Content-Type"] == null) {
                         logger.log("Content-Type: $it")
@@ -309,10 +255,8 @@ class OkHttp3LoggingInterceptor @JvmOverloads constructor(
     private fun bodyHasUnknownEncoding(headers: Headers): Boolean {
         val contentEncoding = headers["Content-Encoding"] ?: return false
         return !contentEncoding.equals("identity", ignoreCase = true) &&
-                !contentEncoding.equals(
-                    "gzip",
-                    ignoreCase = true
-                ) && !contentEncoding.equals("zstd", ignoreCase = true)
+                !contentEncoding.equals("gzip", ignoreCase = true) &&
+                !contentEncoding.equals("zstd", ignoreCase = true)
     }
 
     companion object {

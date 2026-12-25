@@ -9,9 +9,9 @@ import com.vkmint.android.model.Community
 import com.vkmint.android.model.GroupSettings
 import com.vkmint.android.model.IdOption
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import java.text.SimpleDateFormat
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import java.util.Calendar
+import java.util.Locale
 
 class CommunityOptionsPresenter(
     accountId: Long,
@@ -59,7 +59,10 @@ class CommunityOptionsPresenter(
                 if (community.communityType != VKApiCommunity.Type.PAGE) settings.category
                     ?.getObjectId() else null,
                 if (community.communityType == VKApiCommunity.Type.PAGE) settings.dateCreated
-                    ?.let { SimpleDateFormat("dd.MM.yyyy", Utils.appLocale).format(it) } else null,
+                    ?.takeIf { it.day > 0 && it.month > 0 && it.year > 0 }
+                    ?.let {
+                        String.format(Locale.US, "%02d.%02d.%04d", it.day, it.month, it.year)
+                    } else null,
                 settings.age, mObsceneFilter, mObsceneStopWords, mObsceneStopWordsText
             )
                 .fromIOToMain({ onEditComplete() }, {

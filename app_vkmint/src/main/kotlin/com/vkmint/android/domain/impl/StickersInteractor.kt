@@ -26,9 +26,9 @@ import com.vkmint.android.util.AppPerms.hasReadStoragePermissionSimple
 import com.vkmint.android.util.Utils.getCachedMyStickers
 import com.vkmint.android.util.Utils.listEmptyIfNull
 import com.vkmint.android.util.Utils.listEmptyIfNullMutable
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayedFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayedFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow

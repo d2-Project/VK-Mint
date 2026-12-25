@@ -29,7 +29,7 @@ import com.vkmint.android.model.criteria.WallCriteria
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.requireNonNull
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow

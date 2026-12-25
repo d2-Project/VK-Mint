@@ -6,7 +6,7 @@ import com.vkmint.android.api.interfaces.INetworker
 import com.vkmint.android.api.model.VKApiCommunity
 import com.vkmint.android.exception.NotFoundException
 import com.vkmint.android.fragment.base.AccountDependencyPresenter
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.map
 
 class CommunityLinksPresenter(

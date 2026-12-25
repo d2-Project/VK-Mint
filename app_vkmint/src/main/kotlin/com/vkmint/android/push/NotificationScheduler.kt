@@ -1,6 +1,6 @@
 package com.vkmint.android.push
 
-import com.vkmint.android.util.coroutines.CoroutinesUtils.coroutineExceptionHandlerEmpty
+import com.vkmint.common.util.coroutines.CoroutinesUtils.coroutineExceptionHandlerEmpty
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher

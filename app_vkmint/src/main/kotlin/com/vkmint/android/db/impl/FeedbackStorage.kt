@@ -14,7 +14,7 @@ import com.vkmint.common.getBlob
 import com.vkmint.android.model.FeedbackVKOfficial
 import com.vkmint.android.model.criteria.NotificationsCriteria
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.msgpack.MsgPack

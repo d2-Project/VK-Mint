@@ -13,7 +13,7 @@ import com.vkmint.android.model.Message
 import com.vkmint.android.model.SaveMessageBuilder
 import com.vkmint.android.util.AppPerms
 import com.vkmint.common.util.IntentService
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import java.io.File
 
 class NotificationIntentService : IntentService(NotificationIntentService::class.java.name) {

@@ -11,7 +11,7 @@ import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.Market
 import com.vkmint.android.model.Peer
 import com.vkmint.android.push.OwnerInfo.Companion.getRx
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class MarketViewPresenter(
     accountId: Long,

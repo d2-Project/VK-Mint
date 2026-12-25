@@ -55,10 +55,10 @@ import com.vkmint.android.util.Utils.intValueIn
 import com.vkmint.android.util.Utils.intValueNotIn
 import com.vkmint.android.util.Utils.isHiddenAccount
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.dummy
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils
+import com.vkmint.common.util.coroutines.CoroutinesUtils.dummy
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import kotlinx.coroutines.flow.filter
 import java.io.File

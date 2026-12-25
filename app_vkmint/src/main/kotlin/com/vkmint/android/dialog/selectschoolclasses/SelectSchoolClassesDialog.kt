@@ -13,7 +13,7 @@ import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.interfaces.IDatabaseInteractor
 import com.vkmint.android.fragment.search.filteredit.FilterEditFragment
 import com.vkmint.android.model.database.SchoolClazz
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class SelectSchoolClassesDialog : AccountDependencyDialogFragment(), SchoolClassesAdapter.Listener {
     private var schoolClassesId = 0

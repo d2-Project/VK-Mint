@@ -14,7 +14,7 @@ import com.vkmint.common.kJsonPretty
 import com.vkmint.android.model.ContactConversation
 import com.vkmint.common.trimmedNonNullNoEmpty
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.decodeFromBufferedSource
 import okio.buffer

@@ -20,9 +20,9 @@ import dev.ragnarok.fenrir.module.parcel.ParcelNative
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.flow
 
 class FileManagerRemotePresenter(

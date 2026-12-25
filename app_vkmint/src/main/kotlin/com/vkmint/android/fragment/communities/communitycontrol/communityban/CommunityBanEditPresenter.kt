@@ -11,7 +11,7 @@ import com.vkmint.android.model.IdOption
 import com.vkmint.android.model.Owner
 import com.vkmint.common.util.Logger.wtf
 import com.vkmint.android.util.Utils.singletonArrayList
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date

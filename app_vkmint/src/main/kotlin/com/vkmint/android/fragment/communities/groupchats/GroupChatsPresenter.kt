@@ -9,7 +9,7 @@ import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.GroupChats
 import com.vkmint.android.model.LoadMoreState
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class GroupChatsPresenter(accountId: Long, private val groupId: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<IGroupChatsView>(accountId, savedInstanceState) {

@@ -6,7 +6,7 @@ import com.vkmint.android.domain.interfaces.IOwnersRepository
 import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.Gift
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class GiftsPresenter(accountId: Long, private val owner_id: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<IGiftsView>(accountId, savedInstanceState) {

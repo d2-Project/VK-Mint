@@ -13,8 +13,8 @@ import com.vkmint.android.R
 import com.vkmint.android.model.Audio
 import com.vkmint.common.orZero
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import com.vkmint.android.util.existfile.AbsFileExist
 import kotlinx.coroutines.flow.SharedFlow
 import java.util.WeakHashMap

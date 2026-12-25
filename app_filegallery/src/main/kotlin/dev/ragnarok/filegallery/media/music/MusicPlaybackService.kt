@@ -56,8 +56,8 @@ import dev.ragnarok.filegallery.util.AppNotificationChannels
 import com.vkmint.common.util.Logger
 import dev.ragnarok.filegallery.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.delayTaskFlow
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel

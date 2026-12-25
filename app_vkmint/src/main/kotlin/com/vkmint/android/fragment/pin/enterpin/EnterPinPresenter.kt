@@ -13,7 +13,7 @@ import com.vkmint.android.model.Owner
 import com.vkmint.android.settings.ISettings
 import com.vkmint.android.settings.ISettings.ISecuritySettings
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import java.util.Arrays
 
 class EnterPinPresenter(savedState: Bundle?) : RxSupportPresenter<IEnterPinView>(savedState) {

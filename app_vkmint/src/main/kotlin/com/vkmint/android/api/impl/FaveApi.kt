@@ -15,7 +15,7 @@ import com.vkmint.android.api.model.response.FavePageResponse
 import com.vkmint.android.api.model.response.FavePostsResponse
 import com.vkmint.android.api.services.IFaveService
 import com.vkmint.android.util.Utils.listEmptyIfNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

@@ -44,8 +44,8 @@ import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.view.natives.animation.ThorVGLottieView
 import com.vkmint.android.view.navigation.AbsNavigationView
 

@@ -9,8 +9,8 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.getSelected
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
 
 class ImportantMessagesPresenter(accountId: Long, savedInstanceState: Bundle?) :
     AbsMessageListPresenter<IImportantMessagesView>(accountId, savedInstanceState) {

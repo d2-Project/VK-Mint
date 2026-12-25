@@ -42,10 +42,10 @@ import com.vkmint.android.util.Utils.firstNonEmptyString
 import com.vkmint.android.util.Utils.getVerifiedColor
 import com.vkmint.android.util.Utils.setBackgroundTint
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import com.vkmint.common.view.natives.animation.ThorVGLottieView
 import kotlinx.coroutines.flow.SharedFlow

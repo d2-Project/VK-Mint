@@ -15,10 +15,10 @@ import com.vkmint.android.place.PlaceFactory.getPlayerPlace
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.util.FindAt
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.useCompat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

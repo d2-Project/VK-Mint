@@ -32,7 +32,7 @@ import com.vkmint.common.listener.TextWatcherAdapter
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.picasso.PicassoInstance
 import com.vkmint.android.settings.CurrentTheme
-import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
 import com.vkmint.common.view.RoundCornerLinearView
 
 class DirectAuthIdVKDialog : BaseMvpDialogFragment<DirectAuthIdVKPresenter, IDirectAuthIdVKView>(),

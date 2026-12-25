@@ -11,8 +11,8 @@ import com.vkmint.android.upload.UploadResult
 import com.vkmint.android.upload.UploadUtils
 import com.vkmint.android.util.Utils.firstNonEmptyString
 import com.vkmint.android.util.Utils.safelyClose
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlowThrowable
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlowThrowable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

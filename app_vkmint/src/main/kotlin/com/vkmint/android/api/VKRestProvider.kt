@@ -7,7 +7,7 @@ import com.vkmint.android.api.interfaces.providers.IVKRestProvider
 import com.vkmint.android.api.rest.SimplePostHttp
 import com.vkmint.android.settings.IProxySettings
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.OkHttpClient

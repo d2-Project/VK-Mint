@@ -7,9 +7,8 @@ import dev.ragnarok.filegallery.api.interfaces.providers.IUploadRestProvider
 import dev.ragnarok.filegallery.api.rest.SimplePostHttp
 import com.vkmint.common.nonNullNoEmpty
 import dev.ragnarok.filegallery.settings.ISettings
-import dev.ragnarok.filegallery.util.UncompressDefaultInterceptor
 import dev.ragnarok.filegallery.util.Utils
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.FormBody
@@ -48,7 +47,7 @@ class UploadRestProvider(private val mainSettings: ISettings.IMainSettings) : IU
 
     private fun createUploadRest(): SimplePostHttp {
         val localSettings = mainSettings.localServer
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
@@ -79,7 +78,7 @@ class UploadRestProvider(private val mainSettings: ISettings.IMainSettings) : IU
                     .build()
                 chain.proceed(request)
             })
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
         HttpLoggerAndParser.adjustUpload(builder)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         val url = Utils.firstNonEmptyString(localSettings.url, "https://debug.dev")!!

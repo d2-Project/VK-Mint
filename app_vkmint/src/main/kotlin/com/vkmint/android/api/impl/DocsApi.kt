@@ -8,7 +8,7 @@ import com.vkmint.android.api.model.Items
 import com.vkmint.android.api.model.VKApiDoc
 import com.vkmint.android.api.model.server.VKApiDocsUploadServer
 import com.vkmint.android.api.services.IDocsService
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

@@ -19,8 +19,8 @@ import android.widget.TextView
 import com.vkmint.android.R
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.android.view.media.MaterialPlayPauseFab
 import com.vkmint.android.view.media.MediaActionDrawable
 

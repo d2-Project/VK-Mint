@@ -12,8 +12,8 @@ import com.vkmint.android.domain.Repository
 import com.vkmint.common.listener.TextWatcherAdapter
 import com.vkmint.common.orZero
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayedFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayedFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class InputWallOffsetDialog internal constructor(
     private val context: Context,

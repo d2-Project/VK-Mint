@@ -25,7 +25,7 @@ import com.vkmint.android.settings.ISettings
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.util.Logger
 import com.vkmint.android.util.PersistentLogger
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 

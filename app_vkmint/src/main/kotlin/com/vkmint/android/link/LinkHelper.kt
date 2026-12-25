@@ -84,7 +84,7 @@ import com.vkmint.android.place.PlaceFactory.getVideosPlace
 import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Utils.singletonArrayList
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import kotlin.math.abs
 

@@ -36,7 +36,8 @@ import dev.ragnarok.filegallery.Constants
 import dev.ragnarok.filegallery.R
 import dev.ragnarok.filegallery.api.HttpLoggerAndParser
 import com.vkmint.common.applyAlpha
-import dev.ragnarok.filegallery.media.exo.OkHttpDataSource
+import com.vkmint.common.media.exo.OkHttpDataSource
+import com.vkmint.common.net.UncompressDefaultInterceptor
 import dev.ragnarok.filegallery.model.Lang
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
@@ -325,6 +326,10 @@ object Utils {
     }
 
     private val sharedOkHttpClient: OkHttpClient by lazy { OkHttpClient() }
+    val uncompressInterceptor: UncompressDefaultInterceptor =
+        UncompressDefaultInterceptor { isCompressIncomingTraffic }
+
+    fun newOkHttpBuilder(): OkHttpClient.Builder = sharedOkHttpClient.newBuilder()
 
     fun createOkHttp(timeouts: Long): OkHttpClient.Builder {
         val builder = sharedOkHttpClient.newBuilder()

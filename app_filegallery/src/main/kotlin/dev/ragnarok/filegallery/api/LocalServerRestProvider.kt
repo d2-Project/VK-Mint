@@ -7,9 +7,9 @@ import dev.ragnarok.filegallery.api.interfaces.providers.ILocalServerRestProvide
 import dev.ragnarok.filegallery.api.rest.SimplePostHttp
 import com.vkmint.common.nonNullNoEmpty
 import dev.ragnarok.filegallery.settings.ISettings.IMainSettings
-import dev.ragnarok.filegallery.util.UncompressDefaultInterceptor
+import dev.ragnarok.filegallery.util.Utils
 import dev.ragnarok.filegallery.util.Utils.firstNonEmptyString
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.FormBody
@@ -33,7 +33,7 @@ class LocalServerRestProvider @SuppressLint("CheckResult") constructor(private v
 
     private fun createLocalServerRest(): SimplePostHttp {
         val localSettings = mainSettings.localServer
-        val builder = OkHttpClient.Builder()
+        val builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
@@ -64,7 +64,7 @@ class LocalServerRestProvider @SuppressLint("CheckResult") constructor(private v
                     .build()
                 chain.proceed(request)
             })
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
         HttpLoggerAndParser.adjust(builder)
         HttpLoggerAndParser.configureToIgnoreCertificates(builder)
         val url = firstNonEmptyString(localSettings.url, "https://debug.dev")!!

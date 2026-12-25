@@ -44,7 +44,7 @@ import com.vkmint.android.util.DownloadWorkUtils.doDownloadPhoto
 import com.vkmint.android.util.DownloadWorkUtils.fixStart
 import com.vkmint.android.util.DownloadWorkUtils.makeLegalFilename
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import java.io.File
 import kotlin.math.abs
 

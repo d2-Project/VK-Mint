@@ -21,7 +21,7 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class CatalogV2ListPresenter(
     accountId: Long,

@@ -51,8 +51,8 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.AppPerms.requestPermissionsAbs
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import kotlinx.coroutines.Job
 

@@ -20,8 +20,8 @@ import com.vkmint.android.model.VideoAlbumCriteria
 import com.vkmint.android.model.VideoCriteria
 import com.vkmint.android.util.Utils.join
 import com.vkmint.android.util.Utils.listEmptyIfNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

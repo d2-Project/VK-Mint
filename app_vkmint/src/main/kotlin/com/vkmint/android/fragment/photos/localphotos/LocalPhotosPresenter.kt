@@ -9,7 +9,7 @@ import com.vkmint.android.model.LocalPhoto
 import com.vkmint.android.util.AppPerms.hasReadStoragePermission
 import com.vkmint.android.util.Utils.countOfSelection
 import com.vkmint.android.util.Utils.getSelected
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class LocalPhotosPresenter(
     private val mLocalImageAlbum: LocalImageAlbum?, private val mSelectionCountMax: Int,

@@ -30,16 +30,18 @@ import com.vkmint.common.nonNullNoEmpty
 import dev.ragnarok.filegallery.settings.Settings
 import dev.ragnarok.filegallery.settings.theme.ThemesController
 import com.vkmint.common.toColor
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
 import com.vkmint.common.util.toast.CustomToast
 import okhttp3.Request
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 object DownloadWorkUtils {
+    private val DOWNLOAD_DATE_FORMAT: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
     internal fun createNotification(
         context: Context,
         title: String?,
@@ -265,10 +267,8 @@ object DownloadWorkUtils {
         }
         if (download_status) {
             result_filename.setFile(
-                result_filename.file + ("." + SimpleDateFormat(
-                    "yyyyMMdd_HHmmss",
-                    Utils.appLocale
-                ).format(Date()))
+                result_filename.file + "." + ZonedDateTime.now()
+                    .format(DOWNLOAD_DATE_FORMAT.withLocale(Utils.appLocale))
             )
         }
         try {

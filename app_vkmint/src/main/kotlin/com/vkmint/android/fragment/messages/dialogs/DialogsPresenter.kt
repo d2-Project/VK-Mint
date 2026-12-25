@@ -42,11 +42,11 @@ import com.vkmint.android.util.Utils.isHiddenCurrent
 import com.vkmint.android.util.Utils.join
 import com.vkmint.android.util.Utils.needReloadDialogs
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.dummy
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.dummy
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import com.vkmint.common.util.coroutines.StepMultipleFlowJob
 import kotlinx.coroutines.flow.flatMapConcat
 

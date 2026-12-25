@@ -17,7 +17,7 @@ import com.vkmint.android.place.PlaceFactory.getVideoPreviewPlace
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.AppTextUtils
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.util.toast.CustomToast
 import com.vkmint.android.view.VideoServiceIcons.getIconByType
 import com.vkmint.common.view.natives.animation.AnimatedShapeableImageView

@@ -3,7 +3,7 @@ package com.vkmint.android.view.natives.animation
 import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.model.Video
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.view.natives.animation.AnimatedShapeableImageView
 import dev.ragnarok.fenrir.module.FenrirNative

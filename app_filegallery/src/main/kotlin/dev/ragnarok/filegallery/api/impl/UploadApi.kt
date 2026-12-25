@@ -5,7 +5,7 @@ import dev.ragnarok.filegallery.api.interfaces.IUploadApi
 import dev.ragnarok.filegallery.api.interfaces.providers.IUploadRestProvider
 import dev.ragnarok.filegallery.api.model.response.BaseResponse
 import dev.ragnarok.filegallery.api.services.IUploadService
-import dev.ragnarok.filegallery.api.util.ProgressRequestBody
+import com.vkmint.common.net.ProgressRequestBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

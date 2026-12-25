@@ -2,7 +2,7 @@ package com.vkmint.android.util
 
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.Flow
 
 abstract class FindAtWithContent<T>(

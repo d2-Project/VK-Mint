@@ -10,7 +10,7 @@ import com.vkmint.android.model.Icon
 import com.vkmint.android.model.Text
 import com.vkmint.android.model.menu.AdvancedItem
 import com.vkmint.android.model.menu.Section
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class ProcessAuthCodePresenter(
     accountId: Long,

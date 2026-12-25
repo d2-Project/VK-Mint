@@ -19,7 +19,7 @@ import com.vkmint.android.model.catalog_v2_audio.CatalogV2List
 import com.vkmint.android.model.catalog_v2_audio.CatalogV2Section
 import com.vkmint.android.util.UnixTime
 import com.vkmint.android.util.Utils.listEmptyIfNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

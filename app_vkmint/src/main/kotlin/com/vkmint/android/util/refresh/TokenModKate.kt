@@ -9,6 +9,7 @@ import com.vkmint.android.Includes.proxySettings
 import com.vkmint.android.api.HttpLoggerAndParser
 import com.vkmint.android.api.HttpLoggerAndParser.toRequestBuilder
 import com.vkmint.android.api.ProxyUtil.applyProxyConfig
+import com.vkmint.android.util.Utils
 import okhttp3.CacheControl
 import okhttp3.FormBody
 import okhttp3.Interceptor
@@ -134,7 +135,7 @@ object TokenModKate {
 
     @Throws(IOException::class)
     private fun doRequest(str: String, list: List<String>, str3: String): String {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)

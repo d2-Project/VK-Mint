@@ -26,8 +26,8 @@ import com.vkmint.android.model.Video
 import com.vkmint.android.model.WallReply
 import com.vkmint.android.model.WikiPage
 import com.vkmint.common.nonNullNoEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
 
 abstract class PlaceSupportPresenter<V>(accountId: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<V>(

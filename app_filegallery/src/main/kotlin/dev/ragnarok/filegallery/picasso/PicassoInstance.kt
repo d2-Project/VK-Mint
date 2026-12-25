@@ -14,6 +14,7 @@ import dev.ragnarok.filegallery.api.HttpLoggerAndParser
 import dev.ragnarok.filegallery.settings.Settings
 import com.vkmint.common.util.CoverSafeResize
 import com.vkmint.common.util.Logger
+import dev.ragnarok.filegallery.util.Utils
 import okhttp3.Cache
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -52,7 +53,7 @@ class PicassoInstance @SuppressLint("CheckResult") private constructor(
     private fun create(): Picasso {
         Logger.d(TAG, "Picasso singleton creation")
         getCache_data()
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.PICASSO_TIMEOUT, TimeUnit.SECONDS)

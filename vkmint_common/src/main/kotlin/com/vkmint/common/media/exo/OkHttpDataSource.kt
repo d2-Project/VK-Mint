@@ -1,4 +1,4 @@
-package com.vkmint.android.media.exo
+package com.vkmint.common.media.exo
 
 import android.net.Uri
 import androidx.core.net.toUri

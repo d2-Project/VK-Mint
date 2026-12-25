@@ -12,7 +12,7 @@ import com.vkmint.android.model.Comment
 import com.vkmint.android.model.CommentedType
 import com.vkmint.android.util.Utils.safeCountOf
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class WallSearchCommentsAttachmentsPresenter(
     accountId: Long,

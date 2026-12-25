@@ -3,6 +3,7 @@ package dev.ragnarok.filegallery
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Handler
 import android.view.MotionEvent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.camera.core.ImageProcessingUtil
@@ -24,6 +25,8 @@ import com.vkmint.common.CommonSlidrSettings
 import com.vkmint.common.CommonUiBridge
 import com.vkmint.common.util.Camera2ImageProcessingUtil
 import com.vkmint.common.util.Camera2SurfaceUtil
+import com.vkmint.common.util.coroutines.CoroutinesUtils
+import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import dev.ragnarok.filegallery.util.ErrorLocalizer
 import dev.ragnarok.filegallery.util.Utils
 import dev.ragnarok.filegallery.util.existfile.FileExistJVM
@@ -39,6 +42,15 @@ class App : Application() {
         super.onCreate()
         Common.isDebug = Constants.IS_DEBUG
         Common.uiBridge = createCommonUiBridge(this)
+        CoroutinesUtils.toastErrorHandler = { throwable ->
+            Handler(mainLooper).post {
+                if (Settings.get().main().isDeveloper_mode) {
+                    createCustomToast(this, null)?.showToastError(
+                        ErrorLocalizer.localizeThrowable(this, throwable)
+                    )
+                }
+            }
+        }
         AppCompatDelegate.setDefaultNightMode(Settings.get().main().nightMode)
         if (Settings.get().main().isDeveloper_mode) {
             CrashUtils.install(this)

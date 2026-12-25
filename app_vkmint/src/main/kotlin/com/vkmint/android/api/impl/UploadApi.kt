@@ -10,8 +10,8 @@ import com.vkmint.android.api.model.upload.UploadChatPhotoDto
 import com.vkmint.android.api.model.upload.UploadDocDto
 import com.vkmint.android.api.model.upload.UploadVideoDto
 import com.vkmint.android.api.services.IUploadService
-import com.vkmint.android.api.util.ProgressRequestBody
-import com.vkmint.android.api.util.ProgressRequestBody.UploadCallbacks
+import com.vkmint.common.net.ProgressRequestBody
+import com.vkmint.common.net.ProgressRequestBody.UploadCallbacks
 import com.vkmint.common.kJsonNotPretty
 import com.vkmint.common.nonNullNoEmpty
 import kotlinx.coroutines.flow.Flow

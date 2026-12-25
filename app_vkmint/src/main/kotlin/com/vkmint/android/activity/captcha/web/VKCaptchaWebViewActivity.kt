@@ -22,8 +22,8 @@ import com.vkmint.android.activity.captcha.sensors.model.SensorsData
 import com.vkmint.android.activity.captcha.sensors.model.toJson
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.view.natives.animation.ThorVGLottieView
 import org.json.JSONObject
 import kotlin.math.max

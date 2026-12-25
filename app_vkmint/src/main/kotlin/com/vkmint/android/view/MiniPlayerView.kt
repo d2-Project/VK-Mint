@@ -26,9 +26,9 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.common.toColor
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.android.view.media.MediaActionDrawable
 
 class MiniPlayerView : FrameLayout, CustomSeekBar.CustomSeekBarListener {

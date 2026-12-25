@@ -8,7 +8,7 @@ import com.vkmint.android.domain.interfaces.IGroupSettingsInteractor
 import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.Manager
 import com.vkmint.android.model.User
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class CommunityManagerEditPresenter : AccountDependencyPresenter<ICommunityManagerEditView> {
     private val users: List<User>

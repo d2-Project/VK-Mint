@@ -23,7 +23,7 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Lookup
 import com.vkmint.android.util.UnixTime
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 abstract class AbsMessageListPresenter<V : IBasicMessageListView> internal constructor(
     accountId: Long,

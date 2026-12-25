@@ -10,7 +10,7 @@ import com.vkmint.android.api.rest.SimplePostHttp
 import com.vkmint.android.settings.IProxySettings
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.Interceptor
@@ -46,7 +46,7 @@ class UploadRestProvider(private val proxySettings: IProxySettings) : IUploadRes
     }
 
     private fun createUploadRest(): SimplePostHttp {
-        val builder: OkHttpClient.Builder = OkHttpClient.Builder()
+        val builder: OkHttpClient.Builder = Utils.newOkHttpBuilder()
             .readTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)
             .connectTimeout(Constants.API_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.UPLOAD_TIMEOUT, TimeUnit.SECONDS)

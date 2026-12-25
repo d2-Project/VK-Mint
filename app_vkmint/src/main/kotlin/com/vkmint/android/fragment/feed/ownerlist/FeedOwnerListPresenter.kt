@@ -10,7 +10,7 @@ import com.vkmint.android.db.model.entity.FeedOwnersEntity
 import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.Owner
 import com.vkmint.android.util.InputTextDialog
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class FeedOwnerListPresenter(accountId: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<IFeedOwnerListView>(accountId, savedInstanceState) {

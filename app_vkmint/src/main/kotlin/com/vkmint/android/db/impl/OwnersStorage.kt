@@ -39,10 +39,10 @@ import com.vkmint.common.requireNonNull
 import com.vkmint.android.util.UserInfoResolveUtil.getUserActivityLine
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyListFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyListFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.flow

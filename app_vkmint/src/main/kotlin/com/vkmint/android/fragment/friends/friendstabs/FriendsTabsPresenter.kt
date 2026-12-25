@@ -10,7 +10,7 @@ import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.common.getParcelableCompat
 import com.vkmint.android.model.FriendsCounters
 import com.vkmint.android.model.Owner
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class FriendsTabsPresenter(
     accountId: Long,

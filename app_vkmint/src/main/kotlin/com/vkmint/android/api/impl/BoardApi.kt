@@ -8,7 +8,7 @@ import com.vkmint.android.api.model.response.DefaultCommentsResponse
 import com.vkmint.android.api.model.response.TopicsResponse
 import com.vkmint.android.api.services.IBoardService
 import com.vkmint.common.requireNonNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

@@ -26,11 +26,11 @@ import com.vkmint.android.settings.ISettings.IAccountsSettings
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.listEmptyIfNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.andThen
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayedFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.andThen
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayedFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch

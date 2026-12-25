@@ -30,7 +30,7 @@ import com.vkmint.common.requireNonNull
 import com.vkmint.android.settings.ISettings.IAccountsSettings
 import com.vkmint.android.util.ShortcutUtils.createWallShortcutRx
 import com.vkmint.android.util.Utils.singletonArrayList
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlin.math.abs
 
 class GroupWallPresenter(

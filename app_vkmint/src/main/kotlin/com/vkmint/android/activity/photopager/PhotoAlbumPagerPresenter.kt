@@ -12,7 +12,7 @@ import dev.ragnarok.fenrir.module.parcel.ParcelFlags
 import dev.ragnarok.fenrir.module.parcel.ParcelNative
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.PersistentLogger
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.flow
 
 class PhotoAlbumPagerPresenter : PhotoPagerPresenter {

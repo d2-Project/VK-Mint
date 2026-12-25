@@ -30,8 +30,8 @@ import com.vkmint.android.api.model.response.SendMessageResponse
 import com.vkmint.android.api.model.server.VKApiAudioMessageUploadServer
 import com.vkmint.android.api.services.IMessageService
 import com.vkmint.android.util.Utils.listEmptyIfNull
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

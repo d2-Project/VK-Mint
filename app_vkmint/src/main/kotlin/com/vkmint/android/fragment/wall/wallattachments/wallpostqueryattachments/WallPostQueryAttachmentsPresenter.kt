@@ -20,8 +20,8 @@ import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.intValueIn
 import com.vkmint.android.util.Utils.safeCountOf
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.dummy
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.dummy
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class WallPostQueryAttachmentsPresenter(
     accountId: Long,

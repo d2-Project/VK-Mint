@@ -6,7 +6,7 @@ import com.vkmint.android.domain.interfaces.IDatabaseInteractor
 import com.vkmint.android.fragment.base.RxSupportPresenter
 import com.vkmint.android.model.database.Country
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class CountriesPresenter(private val accountId: Long, savedInstanceState: Bundle?) :
     RxSupportPresenter<ICountriesView>(savedInstanceState) {

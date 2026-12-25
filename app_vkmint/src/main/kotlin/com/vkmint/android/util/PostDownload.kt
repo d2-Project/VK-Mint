@@ -20,9 +20,9 @@ import com.vkmint.common.orZero
 import com.vkmint.android.push.OwnerInfo
 import com.vkmint.android.service.ChatDownloadWorker
 import com.vkmint.android.settings.Settings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingle
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.inMainThread
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingle
 import com.vkmint.common.util.toast.CustomToast
 import kotlinx.coroutines.flow.flow
 import java.io.File

@@ -55,7 +55,7 @@ class UncompressDefaultInterceptorTest {
         server.enqueue(MockResponse().setBody("ok"))
 
         val client = OkHttpClient.Builder()
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
             .build()
         client.newCall(Request.Builder().url(server.url("/a")).build()).execute().use { resp ->
             assertEquals("ok", resp.body.string())
@@ -78,7 +78,7 @@ class UncompressDefaultInterceptorTest {
         server.enqueue(MockResponse().setBody("plain"))
 
         val client = OkHttpClient.Builder()
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
             .build()
         client.newCall(Request.Builder().url(server.url("/c")).build()).execute().use { resp ->
             assertEquals("plain", resp.body.string())
@@ -99,7 +99,7 @@ class UncompressDefaultInterceptorTest {
         )
 
         val client = OkHttpClient.Builder()
-            .addInterceptor(UncompressDefaultInterceptor)
+            .addInterceptor(Utils.uncompressInterceptor)
             .build()
         client.newCall(Request.Builder().url(server.url("/gz")).build()).execute().use { resp ->
             assertEquals("hello compressed world", resp.body.string())

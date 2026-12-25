@@ -15,9 +15,9 @@ import com.vkmint.android.util.Side
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.getSelected
 import com.vkmint.android.util.Utils.indexOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.dummy
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.dummy
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
 
 class MessagesLookPresenter(
     accountId: Long,

@@ -4,7 +4,7 @@ import com.vkmint.android.api.TokenType
 import com.vkmint.android.api.interfaces.IStatusApi
 import com.vkmint.android.api.interfaces.providers.IServiceProvider
 import com.vkmint.android.api.services.IStatusService
-import com.vkmint.android.util.coroutines.CoroutinesUtils.checkInt
+import com.vkmint.common.util.coroutines.CoroutinesUtils.checkInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map

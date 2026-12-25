@@ -40,8 +40,8 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.CurrentTheme
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.common.view.MySearchView
 import com.vkmint.common.view.natives.animation.ThorVGLottieView

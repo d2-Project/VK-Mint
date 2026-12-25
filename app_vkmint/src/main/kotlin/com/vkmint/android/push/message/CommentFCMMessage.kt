@@ -23,7 +23,7 @@ import com.vkmint.android.push.OwnerInfo.Companion.getRx
 import com.vkmint.android.settings.Settings.get
 import com.vkmint.android.util.AppPerms
 import com.vkmint.android.util.Utils.makeImmutablePendingIntent
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromScopeToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromScopeToMain
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

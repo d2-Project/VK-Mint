@@ -95,9 +95,9 @@ import dev.ragnarok.filegallery.util.Utils
 import dev.ragnarok.filegallery.util.Utils.getAppVersionName
 import dev.ragnarok.filegallery.util.Utils.safelyClose
 import com.vkmint.common.util.coroutines.CancelableJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.delayTaskFlow
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.fromIOToMain
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import com.vkmint.common.view.MySearchView

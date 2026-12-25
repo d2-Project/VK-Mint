@@ -2,7 +2,7 @@ package com.vkmint.android.domain.impl
 
 import com.vkmint.android.domain.interfaces.IBlacklistRepository
 import com.vkmint.android.model.Owner
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.flow

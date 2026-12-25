@@ -13,13 +13,14 @@ import com.vkmint.android.activity.MainActivity
 import com.vkmint.android.util.PersistentLogger
 import java.io.PrintWriter
 import java.io.StringWriter
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object CrashUtils {
     private const val TAG = "CrashUtils"
+    private val CRASH_DATE_FORMAT: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)
 
     @SuppressLint("DefaultUncaughtExceptionDelegation")
     fun install(context: Context) {
@@ -80,12 +81,10 @@ object CrashUtils {
         }
 
     fun getAllErrorDetailsFromIntent(context: Context, intent: Intent): String {
-        val currentDate = Date()
-        val dateFormat: DateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val versionName = getVersionName(context)
         var errorDetails = ""
         errorDetails += "Build version: $versionName \n"
-        errorDetails += "Current date: ${dateFormat.format(currentDate)}\n"
+        errorDetails += "Current date: ${ZonedDateTime.now().format(CRASH_DATE_FORMAT)}\n"
         errorDetails += "Android: $androidVersion\n"
         errorDetails += "Device: $deviceModelName\n"
         errorDetails += "Stack trace:\n"

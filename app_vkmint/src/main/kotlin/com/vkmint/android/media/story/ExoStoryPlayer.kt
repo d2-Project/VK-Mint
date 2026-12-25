@@ -17,8 +17,8 @@ import com.vkmint.common.util.Logger.d
 import com.vkmint.android.util.Utils.getExoPlayerFactory
 import com.vkmint.android.util.Utils.makeMediaItem
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.repeatUntil
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.repeatUntil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext

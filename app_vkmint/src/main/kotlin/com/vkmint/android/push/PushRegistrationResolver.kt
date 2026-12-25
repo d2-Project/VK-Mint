@@ -14,9 +14,9 @@ import com.vkmint.common.util.Logger.d
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.deviceName
 import com.vkmint.android.util.Utils.getCauseIfRuntime
-import com.vkmint.android.util.coroutines.CoroutinesUtils.andThen
-import com.vkmint.android.util.coroutines.CoroutinesUtils.emptyTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.ignoreElement
+import com.vkmint.common.util.coroutines.CoroutinesUtils.andThen
+import com.vkmint.common.util.coroutines.CoroutinesUtils.emptyTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.ignoreElement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map

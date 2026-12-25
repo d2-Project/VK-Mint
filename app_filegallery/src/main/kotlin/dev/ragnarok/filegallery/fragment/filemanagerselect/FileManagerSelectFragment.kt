@@ -39,8 +39,8 @@ import com.vkmint.common.nonNullNoEmpty
 import dev.ragnarok.filegallery.settings.CurrentTheme
 import dev.ragnarok.filegallery.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.delayTaskFlow
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.toast.CustomToast
 import com.vkmint.common.view.MySearchView
 import com.vkmint.common.view.natives.animation.ThorVGLottieView

@@ -8,7 +8,7 @@ import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.AppPerms.hasReadStoragePermission
 import com.vkmint.android.util.PersistentLogger
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class LocalPhotoAlbumsPresenter(savedInstanceState: Bundle?) :
     RxSupportPresenter<ILocalPhotoAlbumsView>(savedInstanceState) {

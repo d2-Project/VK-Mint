@@ -49,7 +49,7 @@ import com.vkmint.android.settings.ISettings
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.Utils.listEmptyIfNull
 import com.vkmint.android.util.VKOwnIds
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapConcat

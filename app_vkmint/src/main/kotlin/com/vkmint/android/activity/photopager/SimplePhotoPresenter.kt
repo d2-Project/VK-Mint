@@ -5,7 +5,7 @@ import com.vkmint.android.model.AccessIdPairModel
 import com.vkmint.android.model.Photo
 import dev.ragnarok.fenrir.module.parcel.ParcelFlags
 import dev.ragnarok.fenrir.module.parcel.ParcelNative
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import kotlinx.coroutines.flow.flow
 
 class SimplePhotoPresenter : PhotoPagerPresenter {

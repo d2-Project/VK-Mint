@@ -33,8 +33,8 @@ import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.ClickableForegroundColorSpan
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.coroutineExceptionHandlerEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromScopeToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.coroutineExceptionHandlerEmpty
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromScopeToMain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob

@@ -25,11 +25,22 @@ class SimplePostHttp(
     private val baseUrl: String?,
     okHttpClient: OkHttpClient.Builder
 ) {
+    private class ClientTag(val owner: SimplePostHttp)
+
     private val client = okHttpClient.build()
+    private val clientTag = ClientTag(this)
 
     fun stop() {
-        client.dispatcher.cancelAll()
-        client.connectionPool.evictAll()
+        for (call in client.dispatcher.queuedCalls()) {
+            if (call.request().tag(ClientTag::class.java)?.owner === this) {
+                call.cancel()
+            }
+        }
+        for (call in client.dispatcher.runningCalls()) {
+            if (call.request().tag(ClientTag::class.java)?.owner === this) {
+                call.cancel()
+            }
+        }
     }
 
     fun <T : Any> requestFullUrl(
@@ -51,6 +62,7 @@ class SimplePostHttp(
     ): Flow<VKUrlResponse> {
         return flow {
             val request = Request.Builder()
+                .tag(ClientTag::class.java, clientTag)
                 .url(
                     if (baseUrl.isNullOrEmpty()) methodOrFullUrl else "$baseUrl/$methodOrFullUrl"
                 )
@@ -104,6 +116,7 @@ class SimplePostHttp(
     ): Flow<T> {
         return flow {
             val request = Request.Builder()
+                .tag(ClientTag::class.java, clientTag)
                 .url(
                     url
                 )

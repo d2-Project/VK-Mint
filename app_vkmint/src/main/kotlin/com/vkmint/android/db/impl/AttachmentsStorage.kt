@@ -18,7 +18,7 @@ import com.vkmint.android.db.model.entity.DboEntity
 import com.vkmint.common.getBlob
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow

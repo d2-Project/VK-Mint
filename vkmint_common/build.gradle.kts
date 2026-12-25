@@ -54,6 +54,9 @@ kotlin {
 dependencies {
     compileOnly(fileTree("../compiled_native") { include("*.jar", "*.aar") })
     compileOnly(libs.okhttp)
+    compileOnly(libs.androidx.media3.exoplayer)
+    compileOnly(libs.guava)
+    compileOnly(libs.errorprone.annotations)
     compileOnly(project(":camera2"))
     implementation(libs.okio)
     implementation(libs.kotlinx.serialization.core)

@@ -22,7 +22,7 @@ import com.vkmint.common.requireNonNull
 import com.vkmint.android.util.AppTextUtils.getDateWithZeros
 import com.vkmint.android.util.Utils.join
 import com.vkmint.android.util.Utils.joinNonEmptyStrings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class UserDetailsPresenter(
     accountId: Long,

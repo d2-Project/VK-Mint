@@ -14,7 +14,7 @@ import com.vkmint.android.model.catalog_v2_audio.CatalogV2Block
 import com.vkmint.android.model.catalog_v2_audio.CatalogV2RecommendationPlaylist
 import com.vkmint.android.model.catalog_v2_audio.CatalogV2Section
 import com.vkmint.common.nonNullNoEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class CatalogV2SectionPresenter(
     accountId: Long,

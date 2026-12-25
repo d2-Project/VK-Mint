@@ -6,7 +6,7 @@ import dev.ragnarok.filegallery.Includes
 import com.vkmint.common.kJson
 import dev.ragnarok.filegallery.model.tags.TagFull
 import com.vkmint.common.nonNullNoEmpty
-import dev.ragnarok.filegallery.util.coroutines.CoroutinesUtils.syncSingleSafe
+import com.vkmint.common.util.coroutines.CoroutinesUtils.syncSingleSafe
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject

@@ -58,8 +58,8 @@ import com.vkmint.android.util.HelperSimple
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.ViewUtils
 import com.vkmint.common.util.coroutines.CancelableJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.delayTaskFlow
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.delayTaskFlow
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toMain
 import com.vkmint.common.util.toast.CustomSnackbars
 import com.vkmint.android.view.CircleCounterButton
 import com.vkmint.android.view.ExpandableSurfaceView

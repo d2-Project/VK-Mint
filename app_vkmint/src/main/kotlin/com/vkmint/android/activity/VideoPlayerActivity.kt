@@ -66,7 +66,7 @@ import com.vkmint.common.toColor
 import com.vkmint.common.util.Logger
 import com.vkmint.android.util.Utils
 import com.vkmint.common.util.coroutines.CompositeJob
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 import com.vkmint.common.util.toast.CustomToast
 import com.vkmint.android.view.ExpandableSurfaceView
 import com.vkmint.android.view.VideoControllerView

@@ -10,7 +10,7 @@ import com.vkmint.android.fragment.base.AccountDependencyPresenter
 import com.vkmint.android.model.FeedOwners
 import com.vkmint.android.model.Owner
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class FeedOwnersPresenter(accountId: Long, val listDbId: Long, savedInstanceState: Bundle?) :
     AccountDependencyPresenter<IFeedOwnersView>(accountId, savedInstanceState) {

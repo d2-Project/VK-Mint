@@ -11,9 +11,9 @@ import com.vkmint.android.FCMRegistrationUtils
 import com.vkmint.common.kJson
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.ISettings.IAccountsSettings
-import com.vkmint.android.util.coroutines.CoroutinesUtils.createPublishSubject
-import com.vkmint.android.util.coroutines.CoroutinesUtils.hiddenIO
-import com.vkmint.android.util.coroutines.CoroutinesUtils.myEmit
+import com.vkmint.common.util.coroutines.CoroutinesUtils.createPublishSubject
+import com.vkmint.common.util.coroutines.CoroutinesUtils.hiddenIO
+import com.vkmint.common.util.coroutines.CoroutinesUtils.myEmit
 import kotlinx.coroutines.flow.SharedFlow
 import java.util.Collections
 

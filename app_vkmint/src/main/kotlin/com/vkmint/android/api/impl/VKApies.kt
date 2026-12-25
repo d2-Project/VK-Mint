@@ -34,7 +34,7 @@ import com.vkmint.android.exception.TokenTypeInvalidException
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.settings.ISettings
 import com.vkmint.android.util.Utils
-import com.vkmint.android.util.coroutines.CoroutinesUtils.toFlowThrowable
+import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlowThrowable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

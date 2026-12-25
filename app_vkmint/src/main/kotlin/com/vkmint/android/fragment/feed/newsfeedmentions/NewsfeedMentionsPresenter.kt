@@ -5,7 +5,7 @@ import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.interfaces.IFeedInteractor
 import com.vkmint.android.fragment.base.PlaceSupportPresenter
 import com.vkmint.android.model.NewsfeedComment
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class NewsfeedMentionsPresenter(
     accountId: Long,

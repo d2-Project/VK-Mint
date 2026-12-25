@@ -24,7 +24,7 @@ import com.vkmint.android.model.criteria.TopicsCriteria
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.common.orZero
 import com.vkmint.android.util.Utils.safeCountOf
-import com.vkmint.android.util.coroutines.CoroutinesUtils.isActive
+import com.vkmint.common.util.coroutines.CoroutinesUtils.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.msgpack.MsgPack

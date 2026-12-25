@@ -9,8 +9,8 @@ import com.vkmint.android.model.BannedPart
 import com.vkmint.android.model.Owner
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.util.Utils.findIndexById
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
-import com.vkmint.android.util.coroutines.CoroutinesUtils.sharedFlowToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.sharedFlowToMain
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 

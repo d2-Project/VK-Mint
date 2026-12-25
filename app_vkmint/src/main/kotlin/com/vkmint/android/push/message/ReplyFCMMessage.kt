@@ -24,7 +24,7 @@ import com.vkmint.android.settings.Settings.get
 import com.vkmint.android.util.AppPerms
 import com.vkmint.common.util.Logger.e
 import com.vkmint.android.util.Utils.makeImmutablePendingIntent
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromScopeToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromScopeToMain
 
 class ReplyFCMMessage {
     //04-14 13:02:31.114 1784-2485/com.vkmint.android D/MyFcmListenerService: onMessage,

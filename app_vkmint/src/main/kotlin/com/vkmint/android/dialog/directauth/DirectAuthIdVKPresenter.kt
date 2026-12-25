@@ -24,7 +24,7 @@ import com.vkmint.android.model.AuthFlow
 import com.vkmint.android.settings.Settings
 import com.vkmint.common.trimmedIsNullOrEmpty
 import com.vkmint.common.trimmedNonNullNoEmpty
-import com.vkmint.android.util.coroutines.CoroutinesUtils.fromIOToMain
+import com.vkmint.common.util.coroutines.CoroutinesUtils.fromIOToMain
 
 class DirectAuthIdVKPresenter(savedInstanceState: Bundle?) :
     RxSupportPresenter<IDirectAuthIdVKView>(savedInstanceState) {
