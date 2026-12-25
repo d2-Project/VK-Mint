@@ -1,24 +1,12 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.android.library)
+    id("vkmint.android.library")
 }
 
-fun isDevelopBuild(): Boolean = libs.versions.developerBuild.get().toBoolean()
-fun isDevelopBuildString(): String = libs.versions.developerBuild.get()
 fun String.commaString() = "\"${this}\""
 fun Provider<String>.commaString() = "\"${this.get()}\""
-fun Provider<String>.asInt() = get().toInt()
 
 android {
     namespace = "com.google.firebase.installations"
-
-    compileSdk {
-        version = release(libs.versions.appCompileSDK.asInt()) {
-            minorApiLevel = libs.versions.appCompileSDKMinor.asInt()
-        }
-    }
-    buildToolsVersion = libs.versions.appBuildTools.get()
 
     buildFeatures {
         buildConfig = true
@@ -55,20 +43,7 @@ android {
     }
 
     defaultConfig {
-        minSdk =
-            if (isDevelopBuild()) libs.versions.appMinSDKDevelop.asInt() else libs.versions.appMinSDKNotDevelop.asInt()
         buildConfigField("String", "VERSION_NAME_INSTALLATION", "19.1.2".commaString())
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-        encoding = "utf-8"
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
     }
 }
 

@@ -1,124 +1,15 @@
 @file:Suppress("UnstableApiUsage")
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.android.application)
+    id("vkmint.android.application")
     alias(libs.plugins.kotlin.serialization)
 }
 
-fun isDevelopBuild(): Boolean = libs.versions.developerBuild.get().toBoolean()
-fun isDevelopBuildString(): String = libs.versions.developerBuild.get()
-fun Provider<String>.asInt() = get().toInt()
-
 android {
     namespace = "dev.ragnarok.filegallery"
-    buildFeatures {
-        aidl = true
-        buildConfig = true
-    }
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
-        resources.excludes.add("META-INF/notice.txt")
-        resources.excludes.add("META-INF/license.txt")
-        resources.excludes.add("META-INF/LICENSE")
-        resources.excludes.add("META-INF/NOTICE")
-        resources.excludes.add("META-INF/*.version")
-        resources.excludes.add("META-INF/versions/**")
-    }
-
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
-    }
-
-    compileSdk {
-        version = release(libs.versions.appCompileSDK.asInt()) {
-            minorApiLevel = libs.versions.appCompileSDKMinor.asInt()
-        }
-    }
-    buildToolsVersion = libs.versions.appBuildTools.get()
-    ndkVersion = libs.versions.appNdk.get()
 
     defaultConfig {
-        minSdk =
-            if (isDevelopBuild()) libs.versions.appMinSDKDevelop.asInt() else libs.versions.appMinSDKNotDevelop.asInt()
-        targetSdk = libs.versions.appTargetSDK.asInt()
-        versionCode = libs.versions.appVersionCode.asInt()
-        versionName = libs.versions.appVersionName.get()
-        buildConfigField("int", "TARGET_SDK", libs.versions.appTargetSDK.get())
-        buildConfigField("boolean", "FORCE_DEVELOPER_MODE", isDevelopBuildString())
-
         applicationId = "dev.ragnarok.filegallery"
-
-        // ABI splits are enabled on release tasks to avoid conflicting with debug ndk.abiFilters.
-        val isReleaseBuild = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
-        if (!isReleaseBuild) {
-            ndk {
-                abiFilters.clear()
-                //noinspection ChromeOsAbiSupport
-                abiFilters.addAll(
-                    (if (isDevelopBuild()) libs.versions.targetAbiDevelop else libs.versions.targetAbiNotDevelop).get()
-                        .split(",")
-                )
-            }
-        }
-        androidResources.localeFilters.clear()
-        androidResources.localeFilters.addAll(setOf("en", "ru"))
-    }
-
-    splits {
-        abi {
-            isEnable = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = false
-        }
-    }
-
-    lint {
-        abortOnError = true
-        checkReleaseBuilds = true
-    }
-
-    compileOptions {
-        //coreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-        encoding = "utf-8"
-    }
-
-    buildTypes {
-        release {
-            optimization {
-                enable = true
-            }
-        }
-        debug {
-            optimization {
-                enable = false
-            }
-        }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
-        freeCompilerArgs.addAll(
-            setOf(
-                "-opt-in=kotlin.contracts.ExperimentalContracts",
-                "-opt-in=kotlinx.serialization.ExperimentalSerializationApi",
-                "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-                "-opt-in=kotlinx.serialization.internal.CoreFriendModuleApi",
-                "-opt-in=kotlinx.serialization.SealedSerializationApi",
-                "-opt-in=kotlinx.serialization.InternalSerializationApi",
-                "-opt-in=kotlin.RequiresOptIn",
-                "-opt-in=kotlin.ExperimentalStdlibApi"
-            )
-        )
     }
 }
 

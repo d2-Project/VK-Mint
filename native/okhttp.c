@@ -127,9 +127,9 @@ static int okhttp_close(URLContext *h) {
         return AVERROR(EINVAL);
     }
     (*env)->CallVoidMethod(env, c->thiz, c->jfields.okhttp_close_method);
-    //if (ff_jni_exception_check(env, 1, c->thiz) < 0) {
-        //ret = AVERROR_EXTERNAL;
-    //}
+    if (ff_jni_exception_check(env, 1, c) < 0) {
+        ret = AVERROR_EXTERNAL;
+    }
     if (c->jarray) {
         (*env)->DeleteGlobalRef(env, c->jarray);
         c->jarray = NULL;
@@ -198,7 +198,7 @@ static int okhttp_open(URLContext *h, const char *uri, int flags, AVDictionary *
 
     object = (*env)->NewObject(env, c->jfields.okhttp_class, c->jfields.init_method, url, headers);
 
-    if (!object) {
+    if (ff_jni_exception_check(env, 1, c) < 0 || !object) {
         LOGI("Can't create jvm object'\n");
         ret = AVERROR_EXTERNAL;
         goto done;
@@ -236,8 +236,15 @@ static int okhttp_open(URLContext *h, const char *uri, int flags, AVDictionary *
 
     ret = (*env)->CallIntMethod(env, c->thiz, c->jfields.okhttp_open_method, meta_map);
 
+    if (ff_jni_exception_check(env, 1, c) < 0) {
+        ret = AVERROR_EXTERNAL;
+        goto done;
+    }
+
     if (ret < 0) {
-        ret = AVERROR(EINVAL);
+        if (ret != AVERROR_EXIT) {
+            ret = AVERROR(EINVAL);
+        }
         goto done;
     }
 
@@ -251,10 +258,17 @@ static int okhttp_open(URLContext *h, const char *uri, int flags, AVDictionary *
 
     mime_type = (*env)->CallObjectMethod(env, c->thiz, c->jfields.okhttp_get_mime_method);
 
+    if (ff_jni_exception_check(env, 1, c) < 0) {
+        ret = AVERROR_EXTERNAL;
+        goto done;
+    }
+
     if (mime_type != NULL) {
         const char *m = (*env)->GetStringUTFChars(env, mime_type, NULL);
-        c->mime_type = av_strdup(m);
-        (*env)->ReleaseStringUTFChars(env, mime_type, m);
+        if (m != NULL) {
+            c->mime_type = av_strdup(m);
+            (*env)->ReleaseStringUTFChars(env, mime_type, m);
+        }
     }
 
     done:
@@ -323,13 +337,16 @@ static int okhttp_read(URLContext *h, unsigned char *buf, int size) {
     bytes_read = (*env)->CallIntMethod(env, c->thiz,
                                        c->jfields.okhttp_read_method, c->jarray, buffer_size);
 
-    //if (ff_jni_exception_check(env, 1, c->thiz) < 0) {
-        //LOGI("okhttp_read, bytes_read exception\n");
-        //return AVERROR(EINVAL);
-    //}
+    if (ff_jni_exception_check(env, 1, c) < 0) {
+        LOGI("okhttp_read, bytes_read exception\n");
+        return AVERROR_EXTERNAL;
+    }
 
     LOGI("okhttp_read, bytes_read: %d\n", bytes_read);
 
+    if (bytes_read > buffer_size) {
+        return AVERROR_EXTERNAL;
+    }
 
     if (bytes_read > 0) {
         (*env)->GetByteArrayRegion(env, c->jarray, 0, bytes_read, buf);
@@ -361,9 +378,9 @@ static int64_t okhttp_seek(URLContext *h, int64_t off, int whence) {
     result = (*env)->CallLongMethod(env, c->thiz,
                                     c->jfields.okhttp_seek_method, off, whence);
 
-    //if (ff_jni_exception_check(env, 1, c->thiz) < 0) {
-        //return AVERROR(EINVAL);
-    //}
+    if (ff_jni_exception_check(env, 1, c) < 0) {
+        return AVERROR_EXTERNAL;
+    }
 
 
     if (result < 0)

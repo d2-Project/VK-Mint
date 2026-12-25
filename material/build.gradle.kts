@@ -1,15 +1,10 @@
 @file:Suppress("UnstableApiUsage")
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.android.library)
+    id("vkmint.android.library")
 }
 
 //1.14.0
-
-fun isDevelopBuild() = libs.versions.developerBuild.get().toBoolean()
-fun Provider<String>.asInt() = get().toInt()
 
 val srcDirs = arrayOf(
     "com/google/android/material/animation",
@@ -95,35 +90,17 @@ android {
         exclude("**/build/**")
     }
 
-    compileSdk {
-        version = release(libs.versions.appCompileSDK.asInt()) {
-            minorApiLevel = libs.versions.appCompileSDKMinor.asInt()
-        }
-    }
-    buildToolsVersion = libs.versions.appBuildTools.get()
-
     defaultConfig {
-        minSdk =
-            if (isDevelopBuild()) libs.versions.appMinSDKDevelop.asInt() else libs.versions.appMinSDKNotDevelop.asInt()
         vectorDrawables.generatedDensities?.clear()
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-        encoding = "utf-8"
         aaptOptions.additionalParameters.add("--no-version-vectors")
     }
 
     lint {
         checkOnly.clear()
         checkOnly.add("NewApi")
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
     }
 }
 

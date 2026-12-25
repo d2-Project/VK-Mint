@@ -1,22 +1,11 @@
 @file:Suppress("UnstableApiUsage")
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.android.library)
+    id("vkmint.android.library")
 }
-
-fun isDevelopBuild() = libs.versions.developerBuild.get().toBoolean()
-fun Provider<String>.asInt() = get().toInt()
 
 android {
     namespace = "dev.ragnarok.fenrir.module"
-    compileSdk {
-        version = release(libs.versions.appCompileSDK.asInt()) {
-            minorApiLevel = libs.versions.appCompileSDKMinor.asInt()
-        }
-    }
-    buildToolsVersion = libs.versions.appBuildTools.get()
     ndkVersion = libs.versions.appNdk.get()
 
     buildFeatures {
@@ -24,8 +13,6 @@ android {
     }
 
     defaultConfig {
-        minSdk =
-            if (isDevelopBuild()) libs.versions.appMinSDKDevelop.asInt() else libs.versions.appMinSDKNotDevelop.asInt()
         buildTypes {
             release {
                 externalNativeBuild {
@@ -62,12 +49,6 @@ android {
             abiFilters.addAll(setOf("arm64-v8a", "armeabi-v7a", "x86_64"))
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-        encoding = "utf-8"
-    }
-
     externalNativeBuild {
         cmake {
             version = libs.versions.appCMake.get()
@@ -78,7 +59,6 @@ android {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
         freeCompilerArgs.addAll(
             setOf(
                 "-opt-in=kotlin.contracts.ExperimentalContracts",
