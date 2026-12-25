@@ -383,7 +383,7 @@ internal class MainSettings(context: Context) : IMainSettings {
             if (rs.isEmpty()) {
                 emptyList()
             } else {
-                val integerStrings = rs.split(Regex(" ")).toTypedArray()
+                val integerStrings = rs.split(" ").toTypedArray()
                 if (integerStrings.isEmpty()) {
                     emptyList()
                 } else {

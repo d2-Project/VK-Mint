@@ -18,7 +18,7 @@ object ValidationUtil {
             return false
         }
         ipv4T = ipv4T.trim()
-        val blocks = ipv4T.split(Regex("\\.")).toTypedArray()
+        val blocks = ipv4T.split(".").toTypedArray()
         if (blocks.size != 4) {
             return false
         }

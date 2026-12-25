@@ -434,7 +434,7 @@ class FileManagerRemoteFragment :
 
         var trackName: String = audio.file_name?.replace(".mp3", "") ?: ""
         val artist: String
-        val arr = trackName.split(Regex(" - ")).toTypedArray()
+        val arr = trackName.split(" - ").toTypedArray()
         if (arr.size > 1) {
             artist = arr[0]
             trackName = trackName.replace("$artist - ", "")

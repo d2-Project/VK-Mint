@@ -75,7 +75,7 @@ object TokenModOfficialVK {
             sig,
             genNewKey,
             str2,
-            auth.split(Regex(" ")).toTypedArray()[1].split(Regex(":")).toTypedArray()[0],
+            auth.split(" ")[1].split(":")[0],
             clear
         )
         return doRequest("https://android.clients.google.com/c2dm/register3", arrayList, auth)
@@ -95,12 +95,12 @@ object TokenModOfficialVK {
             if (sb3.contains("REGISTRATION_ERROR")) {
                 return null
             }
-            ret.add(sb3.split(Regex("\\|ID\\|$rid\\|:")).toTypedArray()[1])
+            ret.add(sb3.split("|ID|$rid|:")[1])
             sb3 = receipt(str3, true)
             if (sb3.contains("REGISTRATION_ERROR")) {
                 return null
             }
-            ret.add(sb3.split(Regex("\\|ID\\|$rid\\|:")).toTypedArray()[1])
+            ret.add(sb3.split("|ID|$rid|:")[1])
             ret
         } catch (_: Exception) {
             null

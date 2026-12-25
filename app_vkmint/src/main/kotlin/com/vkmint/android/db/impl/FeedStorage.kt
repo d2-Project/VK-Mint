@@ -127,7 +127,7 @@ internal class FeedStorage(base: AppStorages) : AbsStorage(base), IFeedStorage {
         val friendString = cursor.getString(NewsColumns.TAG_FRIENDS)
         val dbo = NewsDboEntity()
         if (friendString.nonNullNoEmpty()) {
-            val strArray = friendString.split(Regex(",")).toTypedArray()
+            val strArray = friendString.split(",").toTypedArray()
             val longArray = ArrayList<Long>(strArray.size)
             for (i in strArray.indices) {
                 longArray.add(strArray[i].toLong())

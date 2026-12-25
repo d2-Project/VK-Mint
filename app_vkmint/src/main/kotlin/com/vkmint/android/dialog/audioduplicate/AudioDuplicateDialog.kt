@@ -244,7 +244,7 @@ class AudioDuplicateDialog :
                         cursor.getString(MediaStore.MediaColumns.DISPLAY_NAME)?.replace(".mp3", "")
                             .orEmpty()
                     var artist = ""
-                    val arr = trackName.split(Regex(" - ")).toTypedArray()
+                    val arr = trackName.split(" - ").toTypedArray()
                     if (arr.size > 1) {
                         artist = arr[0]
                         trackName = trackName.replace("$artist - ", "")

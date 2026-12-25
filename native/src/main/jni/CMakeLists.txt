@@ -678,5 +678,5 @@ target_link_libraries(fenrir_jni
         PRIVATE zxing)
 
 if (NOT ${CMAKE_BUILD_TYPE} STREQUAL "Debug")
-    target_link_options(fenrir_jni PRIVATE "-Wl,--build-id=none" "-Wl,--exclude-libs,ALL")
+    target_link_options(fenrir_jni PRIVATE "-Wl,--gc-sections" "-Wl,--build-id=none" "-Wl,--exclude-libs,ALL")
 endif ()

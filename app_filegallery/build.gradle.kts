@@ -53,16 +53,29 @@ android {
 
         applicationId = "dev.ragnarok.filegallery"
 
-        ndk {
-            abiFilters.clear()
-            //noinspection ChromeOsAbiSupport
-            abiFilters.addAll(
-                (if (isDevelopBuild()) libs.versions.targetAbiDevelop else libs.versions.targetAbiNotDevelop).get()
-                    .split(",")
-            )
+        // ABI splits are enabled on release tasks to avoid conflicting with debug ndk.abiFilters.
+        val isReleaseBuild = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+        if (!isReleaseBuild) {
+            ndk {
+                abiFilters.clear()
+                //noinspection ChromeOsAbiSupport
+                abiFilters.addAll(
+                    (if (isDevelopBuild()) libs.versions.targetAbiDevelop else libs.versions.targetAbiNotDevelop).get()
+                        .split(",")
+                )
+            }
         }
         androidResources.localeFilters.clear()
         androidResources.localeFilters.addAll(setOf("en", "ru"))
+    }
+
+    splits {
+        abi {
+            isEnable = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
     }
 
     lint {

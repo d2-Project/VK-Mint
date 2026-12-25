@@ -75,6 +75,7 @@ guavaVersion = "33.8.0-android"
 errorProneVersion = "2.53.0"
 checkerQualAndroidVersion = "4.5.0"
 jspecifyAnnotationVersion = "1.0.1"
+junit4Version = "4.13.2"
 
 # APP_PROPS
 targetAbiDevelop = "arm64-v8a,x86_64"
@@ -163,6 +164,9 @@ guava = { group = "com.google.guava", name = "guava", version.ref = "guavaVersio
 errorprone_annotations = { group = "com.google.errorprone", name = "error_prone_annotations", version.ref = "errorProneVersion" }
 checkerqual = { group = "org.checkerframework", name = "checker-qual-android", version.ref = "checkerQualAndroidVersion" }
 jspecify = { group = "org.jspecify", name = "jspecify", version.ref = "jspecifyAnnotationVersion" }
+junit4 = { group = "junit", name = "junit", version.ref = "junit4Version" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinCoroutinesVersion" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttpLibraryVersion" }
 
 [plugins]
 #com.android.tools.build:gradle

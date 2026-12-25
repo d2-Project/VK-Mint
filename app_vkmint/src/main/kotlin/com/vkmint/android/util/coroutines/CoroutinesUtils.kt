@@ -311,6 +311,8 @@ object CoroutinesUtils {
             return runBlocking(Dispatchers.IO) {
                 single()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (Constants.IS_DEBUG) {
                 e.printStackTrace()
@@ -324,6 +326,8 @@ object CoroutinesUtils {
             runBlocking(Dispatchers.IO) {
                 single()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (Constants.IS_DEBUG) {
                 e.printStackTrace()

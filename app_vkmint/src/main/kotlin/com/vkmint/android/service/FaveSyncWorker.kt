@@ -11,8 +11,8 @@ import android.os.Build
 import android.os.Environment
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
-import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.vkmint.android.Includes
 import com.vkmint.android.R
@@ -42,14 +42,16 @@ import com.vkmint.android.util.AppPerms
 import com.vkmint.android.util.DownloadWorkUtils
 import com.vkmint.android.util.Utils
 import com.vkmint.android.util.coroutines.CoroutinesUtils.inMainThread
-import com.vkmint.android.util.coroutines.CoroutinesUtils.syncSingle
 import com.vkmint.common.util.toast.CustomToast
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.single
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
 
 class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
-    Worker(context, workerParams) {
+    CoroutineWorker(context, workerParams) {
     private val ownersRepository: IOwnersRepository = Repository.owners
     private val relationshipInteractor: IRelationshipInteractor =
         InteractorFactory.relationship
@@ -73,7 +75,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
         return mNotifyManager
     }
 
-    private fun createForeground() {
+    private suspend fun createForeground() {
         val channel = NotificationChannel(
             "worker_channel",
             applicationContext.getString(R.string.channel_keep_work_manager),
@@ -86,7 +88,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             .setSmallIcon(com.vkmint.common.R.drawable.web)
             .setColor("#dd0000".toColor())
             .setOngoing(true)
-        setForegroundAsync(
+        setForeground(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ForegroundInfo(
                     NotificationHelper.NOTIFICATION_DOWNLOAD_MANAGER,
@@ -106,7 +108,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
     private val PATTERN_WALL: Regex = Regex("vkmint_wall_(-?\\d*)_aid_(-?\\d*)")
 
     @SuppressLint("CheckResult")
-    private fun fetchInfo(id: Long, accountId: Long, log: StringBuilder) {
+    private suspend fun fetchInfo(id: Long, accountId: Long, log: StringBuilder) {
         log.append("###$accountId###$id\r\n")
 
         try {
@@ -115,15 +117,16 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     accountId,
                     id,
                     FetchMode.NET
-                ).syncSingle()
+                ).single()
             } else {
                 ownersRepository.getFullCommunityInfo(
                     accountId,
                     abs(id),
                     FetchMode.NET
-                ).syncSingle()
+                ).single()
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++FULL_OWNER_INFO++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -133,10 +136,11 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             log.append("\r\n-----------------------------------------------")
         }
-        Thread.sleep(500)
+        delay(500)
         try {
-            wallRepository.getWall(accountId, id, 0, 20, WallCriteria.MODE_ALL, true).syncSingle()
+            wallRepository.getWall(accountId, id, 0, 20, WallCriteria.MODE_ALL, true).single()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++WALL++++++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -146,7 +150,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             log.append("\r\n-----------------------------------------------\r\n")
         }
-        Thread.sleep(500)
+        delay(500)
         if (Settings.get().main().isOwnerInChangesMonitor(id)) {
             if (id >= 0) {
                 try {
@@ -155,8 +159,9 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                         id,
                         null,
                         0
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++ACTUAL_FRIENDS++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -166,15 +171,16 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                     log.append("\r\n-----------------------------------------------\r\n")
                 }
-                Thread.sleep(500)
+                delay(500)
                 try {
                     relationshipInteractor.getFollowers(
                         accountId,
                         id,
                         1000,
                         0
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++FOLLOWERS++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -184,15 +190,16 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                     log.append("\r\n-----------------------------------------------\r\n")
                 }
-                Thread.sleep(500)
+                delay(500)
                 try {
                     relationshipInteractor.getMutualFriends(
                         accountId,
                         id,
                         1000,
                         0
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++MUTUAL++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -202,7 +209,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                     log.append("\r\n-----------------------------------------------\r\n")
                 }
-                Thread.sleep(500)
+                delay(500)
                 try {
                     communitiesInteractor.getActual(
                         accountId,
@@ -210,8 +217,9 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                         1000,
                         0,
                         true
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++COMMUNITIES++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -228,8 +236,9 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                         abs(id),
                         0,
                         1000, null
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++MEMBERS++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -239,15 +248,16 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                     log.append("\r\n-----------------------------------------------\r\n")
                 }
-                Thread.sleep(500)
+                delay(500)
                 try {
                     board.getActualTopics(
                         accountId,
                         id,
                         20,
                         0
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++TOPICS++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -257,15 +267,16 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                     log.append("\r\n-----------------------------------------------\r\n")
                 }
-                Thread.sleep(500)
+                delay(500)
                 try {
                     faves.getOwnerPublishedArticles(
                         accountId,
                         id,
                         25,
                         0
-                    ).syncSingle()
+                    ).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++ARTICLES++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -275,10 +286,11 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                     log.append("\r\n-----------------------------------------------")
                 }
-                Thread.sleep(500)
+                delay(500)
                 try {
-                    docsInteractor.request(accountId, id, DocFilter.Type.ALL).syncSingle()
+                    docsInteractor.request(accountId, id, DocFilter.Type.ALL).single()
                 } catch (e: Exception) {
+            if (e is CancellationException) throw e
                     log.append("+++++++++++++++DOCS++++++++++++++++++++++++++++\r\n")
                     log.append(
                         ErrorLocalizer.localizeThrowable(
@@ -290,10 +302,11 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                 }
             }
         }
-        Thread.sleep(500)
+        delay(500)
         try {
-            photosInteractor.getActualAlbums(accountId, id, 50, 0).syncSingle()
+            photosInteractor.getActualAlbums(accountId, id, 50, 0).single()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++PHOTO_ALBUMS++++++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -303,13 +316,14 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             log.append("\r\n-----------------------------------------------\r\n")
         }
-        Thread.sleep(500)
+        delay(500)
         try {
             photosInteractor.get(
                 accountId, id, -7, 100, 0, !Settings.get()
                     .main().isInvertPhotoRev
-            ).syncSingle()
+            ).single()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++PHOTO_FROM_WALL++++++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -319,7 +333,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             log.append("\r\n-----------------------------------------------\r\n")
         }
-        Thread.sleep(500)
+        delay(500)
         try {
             photosInteractor.getAll(
                 accountId,
@@ -328,8 +342,9 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                 1,
                 0,
                 100
-            ).syncSingle()
+            ).single()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++PHOTO_ALL++++++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -339,7 +354,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             log.append("\r\n-----------------------------------------------\r\n")
         }
-        Thread.sleep(500)
+        delay(500)
         try {
             photosInteractor.getUsersPhoto(
                 accountId,
@@ -348,13 +363,16 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                 if (Settings.get().main().isInvertPhotoRev) 1 else 0,
                 0,
                 100
-            ).syncSingle()
+            ).single()
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
         }
-        Thread.sleep(500)
+        delay(500)
         try {
-            videointeractor.get(accountId, id, -1, 50, 0).syncSingle()
+            videointeractor.get(accountId, id, -1, 50, 0).single()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++VIDEOS-1++++++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -364,10 +382,11 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             log.append("\r\n-----------------------------------------------\r\n")
         }
-        Thread.sleep(500)
+        delay(500)
         try {
-            videointeractor.get(accountId, id, -2, 50, 0).syncSingle()
+            videointeractor.get(accountId, id, -2, 50, 0).single()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++VIDEOS-2++++++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -423,7 +442,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
         }
     }
 
-    override fun doWork(): Result {
+    override suspend fun doWork(): Result {
         createForeground()
 
         var mBuilder = DownloadWorkUtils.createNotification(
@@ -445,14 +464,15 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
 
         while (true) {
             try {
-                Thread.sleep(500)
-                val pdg = faves.getPages(accountId, FAVE_GET_COUNT, tmpOffset, true).syncSingle()
+                delay(500)
+                val pdg = faves.getPages(accountId, FAVE_GET_COUNT, tmpOffset, true).single()
                 tmpOffset += FAVE_GET_COUNT
                 favesList.addAll(pdg)
                 if (Utils.safeCountOf(pdg) < FAVE_GET_COUNT) {
                     break
                 }
             } catch (e: Exception) {
+            if (e is CancellationException) throw e
                 log.append("+++++++++++++++FAVE_USERS++++++++++++++++++++++++++++\r\n")
                 log.append(
                     ErrorLocalizer.localizeThrowable(
@@ -461,19 +481,21 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                 )
                 log.append("\r\n-----------------------------------------------\r\n")
+                break
             }
         }
         tmpOffset = 0
         while (true) {
             try {
-                Thread.sleep(500)
-                val pdg = faves.getPages(accountId, FAVE_GET_COUNT, tmpOffset, false).syncSingle()
+                delay(500)
+                val pdg = faves.getPages(accountId, FAVE_GET_COUNT, tmpOffset, false).single()
                 tmpOffset += FAVE_GET_COUNT
                 favesList.addAll(pdg)
                 if (Utils.safeCountOf(pdg) < FAVE_GET_COUNT) {
                     break
                 }
             } catch (e: Exception) {
+            if (e is CancellationException) throw e
                 log.append("+++++++++++++++FAVE_GROUPS++++++++++++++++++++++++++++\r\n")
                 log.append(
                     ErrorLocalizer.localizeThrowable(
@@ -482,11 +504,13 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     )
                 )
                 log.append("\r\n-----------------------------------------------\r\n")
+                break
             }
         }
         try {
-            shortcutList.addAll(shortcuts.getShortcutAll().syncSingle())
+            shortcutList.addAll(shortcuts.getShortcutAll().single())
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             log.append("+++++++++++++++SHORTCUT++++++++++++++++++++++++\r\n")
             log.append(
                 ErrorLocalizer.localizeThrowable(
@@ -533,6 +557,7 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     regexSuccess = true
                 }
             } catch (e: Exception) {
+            if (e is CancellationException) throw e
                 log.append("+++++++++++++++REGEX_SHORTCUT++++++++++++++++++++++++\r\n")
                 log.append(
                     ErrorLocalizer.localizeThrowable(
@@ -588,6 +613,8 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
                     Uri.fromFile(file)
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
         }
 

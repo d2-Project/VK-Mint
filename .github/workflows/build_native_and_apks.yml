@@ -13,9 +13,19 @@ on:
         required: false
         default: true
         type: boolean
+      force_rebuild_native:
+        description: "Ignore cached native-release.aar and rebuild :native"
+        required: false
+        default: false
+        type: boolean
   push:
     branches:
       - main
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - "_config.yml"
+      - "*.jpg"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,20 +39,31 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Cache assembled native-release.aar
+        id: native-aar-cache
+        if: ${{ inputs.force_rebuild_native != true }}
+        uses: actions/cache@v6
+        with:
+          path: compiled_native/native-release.aar
+          key: native-aar-min${{ inputs.min_sdk || '26' }}-${{ hashFiles('native/**', 'gradle/libs.versions.toml') }}
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        if: steps.native-aar-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
 
       - name: Install Linux native build tools
+        if: steps.native-aar-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y wget unzip patch diffutils nasm make
 
       - name: Install Android NDK 31 / CMake 4.1.2 / SDK 37.2
+        if: steps.native-aar-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           SDKMGR="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -r | head -n 1)"
@@ -56,13 +77,14 @@ jobs:
 
       - name: Cache compiled FFmpeg static libraries
         id: ffmpeg-cache
-        uses: actions/cache@v4
+        if: steps.native-aar-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v6
         with:
           path: ~/ffmpeg
           key: ffmpeg-9.1-min${{ inputs.min_sdk || '26' }}-${{ hashFiles('native/ffmpeg.sh', 'native/src/main/jni/build_ffmpeg.sh', 'native/okhttp.patch', 'native/okhttp.c') }}
 
       - name: Build FFmpeg 9.1 for arm64-v8a, armeabi-v7a, x86_64
-        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        if: steps.native-aar-cache.outputs.cache-hit != 'true' && steps.ffmpeg-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           sed -i 's/\r$//' native/ffmpeg.sh native/src/main/jni/build_ffmpeg.sh native/okhttp.patch
@@ -71,9 +93,11 @@ jobs:
           echo "${{ inputs.min_sdk || '26' }}" | ./ffmpeg.sh
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        if: steps.native-aar-cache.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Assemble :native:assembleRelease AAR
+        if: steps.native-aar-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           sed -i 's|//include(":native")|include(":native")|' settings.gradle.kts
@@ -83,25 +107,38 @@ jobs:
           cp native/build/outputs/aar/native-release.aar compiled_native/native-release.aar
 
       - name: Upload native-release.aar artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: native-release-aar
           path: compiled_native/native-release.aar
           if-no-files-found: error
 
   build-apks:
-    name: Build VK Mint & FileGallery Debug APKs
+    name: Build Debug APK (${{ matrix.name }})
     needs: build-native-aar
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_apks }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: filegallery
+            task: :app_filegallery:assembleDebug
+            apk_path: app_filegallery/build/outputs/apk/debug/*.apk
+          - name: vkmint
+            task: :app_vkmint:assembleVkmintDebug
+            apk_path: app_vkmint/build/outputs/apk/vkmint/debug/*.apk
+          - name: kate
+            task: :app_vkmint:assembleKateDebug
+            apk_path: app_vkmint/build/outputs/apk/kate/debug/*.apk
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
@@ -114,41 +151,28 @@ jobs:
           "$SDKMGR" "build-tools;37.0.0" "platforms;android-37.2"
 
       - name: Download native-release.aar into compiled_native/
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: native-release-aar
           path: compiled_native
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
-      - name: Build VK Mint (vkmint + kate) and FileGallery Debug APKs
+      - name: Build ${{ matrix.task }}
         shell: bash
         run: |
           set -euo pipefail
-          free -h
           chmod +x gradlew
-          GRADLE_ARGS=(
-            "--no-daemon"
-            "--no-parallel"
-            "--max-workers=2"
-            "--stacktrace"
-            "-Dorg.gradle.tooling.parallel=false"
-            "-Dorg.gradle.jvmargs=-Xmx2048M -Dkotlin.daemon.jvm.options=-Xmx3584M -Dfile.encoding=UTF-8"
-          )
-          ./gradlew :app_filegallery:assembleDebug "${GRADLE_ARGS[@]}"
-          pkill -f '[k]otlin\.daemon' || true
-          ./gradlew :app_vkmint:assembleVkmintDebug "${GRADLE_ARGS[@]}"
-          pkill -f '[k]otlin\.daemon' || true
-          ./gradlew :app_vkmint:assembleKateDebug "${GRADLE_ARGS[@]}"
-          pkill -f '[k]otlin\.daemon' || true
+          ./gradlew ${{ matrix.task }} \
+            --no-daemon \
+            --max-workers=2 \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx2560M -Dkotlin.daemon.jvm.options=-Xmx4096M -Dfile.encoding=UTF-8"
 
-      - name: Upload VK Mint Debug APKs
-        uses: actions/upload-artifact@v4
+      - name: Upload ${{ matrix.name }} Debug APK
+        uses: actions/upload-artifact@v7
         with:
-          name: vkmint-debug-apks
-          path: |
-            app_vkmint/build/outputs/apk/vkmint/debug/*.apk
-            app_vkmint/build/outputs/apk/kate/debug/*.apk
-            app_filegallery/build/outputs/apk/debug/*.apk
+          name: vkmint-debug-${{ matrix.name }}
+          path: ${{ matrix.apk_path }}
           if-no-files-found: error

@@ -236,7 +236,7 @@ class WallPostQueryAttachmentsPresenter(
         if (endOfContent) resumedView?.onSetLoadingStatus(
             2
         )
-        val str = (Query ?: return).split(Regex("\\|")).toTypedArray()
+        val str = (Query ?: return).split("|").toTypedArray()
         val locale = Utils.appLocale
         for (i in str.indices) {
             str[i] = str[i].trim().lowercase(locale)

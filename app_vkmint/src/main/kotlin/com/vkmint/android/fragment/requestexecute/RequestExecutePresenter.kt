@@ -48,7 +48,7 @@ class RequestExecutePresenter(accountId: Long, savedInstanceState: Bundle?) :
             try {
                 val lines = trimmedBody.split(Regex("\\r?\\n")).toTypedArray()
                 for (line in lines) {
-                    val parts = line.split(Regex("=>")).toTypedArray()
+                    val parts = line.split("=>").toTypedArray()
                     val name = parts[0].lowercase(locale).trim()
                     var value = parts[1].trim()
                     value = value.replace("\"".toRegex(), "")

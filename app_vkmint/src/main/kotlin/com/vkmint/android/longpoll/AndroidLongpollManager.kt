@@ -4,6 +4,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import com.vkmint.android.api.interfaces.INetworker
+import com.vkmint.android.api.model.longpoll.AddMessageUpdate
+import com.vkmint.android.api.model.longpoll.ReactionMessageChangeUpdate
 import com.vkmint.android.api.model.longpoll.VKApiLongpollUpdates
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.realtime.IRealtimeMessagesProcessor
@@ -77,9 +79,7 @@ class AndroidLongpollManager internal constructor(
         d(TAG, "updates, accountId: $aid")
         updates.addMessageUpdates.nonNullNoEmpty {
             updates.messageReactionChangedUpdates.nonNullNoEmpty { st ->
-                it.removeAll { msg ->
-                    st.any { r -> msg.cmId == r.cmId && msg.peerId == r.peerId }
-                }
+                removeReactionMessageDuplicates(it, st)
             }
 
             messagesProcessor.process(aid, it)
@@ -170,6 +170,15 @@ class AndroidLongpollManager internal constructor(
     }
 
     companion object {
+        internal fun removeReactionMessageDuplicates(
+            addMessages: MutableList<AddMessageUpdate>,
+            reactionUpdates: List<ReactionMessageChangeUpdate>
+        ) {
+            addMessages.removeAll { msg ->
+                reactionUpdates.any { r -> msg.cmId == r.cmId && msg.peerId == r.peerId }
+            }
+        }
+
         private val TAG = AndroidLongpollManager::class.simpleName.orEmpty()
         private val MONO_SCHEDULER =
             CoroutineScope(

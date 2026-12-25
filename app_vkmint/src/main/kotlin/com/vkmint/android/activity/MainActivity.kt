@@ -1001,7 +1001,7 @@ open class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks, OnSect
                             val track = UploadUtils.findFileName(this, i) ?: return false
                             var trackName = track.replace(".mp3", "")
                             var artist = ""
-                            val arr = trackName.split(Regex(" - ")).toTypedArray()
+                            val arr = trackName.split(" - ").toTypedArray()
                             if (arr.size > 1) {
                                 artist = arr[0]
                                 trackName = trackName.replace("$artist - ", "")
@@ -1049,7 +1049,7 @@ open class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks, OnSect
                     val track = UploadUtils.findFileName(this, data) ?: return false
                     var trackName = track.replace(".mp3", "")
                     var artist = ""
-                    val arr = trackName.split(Regex(" - ")).toTypedArray()
+                    val arr = trackName.split(" - ").toTypedArray()
                     if (arr.size > 1) {
                         artist = arr[0]
                         trackName = trackName.replace("$artist - ", "")

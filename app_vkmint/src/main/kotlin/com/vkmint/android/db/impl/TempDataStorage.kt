@@ -666,7 +666,7 @@ class TempDataStorage internal constructor(context: Context) : ITempDataStorage 
                 cursor.getString(FeedOwnersColumns.OWNERS_IDS)
             var ownersIds: LongArray? = null
             if (owners.nonNullNoEmpty()) {
-                val ids = owners.split(Regex(",")).toTypedArray()
+                val ids = owners.split(",").toTypedArray()
                 ownersIds = LongArray(ids.size)
                 for (i in ids.indices) {
                     ownersIds[i] = ids[i].toLong()

@@ -640,7 +640,7 @@ class FileManagerFragment : BaseMvpFragment<FileManagerPresenter, IFileManagerVi
 
         var trackName: String = item.file_name?.replace(".mp3", "") ?: ""
         val artist: String
-        val arr = trackName.split(Regex(" - ")).toTypedArray()
+        val arr = trackName.split(" - ").toTypedArray()
         if (arr.size > 1) {
             artist = arr[0]
             trackName = trackName.replace("$artist - ", "")

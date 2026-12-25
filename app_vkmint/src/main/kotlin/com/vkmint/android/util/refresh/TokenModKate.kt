@@ -60,7 +60,7 @@ object TokenModKate {
             sig,
             genNewKey,
             str2,
-            auth.split(Regex(" ")).toTypedArray()[1].split(Regex(":")).toTypedArray()[0]
+            auth.split(" ")[1].split(":")[0]
         )
         return doRequest("https://android.clients.google.com/c2dm/register3", arrayList, auth)
     }
@@ -78,7 +78,7 @@ object TokenModKate {
             if (sb3.contains("REGISTRATION_ERROR")) {
                 return null
             }
-            sb3.split(Regex("\\|ID\\|$rid\\|:")).toTypedArray()[1]
+            sb3.split("|ID|$rid|:")[1]
         } catch (_: Exception) {
             null
         }
