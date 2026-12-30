@@ -154,6 +154,7 @@ static int okhttp_open(URLContext *h, const char *uri, int flags, AVDictionary *
     jobject meta_map = NULL;
     jbyteArray array = NULL;
     int ret = 0;
+    int opened = 0;
 
     LOGI("okhttp_open\n");
 
@@ -247,6 +248,7 @@ static int okhttp_open(URLContext *h, const char *uri, int flags, AVDictionary *
         }
         goto done;
     }
+    opened = 1;
 
 
     if (ff_check_interrupt(&h->interrupt_callback)) {
@@ -294,6 +296,10 @@ static int okhttp_open(URLContext *h, const char *uri, int flags, AVDictionary *
     }
 
     if (ret < 0) {
+        if (opened && c->thiz) {
+            (*env)->CallVoidMethod(env, c->thiz, c->jfields.okhttp_close_method);
+            ff_jni_exception_check(env, 1, c);
+        }
         if (c->jarray) {
             (*env)->DeleteGlobalRef(env, c->jarray);
             c->jarray = NULL;
