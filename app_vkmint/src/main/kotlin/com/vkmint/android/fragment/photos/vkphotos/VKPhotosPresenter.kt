@@ -508,13 +508,13 @@ class VKPhotosPresenter(
                     } else {
                         emit(Pair(mem.nativePointer, Index))
                     }
-                }.fromIOToMain({
+                }.fromIOToMain({ (val first, val second) ->
                     view?.displayGalleryUnSafe(
                         accountId,
                         albumId,
                         ownerId,
-                        it.first,
-                        it.second
+                        first,
+                        second
                     )
                 }) { obj -> obj.printStackTrace() })
         }

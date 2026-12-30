@@ -11,7 +11,6 @@ import com.vkmint.android.R
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.exceptions.ApiException
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.android.db.interfaces.IStorages
 import com.vkmint.android.domain.interfaces.IAttachmentsRepository
 import com.vkmint.android.domain.interfaces.IWallsRepository
@@ -94,7 +93,6 @@ class UploadManagerImpl(
     }
     private val notificationUpdateDisposable = CompositeJob()
     private val compositeDisposable = CompositeJob()
-    private val serverMap = HashMap<String, UploadServer>()
 
     @Volatile
     private var current: Upload? = null
@@ -249,12 +247,11 @@ class UploadManagerImpl(
         return first
     }
 
-    private fun doUpload(uploadable: IUploadable<*>, upload: Upload, uploadServer: UploadServer?) {
+    private fun doUpload(uploadable: IUploadable<*>, upload: Upload) {
         compositeDisposable.add(
             scheduler.launch {
                 uploadable.doUpload(
                     upload,
-                    uploadServer,
                     WeakProgressPublisher(upload)
                 ).catch {
                     if (isActive()) {
@@ -287,8 +284,7 @@ class UploadManagerImpl(
             first.setStatus(Upload.STATUS_UPLOADING).errorText = null
             statusProcessor.myEmit(first)
             val uploadable = createUploadable(first)
-            val server = serverMap[createServerKey(first)]
-            doUpload(uploadable, first, server)
+            doUpload(uploadable, first)
         }
     }
 
@@ -304,10 +300,6 @@ class UploadManagerImpl(
             //if (destination.getMethod() == Method.TO_MESSAGE && getByDestination(accountId, destination).isEmpty()) {
             //    sendMessageIfWaitForUpload(accountId, destination.getId());
             //}
-            val destination = upload.destination
-            if (destination.messageMethod != MessageMethod.VIDEO && destination.messageMethod != MessageMethod.AUDIO && destination.method != Method.VIDEO && destination.method != Method.AUDIO && destination.method != Method.STORY) serverMap[createServerKey(
-                upload
-            )] = result.server
             completeProcessor.myEmit(Pair(upload, result))
         }
         startIfNotStartedInternal()
@@ -386,6 +378,10 @@ class UploadManagerImpl(
             }
         }
         startIfNotStarted()
+    }
+
+    override fun getAllActive(): List<Upload> {
+        synchronized(lock) { return ArrayList(queue) }
     }
 
     override fun cancelAll(accountId: Long, destination: UploadDestination) {

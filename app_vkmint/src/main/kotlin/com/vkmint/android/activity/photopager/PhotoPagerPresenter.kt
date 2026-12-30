@@ -189,7 +189,7 @@ open class PhotoPagerPresenter internal constructor(
     }
 
     private val current: Photo
-        get() = mPhotos[currentIndex]
+        get() = mPhotos.getOrElse(currentIndex) { Photo() }
 
     private fun onPositionChanged() {
         refreshInfoViews(true)
@@ -326,14 +326,16 @@ open class PhotoPagerPresenter internal constructor(
                                 if (ne.accessKey == null) {
                                     ne.setAccessKey(photo.accessKey)
                                 }
-                                val old = mPhotos[currentIndex]
-                                mPhotos[currentIndex] = ne
-                                mPhotos[currentIndex].let { uit ->
-                                    uit.setShowPhotoTags(old.showPhotoTags)
-                                    uit.setPhotoTags(old.photoTags)
-                                    uit.setMsgCmId(old.msgCmId)
-                                    uit.setDeleted(old.isDeleted)
-                                    uit.setMsgPeerId(old.msgPeerId)
+                                if (currentIndex < mPhotos.size) {
+                                    val old = mPhotos[currentIndex]
+                                    mPhotos[currentIndex] = ne
+                                    mPhotos[currentIndex].let { uit ->
+                                        uit.setShowPhotoTags(old.showPhotoTags)
+                                        uit.setPhotoTags(old.photoTags)
+                                        uit.setMsgCmId(old.msgCmId)
+                                        uit.setDeleted(old.isDeleted)
+                                        uit.setMsgPeerId(old.msgPeerId)
+                                    }
                                 }
                                 refreshInfoViews(false)
                             }

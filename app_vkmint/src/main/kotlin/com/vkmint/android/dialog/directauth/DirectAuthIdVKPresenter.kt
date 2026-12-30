@@ -248,7 +248,7 @@ class DirectAuthIdVKPresenter(savedInstanceState: Bundle?) :
     }
 
     fun fireValidationCodeEdit(s: CharSequence?) {
-        validationCode = s?.toString()
+        validationCode = s?.toString()?.filterNot { it.isWhitespace() || Character.isSpaceChar(it) }
         resolveNextFlowButton()
     }
 
@@ -485,7 +485,8 @@ class DirectAuthIdVKPresenter(savedInstanceState: Bundle?) :
         }
         val anonymous = token() ?: return
         val method = validateMethod?.name?.takeIf { supportedMethod(it) } ?: return
-        val code = validationCode?.trim() ?: return
+        val code =
+            validationCode?.filterNot { it.isWhitespace() || Character.isSpaceChar(it) } ?: return
         val request = try {
             session.begin(VkIdSession.Operation.CHECK_OTP)
         } catch (_: VkIdSession.MissingSession) {

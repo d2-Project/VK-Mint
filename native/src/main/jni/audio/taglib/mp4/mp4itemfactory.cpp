@@ -25,6 +25,7 @@
 
 #include "mp4itemfactory.h"
 
+#include <iterator>
 #include <mutex>
 #include <utility>
 
@@ -452,8 +453,9 @@ MP4::AtomDataList ItemFactory::parseData2(
   unsigned int pos = 0;
   while(pos < data.size()) {
     const auto length = static_cast<int>(data.toUInt(pos));
-    if(length < 12) {
-      debug("MP4: Too short atom");
+    const int headerSize = freeForm && i < 2 ? 12 : 16;
+    if(length < headerSize || static_cast<unsigned int>(length) > data.size() - pos) {
+      debug("MP4: Invalid atom size");
       return result;
     }
 
@@ -650,8 +652,8 @@ std::pair<String, Item> ItemFactory::parseCovr(
   unsigned int pos = 0;
   while(pos < data.size()) {
     const int length = static_cast<int>(data.toUInt(pos));
-    if(length < 12) {
-      debug("MP4: Too short atom");
+    if(length < 16 || static_cast<unsigned int>(length) > data.size() - pos) {
+      debug("MP4: Invalid atom size");
       break;
     }
 
@@ -811,15 +813,19 @@ ByteVector ItemFactory::renderFreeForm(
   const String &name, const MP4::Item &item)
 {
   StringList header = StringList::split(name, ":");
-  if(header.size() != 3) {
+  if(header.size() < 3) {
     debug("MP4: Invalid free-form item name \"" + name + "\"");
     return ByteVector();
   }
+  // The name after the mean can contain colons, e.g. COMMENT:DESCRIPTION.
+  String itemName = header[2];
+  for(auto it = std::next(header.begin(), 3); it != header.end(); ++it)
+    itemName += ":" + *it;
   ByteVector data;
   data.append(renderAtom("mean", ByteVector::fromUInt(0) +
                                  header[1].data(String::UTF8)));
   data.append(renderAtom("name", ByteVector::fromUInt(0) +
-                                 header[2].data(String::UTF8)));
+                                 itemName.data(String::UTF8)));
   AtomDataType type = item.atomDataType();
   if(type == TypeUndefined) {
     if(!item.toStringList().isEmpty()) {

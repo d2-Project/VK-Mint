@@ -90,6 +90,9 @@ class MessageDboEntity : DboEntity {
     }
 
     fun makeRandomId(): Long {
+        // У свежих исходящих random_id сохраняется при создании сообщения: он должен
+        // совпадать с тем, что уйдёт в VK и вернётся событием longpoll.
+        if (randomId > 0) return randomId
         return localId + 1000000000
     }
 

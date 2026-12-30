@@ -40,10 +40,12 @@ import com.vkmint.android.model.LocalPhoto
 import com.vkmint.android.model.ParcelableOwnerWrapper
 import com.vkmint.android.model.Photo
 import com.vkmint.android.model.PhotoAlbum
+import com.vkmint.android.model.PhotoSize
 import com.vkmint.android.model.TmpSource
 import com.vkmint.android.model.wrappers.SelectablePhotoWrapper
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.place.PlaceFactory.getPhotoAlbumGalleryPlace
+import com.vkmint.android.place.PlaceFactory.getSingleURLPhotoPlace
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.upload.Upload
 import com.vkmint.android.util.AppPerms.hasReadStoragePermission
@@ -246,6 +248,16 @@ class VKPhotosFragment : BaseMvpFragment<VKPhotosPresenter, IVKPhotosView>(),
                 photoWrapper
             )
         }
+    }
+
+    override fun onPhotoLongClick(
+        holder: BigVKPhotosAdapter.PhotoViewHolder,
+        photoWrapper: SelectablePhotoWrapper
+    ): Boolean {
+        val photo = photoWrapper.photo
+        val url = photo.getUrlForSize(PhotoSize.BASE, false) ?: return false
+        getSingleURLPhotoPlace(url, "Preview", "Temp").tryOpenWith(requireActivity())
+        return true
     }
 
     override fun onUploadRemoveClicked(upload: Upload) {

@@ -43,6 +43,9 @@ internal class MainSettings(context: Context) : IMainSettings {
     override val isSendByEnter: Boolean
         get() = getPreferences(app).getBoolean("send_by_enter", false)
 
+    override val isFullscreenMessageEditor: Boolean
+        get() = getPreferences(app).getBoolean("fullscreen_message_editor", true)
+
     @get:ThemeOverlay
     override val themeOverlay: Int
         get() = try {

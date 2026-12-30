@@ -1,7 +1,6 @@
 package com.vkmint.android.fragment.base
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -1176,7 +1175,7 @@ class AttachmentsViewBinder(
 
             AttachmentsTypes.GEO -> {
                 val geo = link.attachment as Geo
-                if (geo.latitude.nonNullNoEmpty() && geo.longitude.nonNullNoEmpty() && context is Activity) {
+                if (geo.latitude.nonNullNoEmpty() && geo.longitude.nonNullNoEmpty()) {
                     LinkHelper.openUrl(
                         context,
                         Settings.get().accounts().current,

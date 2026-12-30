@@ -72,6 +72,8 @@ class CommentsFragment : PlaceSupportMvpFragment<CommentsPresenter, ICommentsVie
     OnCommentActionListener, LinkHelperTextView.OnHashTagClickListener, BackPressCallback,
     MenuProvider {
     private var mInputController: CommentsInputViewController? = null
+    private var mInputView: View? = null
+    private var mCommentsClosedBanner: View? = null
     private var mRecyclerView: RecyclerView? = null
     private var mLinearLayoutManager: LinearLayoutManager? = null
     private var mReplyView: ViewGroup? = null
@@ -179,6 +181,8 @@ class CommentsFragment : PlaceSupportMvpFragment<CommentsPresenter, ICommentsVie
             .setOnClickListener {
                 presenter?.fireReplyCancelClick()
             }
+        mInputView = root.findViewById(R.id.input_view)
+        mCommentsClosedBanner = root.findViewById(R.id.comments_closed_banner)
         val loadUpView = inflater.inflate(R.layout.footer_load_more_comment, mRecyclerView, false)
         upHelper = createFrom(loadUpView, object : LoadMoreFooterHelperComment.Callback {
             override fun onLoadMoreClick() {
@@ -297,6 +301,17 @@ class CommentsFragment : PlaceSupportMvpFragment<CommentsPresenter, ICommentsVie
 
     override fun setButtonSendAvailable(available: Boolean) {
         mInputController?.setCanSendNormalMessage(available)
+    }
+
+    override fun setCommentInputVisible(visible: Boolean) {
+        mInputView?.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) {
+            mReplyView?.visibility = View.GONE
+        }
+    }
+
+    override fun setCommentsClosedNoticeVisible(visible: Boolean) {
+        mCommentsClosedBanner?.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun openAttachmentsManager(

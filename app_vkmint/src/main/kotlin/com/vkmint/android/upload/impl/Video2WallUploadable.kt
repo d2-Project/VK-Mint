@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.common.contentLength
 import com.vkmint.android.db.AttachmentFor
 import com.vkmint.android.domain.interfaces.IAttachmentsRepository
@@ -33,7 +32,6 @@ class Video2WallUploadable(
 ) : IUploadable<Video> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Video>> {
         val accountId = upload.accountId

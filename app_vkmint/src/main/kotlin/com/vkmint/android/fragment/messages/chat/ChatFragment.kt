@@ -64,6 +64,7 @@ import com.vkmint.android.api.model.longpoll.AbsLongpollEvent
 import com.vkmint.android.db.model.AttachmentsTypes
 import com.vkmint.android.dialog.ImageSizeAlertDialog
 import com.vkmint.android.dialog.LandscapeExpandBottomSheetDialog
+import com.vkmint.android.fragment.attachments.messageedit.MessageEditFragment
 import com.vkmint.android.fragment.base.AttachmentsViewBinder
 import com.vkmint.android.fragment.base.PlaceSupportMvpFragment
 import com.vkmint.android.fragment.messages.chat.sheet.AttachmentsBottomSheetAdapter
@@ -275,6 +276,14 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        parentFragmentManager.setFragmentResultListener(
+            MessageEditFragment.REQUEST_MESSAGE_EDIT,
+            this
+        ) { _, result ->
+            val message: Message = result.getParcelableCompat(Extra.MESSAGE)
+                ?: return@setFragmentResultListener
+            presenter?.fireMessageEditedResult(message)
+        }
         parentFragmentManager.setFragmentResultListener(
             CreatePollDialogFragment.REQUEST_CREATE_POLL_EDIT,
             this
@@ -681,10 +690,10 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
                                 onSelect {
                                     val dlgAlert = MaterialAlertDialogBuilder(requireActivity())
                                     dlgAlert.setIcon(R.drawable.report_red)
-                                    dlgAlert.setMessage(R.string.do_report)
-                                    dlgAlert.setTitle(R.string.select)
+                                    dlgAlert.setMessage(R.string.report_spam_subtitle)
+                                    dlgAlert.setTitle(R.string.report_spam_title)
                                     dlgAlert.setPositiveButton(
-                                        R.string.button_yes
+                                        R.string.report_send
                                     ) { _, _ -> presenter?.fireActionModeSpamClick() }
                                     dlgAlert.setNeutralButton(
                                         R.string.delete
@@ -705,6 +714,10 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
                 }
             }
         }
+    }
+
+    override fun goToMessageEdit(accountId: Long, message: Message) {
+        PlaceFactory.getEditMessagePlace(accountId, message).tryOpenWith(requireActivity())
     }
 
     override fun refetchReactionCache(accountId: Long) {
@@ -749,10 +762,10 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
                 val dlgAlert =
                     reference.get()?.let { MaterialAlertDialogBuilder(it.requireActivity()) }
                 dlgAlert?.setIcon(R.drawable.report_red)
-                dlgAlert?.setMessage(R.string.do_report)
-                dlgAlert?.setTitle(R.string.select)
+                dlgAlert?.setMessage(R.string.report_spam_subtitle)
+                dlgAlert?.setTitle(R.string.report_spam_title)
                 dlgAlert?.setPositiveButton(
-                    R.string.button_yes
+                    R.string.report_send
                 ) { _, _ -> reference.get()?.presenter?.fireActionModeSpamClick(); hide(); }
                 dlgAlert?.setNeutralButton(
                     R.string.delete
@@ -1413,7 +1426,8 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
             .with(VKPhotosSelectableSource(accountId, ownerId))
             .with(FileManagerSelectableSource())
 
-        val intent = DualTabPhotoActivity.createIntent(requireActivity(), 10, sources)
+        val maxCount = if (Settings.get().main().isOver_ten_attach) 50 else 10
+        val intent = DualTabPhotoActivity.createIntent(requireActivity(), maxCount, sources)
         openRequestPhoto.launch(intent)
     }
 

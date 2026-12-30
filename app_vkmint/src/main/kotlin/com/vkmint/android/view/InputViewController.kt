@@ -13,7 +13,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isEmpty
-import com.google.android.material.textfield.TextInputEditText
 import com.vkmint.android.R
 import com.vkmint.common.listener.TextWatcherAdapter
 import com.vkmint.android.model.Keyboard
@@ -39,7 +38,7 @@ class InputViewController(
     private val callback: OnInputActionCallback
 ) {
     private val mActivity: Context = activity.applicationContext
-    private val mInputField: TextInputEditText = rootView.findViewById(R.id.fragment_input_text)
+    private val mInputField: SendEditText = rootView.findViewById(R.id.fragment_input_text)
     private val rlEmojiContainer: LinearLayout
     private val ibEmoji: ImageView
     private val ibAttach: ImageView
@@ -155,10 +154,20 @@ class InputViewController(
 
     fun setSendOnEnter(sendOnEnter: Boolean) {
         this.sendOnEnter = sendOnEnter
-        if (sendOnEnter) {
-            mInputField.imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            mInputField.setSingleLine()
+        mInputField.removeTextChangedListener(mTextWatcher)
+        mInputField.maxLines = 5
+        mInputField.minLines = 1
+        mInputField.setHorizontallyScrolling(false)
+        mInputField.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        mInputField.imeOptions = if (sendOnEnter) {
+            EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        } else {
+            EditorInfo.IME_FLAG_NO_EXTRACT_UI
         }
+        mInputField.sendOnEnter = sendOnEnter
+        mInputField.addTextChangedListener(mTextWatcher)
     }
 
     fun showEmoji(visible: Boolean) {
@@ -360,6 +369,12 @@ class InputViewController(
         resolveSendButton()
     }
 
+    fun syncNormalSendAvailability(canSend: Boolean) {
+        if (mCurrentMode != Mode.NORMAL) return
+        canNormalSend = canSend
+        resolveSendButton()
+    }
+
     fun switchModeToRecording() {
         switchModeTo(Mode.VOICE_RECORD)
         resolveSendButton()
@@ -421,6 +436,13 @@ class InputViewController(
             if (sendOnEnter && i == EditorInfo.IME_ACTION_SEND) {
                 callback.onSendClicked(trimmedText)
                 return@setOnEditorActionListener true
+            }
+            false
+        }
+        mInputField.setOnKeyListener { _, keyCode, event ->
+            if (sendOnEnter && keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN) {
+                callback.onSendClicked(trimmedText)
+                return@setOnKeyListener true
             }
             false
         }

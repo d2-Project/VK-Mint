@@ -240,6 +240,7 @@ class WallAdapter(
 
     interface NonPublishedPostActionListener {
         fun onButtonRemoveClick(post: Post)
+        fun onButtonEditClick(post: Post)
     }
 
     interface ClickListener {
@@ -302,6 +303,7 @@ class WallAdapter(
 
     private inner class ScheduledHolder(view: View) : AbsPostHolder(view) {
         val deleteButton: CircleCounterButton = root.findViewById(R.id.button_delete)
+        val editButton: CircleCounterButton = root.findViewById(R.id.button_edit)
     }
 
     companion object {

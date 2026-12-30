@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.common.contentLength
 import com.vkmint.android.domain.FetchMode
 import com.vkmint.android.domain.Repository.owners
@@ -19,7 +18,6 @@ import com.vkmint.android.upload.UploadResult
 import com.vkmint.android.upload.UploadUtils
 import com.vkmint.android.util.Utils.listEmptyIfNull
 import com.vkmint.android.util.Utils.safelyClose
-import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlow
 import com.vkmint.common.util.coroutines.CoroutinesUtils.toFlowThrowable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
@@ -32,20 +30,15 @@ class StoryUploadable(private val context: Context, private val networker: INetw
     IUploadable<Story> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Story>> {
         val accountId = upload.accountId
-        val serverSingle = if (initialServer == null) {
-            if (upload.destination.messageMethod == MessageMethod.VIDEO) networker.vkDefault(
-                accountId
-            ).stories().stories_getVideoUploadServer(null, upload.destination.ref)
-            else {
-                networker.vkDefault(accountId).stories()
-                    .stories_getPhotoUploadServer(null, upload.destination.ref)
-            }
-        } else {
-            toFlow(initialServer)
+        val serverSingle = if (upload.destination.messageMethod == MessageMethod.VIDEO) networker.vkDefault(
+            accountId
+        ).stories().stories_getVideoUploadServer(null, upload.destination.ref)
+        else {
+            networker.vkDefault(accountId).stories()
+                .stories_getPhotoUploadServer(null, upload.destination.ref)
         }
         return serverSingle.flatMapConcat { server ->
             var inputSource: Source? = null

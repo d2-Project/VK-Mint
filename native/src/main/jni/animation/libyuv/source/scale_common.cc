@@ -18,6 +18,8 @@
 #include "libyuv/row.h"
 #include "libyuv/scale_row.h"
 
+LIBYUV_OPTIMIZE_SIZE_BEGIN
+
 #ifdef __cplusplus
 namespace libyuv {
 extern "C" {
@@ -952,6 +954,30 @@ void ScaleARGBRowDown2Box_C(const uint8_t* src_argb,
   }
 }
 
+void ScaleARGBRowDown4Box_C(const uint8_t* src_argb,
+                            ptrdiff_t src_stride,
+                            uint8_t* dst_argb,
+                            int dst_width) {
+  int x;
+  const ptrdiff_t s1 = src_stride;
+  const ptrdiff_t s2 = src_stride * 2;
+  const ptrdiff_t s3 = src_stride * 3;
+  for (x = 0; x < dst_width; ++x) {
+    int c;
+    for (c = 0; c < 4; ++c) {
+      int sum =
+          src_argb[c] + src_argb[4 + c] + src_argb[8 + c] + src_argb[12 + c] +
+          src_argb[s1 + c] + src_argb[s1 + 4 + c] + src_argb[s1 + 8 + c] +
+          src_argb[s1 + 12 + c] + src_argb[s2 + c] + src_argb[s2 + 4 + c] +
+          src_argb[s2 + 8 + c] + src_argb[s2 + 12 + c] + src_argb[s3 + c] +
+          src_argb[s3 + 4 + c] + src_argb[s3 + 8 + c] + src_argb[s3 + 12 + c];
+      dst_argb[c] = (uint8_t)((sum + 8) >> 4);
+    }
+    src_argb += 16;
+    dst_argb += 4;
+  }
+}
+
 void ScaleARGBRowDownEven_C(const uint8_t* src_argb,
                             ptrdiff_t src_stride,
                             int src_stepx,
@@ -1107,6 +1133,56 @@ void ScaleUVRowDown2Box_16_C(const uint16_t* src_uv,
                     src_uv[src_stride + 3] + 2) >>
                    2);
     src_uv += 4;
+    dst_uv += 2;
+  }
+}
+
+void ScaleUVRowDown4Box_C(const uint8_t* src_uv,
+                          ptrdiff_t src_stride,
+                          uint8_t* dst_uv,
+                          int dst_width) {
+  int x;
+  const ptrdiff_t s1 = src_stride;
+  const ptrdiff_t s2 = src_stride * 2;
+  const ptrdiff_t s3 = src_stride * 3;
+  for (x = 0; x < dst_width; ++x) {
+    int u = src_uv[0] + src_uv[2] + src_uv[4] + src_uv[6] + src_uv[s1 + 0] +
+            src_uv[s1 + 2] + src_uv[s1 + 4] + src_uv[s1 + 6] + src_uv[s2 + 0] +
+            src_uv[s2 + 2] + src_uv[s2 + 4] + src_uv[s2 + 6] + src_uv[s3 + 0] +
+            src_uv[s3 + 2] + src_uv[s3 + 4] + src_uv[s3 + 6];
+    int v = src_uv[1] + src_uv[3] + src_uv[5] + src_uv[7] + src_uv[s1 + 1] +
+            src_uv[s1 + 3] + src_uv[s1 + 5] + src_uv[s1 + 7] + src_uv[s2 + 1] +
+            src_uv[s2 + 3] + src_uv[s2 + 5] + src_uv[s2 + 7] + src_uv[s3 + 1] +
+            src_uv[s3 + 3] + src_uv[s3 + 5] + src_uv[s3 + 7];
+    dst_uv[0] = (uint8_t)((u + 8) >> 4);
+    dst_uv[1] = (uint8_t)((v + 8) >> 4);
+    src_uv += 8;
+    dst_uv += 2;
+  }
+}
+
+void ScaleUVRowDown4Box_16_C(const uint16_t* src_uv,
+                             ptrdiff_t src_stride,
+                             uint16_t* dst_uv,
+                             int dst_width) {
+  int x;
+  const ptrdiff_t s1 = src_stride;
+  const ptrdiff_t s2 = src_stride * 2;
+  const ptrdiff_t s3 = src_stride * 3;
+  for (x = 0; x < dst_width; ++x) {
+    uint32_t u = (uint32_t)src_uv[0] + src_uv[2] + src_uv[4] + src_uv[6] +
+                 src_uv[s1 + 0] + src_uv[s1 + 2] + src_uv[s1 + 4] +
+                 src_uv[s1 + 6] + src_uv[s2 + 0] + src_uv[s2 + 2] +
+                 src_uv[s2 + 4] + src_uv[s2 + 6] + src_uv[s3 + 0] +
+                 src_uv[s3 + 2] + src_uv[s3 + 4] + src_uv[s3 + 6];
+    uint32_t v = (uint32_t)src_uv[1] + src_uv[3] + src_uv[5] + src_uv[7] +
+                 src_uv[s1 + 1] + src_uv[s1 + 3] + src_uv[s1 + 5] +
+                 src_uv[s1 + 7] + src_uv[s2 + 1] + src_uv[s2 + 3] +
+                 src_uv[s2 + 5] + src_uv[s2 + 7] + src_uv[s3 + 1] +
+                 src_uv[s3 + 3] + src_uv[s3 + 5] + src_uv[s3 + 7];
+    dst_uv[0] = (uint16_t)((u + 8) >> 4);
+    dst_uv[1] = (uint16_t)((v + 8) >> 4);
+    src_uv += 8;
     dst_uv += 2;
   }
 }
@@ -1740,37 +1816,9 @@ void ScaleSlope(int src_width,
 }
 #undef CENTERSTART
 
-float ScaleSumSamples_C(const float* src, float* dst, float scale, int width) {
-  float fsum = 0.f;
-  int i;
-  for (i = 0; i < width; ++i) {
-    float v = *src++;
-    fsum += v * v;
-    *dst++ = v * scale;
-  }
-  return fsum;
-}
-
-float ScaleMaxSamples_C(const float* src, float* dst, float scale, int width) {
-  float fmax = 0.f;
-  int i;
-  for (i = 0; i < width; ++i) {
-    float v = *src++;
-    float vs = v * scale;
-    fmax = (v > fmax) ? v : fmax;
-    *dst++ = vs;
-  }
-  return fmax;
-}
-
-void ScaleSamples_C(const float* src, float* dst, float scale, int width) {
-  int i;
-  for (i = 0; i < width; ++i) {
-    *dst++ = *src++ * scale;
-  }
-}
-
 #ifdef __cplusplus
 }  // extern "C"
 }  // namespace libyuv
 #endif
+
+LIBYUV_OPTIMIZE_SIZE_END

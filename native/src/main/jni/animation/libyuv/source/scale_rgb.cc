@@ -25,6 +25,8 @@
 #include "libyuv/scale_rgb.h"
 #include "libyuv/scale_row.h"
 
+LIBYUV_OPTIMIZE_SIZE_BEGIN
+
 #ifdef __cplusplus
 namespace libyuv {
 extern "C" {
@@ -71,7 +73,8 @@ typedef void (*ScaleARGBRowDownEvenFunc)(const uint8_t* src_argb,
                                          uint8_t* dst_argb,
                                          int dst_width);
 
-static RGB24ToARGBRowFunc GetRGB24ToARGBRow(int width) {
+// Avoid per-chunk NEON/SME streaming transitions inside tiled RGB loops.
+static RGB24ToARGBRowFunc GetRGB24ToARGBRowNoSME(int width) {
   RGB24ToARGBRowFunc fn = RGB24ToARGBRow_C;
 #if defined(HAS_RGB24TOARGBROW_SSSE3)
   if (TestCpuFlag(kCpuHasSSSE3)) {
@@ -107,11 +110,6 @@ static RGB24ToARGBRowFunc GetRGB24ToARGBRow(int width) {
     fn = RGB24ToARGBRow_SVE2;
   }
 #endif
-#if defined(HAS_RGB24TOARGBROW_SME)
-  if (TestCpuFlag(kCpuHasSME)) {
-    fn = RGB24ToARGBRow_SME;
-  }
-#endif
 #if defined(HAS_RGB24TOARGBROW_LSX)
   if (TestCpuFlag(kCpuHasLSX)) {
     fn = RGB24ToARGBRow_Any_LSX;
@@ -131,6 +129,11 @@ static RGB24ToARGBRowFunc GetRGB24ToARGBRow(int width) {
 #if defined(HAS_RGB24TOARGBROW_RVV)
   if (TestCpuFlag(kCpuHasRVV)) {
     fn = RGB24ToARGBRow_RVV;
+  }
+#endif
+#if defined(HAS_RGB24TOARGBROW_HVX)
+  if (TestCpuFlag(kCpuHasHVX)) {
+    fn = RGB24ToARGBRow_HVX;
   }
 #endif
 #if defined(HAS_RGB24TOARGBROW_WASMSIMD)
@@ -153,7 +156,17 @@ static RGB24ToARGBRowFunc GetRGB24ToARGBRow(int width) {
   return fn;
 }
 
-static ARGBToRGB24RowFunc GetARGBToRGB24Row(int width) {
+static RGB24ToARGBRowFunc GetRGB24ToARGBRow(int width) {
+  RGB24ToARGBRowFunc fn = GetRGB24ToARGBRowNoSME(width);
+#if defined(HAS_RGB24TOARGBROW_SME)
+  if (TestCpuFlag(kCpuHasSME)) {
+    fn = RGB24ToARGBRow_SME;
+  }
+#endif
+  return fn;
+}
+
+static ARGBToRGB24RowFunc GetARGBToRGB24RowNoSME(int width) {
   ARGBToRGB24RowFunc fn = ARGBToRGB24Row_C;
 #if defined(HAS_ARGBTORGB24ROW_SSSE3)
   if (TestCpuFlag(kCpuHasSSSE3)) {
@@ -189,11 +202,6 @@ static ARGBToRGB24RowFunc GetARGBToRGB24Row(int width) {
     fn = ARGBToRGB24Row_SVE2;
   }
 #endif
-#if defined(HAS_ARGBTORGB24ROW_SME)
-  if (TestCpuFlag(kCpuHasSME)) {
-    fn = ARGBToRGB24Row_SME;
-  }
-#endif
 #if defined(HAS_ARGBTORGB24ROW_LSX)
   if (TestCpuFlag(kCpuHasLSX)) {
     fn = ARGBToRGB24Row_Any_LSX;
@@ -215,6 +223,11 @@ static ARGBToRGB24RowFunc GetARGBToRGB24Row(int width) {
     fn = ARGBToRGB24Row_RVV;
   }
 #endif
+#if defined(HAS_ARGBTORGB24ROW_HVX)
+  if (TestCpuFlag(kCpuHasHVX)) {
+    fn = ARGBToRGB24Row_HVX;
+  }
+#endif
 #if defined(HAS_ARGBTORGB24ROW_WASMSIMD)
   if (TestCpuFlag(kCpuHasWASMSIMD)) {
     fn = ARGBToRGB24Row_Any_WASMSIMD;
@@ -232,6 +245,16 @@ static ARGBToRGB24RowFunc GetARGBToRGB24Row(int width) {
   }
 #endif
   (void)width;
+  return fn;
+}
+
+static ARGBToRGB24RowFunc GetARGBToRGB24Row(int width) {
+  ARGBToRGB24RowFunc fn = GetARGBToRGB24RowNoSME(width);
+#if defined(HAS_ARGBTORGB24ROW_SME)
+  if (TestCpuFlag(kCpuHasSME)) {
+    fn = ARGBToRGB24Row_SME;
+  }
+#endif
   return fn;
 }
 
@@ -388,6 +411,16 @@ static ScaleARGBColsFunc GetScaleARGBCols(int dst_width,
     }
   }
 #endif
+#if defined(HAS_SCALEARGBCOLS_RVV)
+  if (!filtering && TestCpuFlag(kCpuHasRVV)) {
+    fn = ScaleARGBCols_RVV;
+  }
+#endif
+#if defined(HAS_SCALEARGBCOLS_HVX)
+  if (!filtering && TestCpuFlag(kCpuHasHVX)) {
+    fn = ScaleARGBCols_HVX;
+  }
+#endif
   if (!filtering && dx == 0x8000 && x < 0x8000) {
     fn = ScaleARGBColsUp2_C;
 #if defined(HAS_SCALEARGBCOLSUP2_AVX2)
@@ -395,9 +428,34 @@ static ScaleARGBColsFunc GetScaleARGBCols(int dst_width,
       fn = ScaleARGBColsUp2_AVX2;
     }
 #endif
+#if defined(HAS_SCALEARGBCOLSUP2_NEON)
+    if (TestCpuFlag(kCpuHasNEON)) {
+      fn = ScaleARGBColsUp2_NEON;
+    }
+#endif
+#if defined(HAS_SCALEARGBCOLSUP2_RVV)
+    if (TestCpuFlag(kCpuHasRVV)) {
+      fn = ScaleARGBColsUp2_RVV;
+    }
+#endif
+#if defined(HAS_SCALEARGBCOLSUP2_HVX)
+    if (TestCpuFlag(kCpuHasHVX)) {
+      fn = ScaleARGBColsUp2_HVX;
+    }
+#endif
 #if defined(HAS_SCALEARGBCOLSUP2_WASMSIMD)
-    if (TestCpuFlag(kCpuHasWASMSIMD) && IS_ALIGNED(dst_width, 8)) {
+    if (TestCpuFlag(kCpuHasWASMSIMD)) {
       fn = ScaleARGBColsUp2_WASMSIMD;
+    }
+#endif
+#if defined(HAS_SCALEARGBCOLSUP2_LSX)
+    if (TestCpuFlag(kCpuHasLSX)) {
+      fn = ScaleARGBColsUp2_LSX;
+    }
+#endif
+#if defined(HAS_SCALEARGBCOLSUP2_LASX)
+    if (TestCpuFlag(kCpuHasLASX)) {
+      fn = ScaleARGBColsUp2_LASX;
     }
 #endif
   }
@@ -538,6 +596,11 @@ static ScaleARGBRowDownEvenFunc GetScaleARGBRowDownEven(
 #if defined(HAS_SCALEARGBROWDOWNEVEN_RVV)
   if (!filtering && TestCpuFlag(kCpuHasRVV)) {
     fn = ScaleARGBRowDownEven_RVV;
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWNEVEN_HVX)
+  if (TestCpuFlag(kCpuHasHVX)) {
+    fn = filtering ? ScaleARGBRowDownEvenBox_HVX : ScaleARGBRowDownEven_HVX;
   }
 #endif
 #if defined(HAS_SCALEARGBROWDOWNEVEN_WASMSIMD)
@@ -698,13 +761,14 @@ static void ScaleRGBDown2(int src_width,
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel num_threads(                              \
+        LIBYUV_OPENMP) if ((int64_t)dst_width * dst_height >=  \
+                                   LIBYUV_OPENMP_MIN_PIXELS && \
+                               dst_height > 1)
 #else
-#pragma omp parallel \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel if ((int64_t)dst_width * dst_height >=  \
+                                 LIBYUV_OPENMP_MIN_PIXELS && \
+                             dst_height > 1)
 #endif
 #endif
   {
@@ -749,7 +813,90 @@ static void ScaleRGBDown2(int src_width,
   }
 }
 
-// Optimized 1/4 box RGB24 downsample using row-level 3-step stack buffers.
+static ScaleARGBRowDown2Func GetScaleARGBRowDown4Box(int dst_width) {
+  ScaleARGBRowDown2Func fn = ScaleARGBRowDown4Box_C;
+  (void)dst_width;
+#if defined(HAS_SCALEARGBROWDOWN4BOX_SSE2)
+  if (TestCpuFlag(kCpuHasSSE2)) {
+    fn = ScaleARGBRowDown4Box_Any_SSE2;
+    if (IS_ALIGNED(dst_width, 2)) {
+      fn = ScaleARGBRowDown4Box_SSE2;
+    }
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_AVX2)
+  if (TestCpuFlag(kCpuHasAVX2)) {
+    fn = ScaleARGBRowDown4Box_Any_AVX2;
+    if (IS_ALIGNED(dst_width, 4)) {
+      fn = ScaleARGBRowDown4Box_AVX2;
+    }
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_AVXVNNI)
+  if (TestCpuFlag(kCpuHasAVXVNNI)) {
+    fn = ScaleARGBRowDown4Box_Any_AVXVNNI;
+    if (IS_ALIGNED(dst_width, 4)) {
+      fn = ScaleARGBRowDown4Box_AVXVNNI;
+    }
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_AVX512BW)
+  if (TestCpuFlag(kCpuHasAVX512BW)) {
+    fn = ScaleARGBRowDown4Box_AVX512BW;
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_AVX512VNNI)
+  if (TestCpuFlag(kCpuHasAVX512VNNI)) {
+    fn = ScaleARGBRowDown4Box_AVX512VNNI;
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_NEON)
+  if (TestCpuFlag(kCpuHasNEON)) {
+    fn = ScaleARGBRowDown4Box_Any_NEON;
+    if (IS_ALIGNED(dst_width, 2)) {
+      fn = ScaleARGBRowDown4Box_NEON;
+    }
+  }
+#endif
+  // Avoid per-chunk NEON/SME streaming transitions inside tiled RGB loop.
+#if defined(HAS_SCALEARGBROWDOWN4BOX_LSX)
+  if (TestCpuFlag(kCpuHasLSX)) {
+    fn = ScaleARGBRowDown4Box_Any_LSX;
+    if (IS_ALIGNED(dst_width, 4)) {
+      fn = ScaleARGBRowDown4Box_LSX;
+    }
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_LASX)
+  if (TestCpuFlag(kCpuHasLASX)) {
+    fn = ScaleARGBRowDown4Box_Any_LASX;
+    if (IS_ALIGNED(dst_width, 8)) {
+      fn = ScaleARGBRowDown4Box_LASX;
+    }
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_RVV)
+  if (TestCpuFlag(kCpuHasRVV)) {
+    fn = ScaleARGBRowDown4Box_RVV;
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_WASMSIMD)
+  if (TestCpuFlag(kCpuHasWASMSIMD)) {
+    fn = ScaleARGBRowDown4Box_Any_WASMSIMD;
+    if (IS_ALIGNED(dst_width, 2)) {
+      fn = ScaleARGBRowDown4Box_WASMSIMD;
+    }
+  }
+#endif
+#if defined(HAS_SCALEARGBROWDOWN4BOX_HVX)
+  if (TestCpuFlag(kCpuHasHVX)) {
+    fn = ScaleARGBRowDown4Box_HVX;
+  }
+#endif
+  return fn;
+}
+
+// Optimized 1/4 box RGB24 downsample using single-pass exact 4x4 ARGB box.
 static void ScaleRGBDown4Box(int dst_width,
                              int dst_height,
                              ptrdiff_t src_stride,
@@ -759,35 +906,38 @@ static void ScaleRGBDown4Box(int dst_width,
                              int x,
                              int y,
                              int dy) {
-  const int kDown4Chunk = 128;  // 512 src px (2 KB/row ARGB).
+  const int kDown4Chunk = 64;  // 256 src px x 4 rows = 4 KB stack buffer (L1).
   const int xi0 = x >> 16;
   const int yi0 = y >> 16;
   const int row_step = dy >> 16;
+  const int tail_w = dst_width % kDown4Chunk;
 
-  RGB24ToARGBRowFunc rgb_to_argb_aligned = GetRGB24ToARGBRow(32);
-  RGB24ToARGBRowFunc rgb_to_argb_any = GetRGB24ToARGBRow(1);
-  ARGBToRGB24RowFunc argb_to_rgb_chunk = GetARGBToRGB24Row(kDown4Chunk);
-  ARGBToRGB24RowFunc argb_to_rgb_any = GetARGBToRGB24Row(1);
-  ScaleARGBRowDown2Func down2_chunk =
-      GetScaleARGBRowDown2(kDown4Chunk, kFilterBox);
-  ScaleARGBRowDown2Func down2_any = GetScaleARGBRowDown2(1, kFilterBox);
+  RGB24ToARGBRowFunc rgb_to_argb_chunk =
+      GetRGB24ToARGBRowNoSME(kDown4Chunk * 4);
+  RGB24ToARGBRowFunc rgb_to_argb_tail =
+      tail_w ? GetRGB24ToARGBRowNoSME(tail_w * 4) : rgb_to_argb_chunk;
+  ARGBToRGB24RowFunc argb_to_rgb_chunk = GetARGBToRGB24RowNoSME(kDown4Chunk);
+  ARGBToRGB24RowFunc argb_to_rgb_tail =
+      tail_w ? GetARGBToRGB24RowNoSME(tail_w) : argb_to_rgb_chunk;
+  ScaleARGBRowDown2Func down4_chunk = GetScaleARGBRowDown4Box(kDown4Chunk);
+  ScaleARGBRowDown2Func down4_tail =
+      tail_w ? GetScaleARGBRowDown4Box(tail_w) : down4_chunk;
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel num_threads(                              \
+        LIBYUV_OPENMP) if ((int64_t)dst_width * dst_height >=  \
+                                   LIBYUV_OPENMP_MIN_PIXELS && \
+                               dst_height > 1)
 #else
-#pragma omp parallel \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel if ((int64_t)dst_width * dst_height >=  \
+                                 LIBYUV_OPENMP_MIN_PIXELS && \
+                             dst_height > 1)
 #endif
 #endif
   {
     const ptrdiff_t kSrcRowStride = (kDown4Chunk * 4) * 4;
-    const ptrdiff_t kMidRowStride = (kDown4Chunk * 2) * 4;
-    SIMD_ALIGNED(uint8_t src_argb[2 * (kDown4Chunk * 4) * 4]);
-    SIMD_ALIGNED(uint8_t mid_argb[2 * (kDown4Chunk * 2) * 4]);
+    SIMD_ALIGNED(uint8_t src_argb[4 * (kDown4Chunk * 4) * 4]);
     SIMD_ALIGNED(uint8_t dst_argb[kDown4Chunk * 4]);
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
@@ -803,21 +953,17 @@ static void ScaleRGBDown4Box(int dst_width,
         int sw = cw * 4;
         const uint8_t* sptr = srow + (ptrdiff_t)(xi0 + cx * 4) * 3;
         RGB24ToARGBRowFunc to_argb =
-            (cw == kDown4Chunk) ? rgb_to_argb_aligned : rgb_to_argb_any;
-        ScaleARGBRowDown2Func d2 =
-            (cw == kDown4Chunk) ? down2_chunk : down2_any;
+            (cw == kDown4Chunk) ? rgb_to_argb_chunk : rgb_to_argb_tail;
+        ScaleARGBRowDown2Func d4 =
+            (cw == kDown4Chunk) ? down4_chunk : down4_tail;
         ARGBToRGB24RowFunc to_rgb =
-            (cw == kDown4Chunk) ? argb_to_rgb_chunk : argb_to_rgb_any;
+            (cw == kDown4Chunk) ? argb_to_rgb_chunk : argb_to_rgb_tail;
 
         to_argb(sptr, src_argb, sw);
         to_argb(sptr + src_stride, src_argb + kSrcRowStride, sw);
-        d2(src_argb, kSrcRowStride, mid_argb, cw * 2);
-
-        to_argb(sptr + src_stride * 2, src_argb, sw);
-        to_argb(sptr + src_stride * 3, src_argb + kSrcRowStride, sw);
-        d2(src_argb, kSrcRowStride, mid_argb + kMidRowStride, cw * 2);
-
-        d2(mid_argb, kMidRowStride, dst_argb, cw);
+        to_argb(sptr + src_stride * 2, src_argb + kSrcRowStride * 2, sw);
+        to_argb(sptr + src_stride * 3, src_argb + kSrcRowStride * 3, sw);
+        d4(src_argb, kSrcRowStride, dst_argb, cw);
         to_rgb(dst_argb, drow + (ptrdiff_t)cx * 3, cw);
       }
     }
@@ -863,13 +1009,14 @@ static void ScaleRGBDownEven(int src_width,
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel num_threads(                              \
+        LIBYUV_OPENMP) if ((int64_t)dst_width * dst_height >=  \
+                                   LIBYUV_OPENMP_MIN_PIXELS && \
+                               dst_height > 1)
 #else
-#pragma omp parallel \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel if ((int64_t)dst_width * dst_height >=  \
+                                 LIBYUV_OPENMP_MIN_PIXELS && \
+                             dst_height > 1)
 #endif
 #endif
   {
@@ -935,13 +1082,15 @@ static void ScaleRGBVertical(int src_height,
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel for schedule(static) num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel for schedule(static)                              \
+    num_threads(LIBYUV_OPENMP) if ((int64_t)dst_width * dst_height >=  \
+                                           LIBYUV_OPENMP_MIN_PIXELS && \
+                                       dst_height > 1)
 #else
-#pragma omp parallel for schedule(static) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel for schedule(                      \
+        static) if ((int64_t)dst_width * dst_height >=  \
+                            LIBYUV_OPENMP_MIN_PIXELS && \
+                        dst_height > 1)
 #endif
 #endif
   for (int j = 0; j < dst_height; ++j) {
@@ -986,13 +1135,14 @@ static void ScaleRGBBilinearDown(int src_width,
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel num_threads(                              \
+        LIBYUV_OPENMP) if ((int64_t)dst_width * dst_height >=  \
+                                   LIBYUV_OPENMP_MIN_PIXELS && \
+                               dst_height > 1)
 #else
-#pragma omp parallel \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel if ((int64_t)dst_width * dst_height >=  \
+                                 LIBYUV_OPENMP_MIN_PIXELS && \
+                             dst_height > 1)
 #endif
 #endif
   {
@@ -1057,13 +1207,14 @@ static void ScaleRGBBilinearUp(int src_width,
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)strip_w * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel num_threads(                              \
+        LIBYUV_OPENMP) if ((int64_t)strip_w * dst_height >=    \
+                                   LIBYUV_OPENMP_MIN_PIXELS && \
+                               dst_height > 1)
 #else
-#pragma omp parallel \
-    if ((int64_t)strip_w * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel if ((int64_t)strip_w * dst_height >=    \
+                                 LIBYUV_OPENMP_MIN_PIXELS && \
+                             dst_height > 1)
 #endif
 #endif
     {
@@ -1181,13 +1332,14 @@ static void ScaleRGBSimple(int src_width,
 
 #if defined(LIBYUV_OPENMP) && defined(_OPENMP)
 #if LIBYUV_OPENMP > 1
-#pragma omp parallel num_threads(LIBYUV_OPENMP) \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel num_threads(                              \
+        LIBYUV_OPENMP) if ((int64_t)dst_width * dst_height >=  \
+                                   LIBYUV_OPENMP_MIN_PIXELS && \
+                               dst_height > 1)
 #else
-#pragma omp parallel \
-    if ((int64_t)dst_width * dst_height >= LIBYUV_OPENMP_MIN_PIXELS && \
-        dst_height > 1)
+#pragma omp parallel if ((int64_t)dst_width * dst_height >=  \
+                                 LIBYUV_OPENMP_MIN_PIXELS && \
+                             dst_height > 1)
 #endif
 #endif
   {
@@ -1311,3 +1463,5 @@ int RGBScale(const uint8_t* src_rgb,
 }  // extern "C"
 }  // namespace libyuv
 #endif
+
+LIBYUV_OPTIMIZE_SIZE_END

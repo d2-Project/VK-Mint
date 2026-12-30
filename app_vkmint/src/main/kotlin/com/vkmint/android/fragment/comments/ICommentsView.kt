@@ -54,6 +54,8 @@ interface ICommentsView : IAttachmentsPlacesView, IMvpView, IErrorView,
     fun displayDeepLookingCommentProgress()
     fun dismissDeepLookingCommentProgress()
     fun setCanSendSelectAuthor(can: Boolean)
+    fun setCommentInputVisible(visible: Boolean)
+    fun setCommentsClosedNoticeVisible(visible: Boolean)
     fun updateStickers(items: List<Sticker>)
     interface ICommentContextView {
         fun setCanEdit(can: Boolean)

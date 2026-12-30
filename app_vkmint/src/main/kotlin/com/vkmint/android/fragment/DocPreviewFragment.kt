@@ -35,6 +35,7 @@ import com.vkmint.android.model.Text
 import com.vkmint.android.model.menu.Item
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.picasso.PicassoInstance.Companion.with
+import com.vkmint.android.place.PlaceFactory.getGifPagerPlace
 import com.vkmint.android.place.PlaceFactory.getOwnerWallPlace
 import com.vkmint.android.place.PlaceUtil.goToPostCreation
 import com.vkmint.android.settings.Settings
@@ -146,10 +147,24 @@ class DocPreviewFragment : BaseFragment(), MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().addMenuProvider(this, viewLifecycleOwner)
+        val doc = document
+        if (doc != null && doc.isGif && doc.hasValidGifVideoLink() && savedInstanceState == null) {
+            openGif(doc)
+            return
+        }
         if (document == null && !mLoadingNow) {
             requestVideoInfo()
         }
         resolveAllViews()
+    }
+
+    private fun openGif(document: Document) {
+        val gifs = ArrayList<Document>(1)
+        gifs.add(document)
+        getGifPagerPlace(accountId, gifs, 0).tryOpenWith(requireActivity())
+        if (isAdded) {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     private fun resolveAllViews() {
@@ -182,6 +197,17 @@ class DocPreviewFragment : BaseFragment(), MenuProvider {
                 }
             }
         } else if (document?.type == 4 && document?.url.nonNullNoEmpty()) {
+            ivDocIcon?.visibility = View.GONE
+            preview?.visibility = View.VISIBLE
+            val previewUrl = document?.url
+            if (previewUrl.nonNullNoEmpty()) {
+                preview?.let { p ->
+                    with()
+                        .load(previewUrl)
+                        .into(p)
+                }
+            }
+        } else if (document?.isGif == true && document?.url.nonNullNoEmpty()) {
             ivDocIcon?.visibility = View.GONE
             preview?.visibility = View.VISIBLE
             val previewUrl = document?.url
@@ -239,6 +265,10 @@ class DocPreviewFragment : BaseFragment(), MenuProvider {
         mLoadingNow = false
         this.document = document
         requireArguments().putParcelable(Extra.DOC, document)
+        if (document.isGif && document.hasValidGifVideoLink()) {
+            openGif(document)
+            return
+        }
         resolveAllViews()
         resolveActionBar()
     }

@@ -95,7 +95,7 @@ open class PhotoPagerPresenter internal constructor(
     }
 
     private val current: Photo
-        get() = mPhotos[currentIndex]
+        get() = mPhotos.getOrElse(currentIndex) { Photo() }
 
     private fun onPositionChanged() {
         refreshInfoViews()

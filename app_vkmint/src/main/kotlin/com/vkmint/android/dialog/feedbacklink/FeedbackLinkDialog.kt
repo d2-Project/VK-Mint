@@ -121,6 +121,58 @@ class FeedbackLinkDialog : DialogFragment(), FeedbackLinkAdapter.ActionListener 
 
     override fun onPostClick(post: Post) {
         close()
+        val fb = mFeedback
+        when (fb?.getModelType()) {
+            FeedbackModelType.MODEL_LIKECOMMENT_FEEDBACK -> {
+                val comment = (fb as LikeCommentFeedback).liked
+                if (comment != null) {
+                    getCommentsPlace(
+                        accountId,
+                        comment.commented,
+                        comment.getObjectId()
+                    ).tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            FeedbackModelType.MODEL_COMMENT_FEEDBACK -> {
+                val comment = (fb as CommentFeedback).comment
+                if (comment != null) {
+                    getCommentsPlace(
+                        accountId,
+                        comment.commented,
+                        comment.getObjectId()
+                    ).tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            FeedbackModelType.MODEL_MENTIONCOMMENT_FEEDBACK -> {
+                val comment = (fb as MentionCommentFeedback).where
+                if (comment != null) {
+                    getCommentsPlace(
+                        accountId,
+                        comment.commented,
+                        comment.getObjectId()
+                    ).tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            FeedbackModelType.MODEL_REPLYCOMMENT_FEEDBACK -> {
+                val comment = (fb as ReplyCommentFeedback).feedbackComment ?: fb.ownComment
+                if (comment != null) {
+                    getCommentsPlace(
+                        accountId,
+                        comment.commented,
+                        comment.getObjectId()
+                    ).tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            else -> {}
+        }
         getPostPreviewPlace(accountId, post.vkid, post.ownerId, post).tryOpenWith(requireActivity())
     }
 
@@ -133,11 +185,31 @@ class FeedbackLinkDialog : DialogFragment(), FeedbackLinkAdapter.ActionListener 
 
     override fun onTopicClick(topic: Topic) {
         close()
+        val fb = mFeedback
+        if (fb?.getModelType() == FeedbackModelType.MODEL_LIKECOMMENT_FEEDBACK) {
+            val comment = (fb as LikeCommentFeedback).liked
+            if (comment != null) {
+                getCommentsPlace(accountId, comment.commented, comment.getObjectId()).tryOpenWith(
+                    requireActivity()
+                )
+                return
+            }
+        }
         getCommentsPlace(accountId, Commented.from(topic), null).tryOpenWith(requireActivity())
     }
 
     override fun onPhotoClick(photo: Photo) {
         close()
+        val fb = mFeedback
+        if (fb?.getModelType() == FeedbackModelType.MODEL_LIKECOMMENT_FEEDBACK) {
+            val comment = (fb as LikeCommentFeedback).liked
+            if (comment != null) {
+                getCommentsPlace(accountId, comment.commented, comment.getObjectId()).tryOpenWith(
+                    requireActivity()
+                )
+                return
+            }
+        }
         getSimpleGalleryPlace(accountId, singletonArrayList(photo), 0, true).tryOpenWith(
             requireActivity()
         )
@@ -145,6 +217,16 @@ class FeedbackLinkDialog : DialogFragment(), FeedbackLinkAdapter.ActionListener 
 
     override fun onVideoClick(video: Video) {
         close()
+        val fb = mFeedback
+        if (fb?.getModelType() == FeedbackModelType.MODEL_LIKECOMMENT_FEEDBACK) {
+            val comment = (fb as LikeCommentFeedback).liked
+            if (comment != null) {
+                getCommentsPlace(accountId, comment.commented, comment.getObjectId()).tryOpenWith(
+                    requireActivity()
+                )
+                return
+            }
+        }
         getVideoPreviewPlace(accountId, video).tryOpenWith(requireActivity())
     }
 

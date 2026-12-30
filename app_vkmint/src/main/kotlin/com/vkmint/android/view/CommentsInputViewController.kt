@@ -11,7 +11,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isEmpty
-import com.google.android.material.textfield.TextInputEditText
 import com.vkmint.android.R
 import com.vkmint.common.listener.TextWatcherAdapter
 import com.vkmint.android.settings.CurrentTheme
@@ -30,7 +29,7 @@ class CommentsInputViewController(
     private val callback: OnInputActionCallback
 ) {
     private val mActivity: Context = activity.applicationContext
-    val inputField: TextInputEditText = rootView.findViewById(R.id.fragment_input_text)
+    val inputField: SendEditText = rootView.findViewById(R.id.fragment_input_text)
     private val rlEmojiContainer: LinearLayout
     private val ibEmoji: ImageView
     private val ibAttach: ImageView
@@ -68,10 +67,20 @@ class CommentsInputViewController(
 
     fun setSendOnEnter(sendOnEnter: Boolean) {
         this.sendOnEnter = sendOnEnter
-        if (sendOnEnter) {
-            inputField.imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            inputField.setSingleLine()
+        inputField.removeTextChangedListener(mTextWatcher)
+        inputField.maxLines = 5
+        inputField.minLines = 1
+        inputField.setHorizontallyScrolling(false)
+        inputField.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        inputField.imeOptions = if (sendOnEnter) {
+            EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        } else {
+            EditorInfo.IME_FLAG_NO_EXTRACT_UI
         }
+        inputField.sendOnEnter = sendOnEnter
+        inputField.addTextChangedListener(mTextWatcher)
     }
 
     internal fun showEmoji(visible: Boolean) {
@@ -158,11 +167,14 @@ class CommentsInputViewController(
     }
 
     private fun onSendButtonClick() {
+        if (!mCanSendNormalMessage) return
         callback.onSendClicked()
     }
 
     private fun resolveSendButton() {
         mButtonSend.drawable.setTint(if (mCanSendNormalMessage) mIconColorActive else mIconColorInactive)
+        mButtonSend.isClickable = mCanSendNormalMessage
+        mButtonSend.alpha = if (mCanSendNormalMessage) 1f else 0.5f
     }
 
     fun setCanSendNormalMessage(canSend: Boolean) {
@@ -192,6 +204,13 @@ class CommentsInputViewController(
             if (sendOnEnter && i == EditorInfo.IME_ACTION_SEND) {
                 callback.onSendClicked()
                 return@setOnEditorActionListener true
+            }
+            false
+        }
+        inputField.setOnKeyListener { _, keyCode, event ->
+            if (sendOnEnter && keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN) {
+                callback.onSendClicked()
+                return@setOnKeyListener true
             }
             false
         }

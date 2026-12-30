@@ -11,6 +11,7 @@ import com.vkmint.android.R
 import com.vkmint.android.db.model.AttachmentsTypes
 import com.vkmint.android.fragment.docs.DocsFragment
 import com.vkmint.android.fragment.docs.DocsListPresenter
+import com.vkmint.android.fragment.search.SearchFragmentFactory
 import com.vkmint.android.fragment.videos.IVideosListView
 import com.vkmint.android.fragment.videos.VideosFragment
 import com.vkmint.android.fragment.videos.VideosTabsFragment
@@ -51,14 +52,26 @@ class AttachmentsActivity : NoMainActivity(), PlaceProvider {
     }
 
     override fun openPlace(place: Place) {
-        if (place.type == Place.VIDEO_ALBUM) {
-            val fragment: Fragment = VideosFragment.newInstance(place.safeArguments())
-            supportFragmentManager
-                .beginTransaction()
-                .setCustomAnimations(R.anim.fragment_enter_pop, R.anim.fragment_exit_pop)
-                .replace(noMainContainerViewId, fragment)
-                .addToBackStack("video_album")
-                .commit()
+        when (place.type) {
+            Place.VIDEO_ALBUM -> {
+                val fragment: Fragment = VideosFragment.newInstance(place.safeArguments())
+                supportFragmentManager
+                    .beginTransaction()
+                    .setCustomAnimations(R.anim.fragment_enter_pop, R.anim.fragment_exit_pop)
+                    .replace(noMainContainerViewId, fragment)
+                    .addToBackStack("video_album")
+                    .commit()
+            }
+
+            Place.SINGLE_SEARCH -> {
+                val fragment: Fragment = SearchFragmentFactory.create(place.safeArguments())
+                supportFragmentManager
+                    .beginTransaction()
+                    .setCustomAnimations(R.anim.fragment_enter_pop, R.anim.fragment_exit_pop)
+                    .replace(noMainContainerViewId, fragment)
+                    .addToBackStack("video_search")
+                    .commit()
+            }
         }
     }
 

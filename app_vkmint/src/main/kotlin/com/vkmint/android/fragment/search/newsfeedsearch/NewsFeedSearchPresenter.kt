@@ -50,10 +50,10 @@ class NewsFeedSearchPresenter(
         startFrom: StringNextFrom
     ): Flow<Pair<List<Post>, StringNextFrom>> {
         return feedInteractor.search(accountId, criteria, 50, startFrom.nextFrom)
-            .map {
+            .map { (val first, val second) ->
                 Pair(
-                    it.first,
-                    StringNextFrom(it.second)
+                    first,
+                    StringNextFrom(second)
                 )
             }
     }

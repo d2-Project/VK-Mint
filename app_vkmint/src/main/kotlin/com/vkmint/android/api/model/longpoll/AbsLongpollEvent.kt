@@ -13,6 +13,7 @@ open class AbsLongpollEvent(val action: Int) {
         const val ACTION_SET_INPUT_MESSAGES_AS_READ = 10006
         const val ACTION_SET_OUTPUT_MESSAGES_AS_READ = 10007
         const val ACTION_MESSAGE_CHANGED = 10018
+        const val ACTION_MESSAGE_FLUSHED = 10019
         const val ACTION_PIN_CONVERSATION = 20
         const val ACTION_CHANGE_MINOR_ID = 21
         const val ACTION_USER_TYPING_TEXT_IN_CONVERSATION = 63

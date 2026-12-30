@@ -744,6 +744,10 @@ abstract class AbsWallFragment<V : IWallView, P : AbsWallPresenter<V>> :
         presenter?.fireButtonRemoveClick(post)
     }
 
+    override fun onButtonEditClick(post: Post) {
+        presenter?.fireButtonEditClick(post)
+    }
+
     override fun onRemoveClick(upload: Upload) {
         presenter?.fireRemoveClick(
             upload

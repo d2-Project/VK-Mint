@@ -1,6 +1,5 @@
 package com.vkmint.android.fragment.audio.catalog_v2.sections.holders
 
-import android.app.Activity
 import android.view.View
 import com.google.android.material.button.MaterialButton
 import com.vkmint.android.R
@@ -15,11 +14,6 @@ import com.vkmint.android.util.Utils
 
 class ButtonsViewHolder(itemView: View) : IViewHolder(itemView) {
     private val button: MaterialButton = itemView.findViewById(R.id.buttonNext)
-    private val context: Activity? = if (itemView.context is Activity) {
-        itemView.context as Activity
-    } else {
-        null
-    }
 
     override fun bind(position: Int, itemDataHolder: AbsModel, listContentType: String?) {
         if (itemDataHolder !is CatalogV2Block) {
@@ -55,6 +49,7 @@ class ButtonsViewHolder(itemView: View) : IViewHolder(itemView) {
                 button.text = catalogAction.title
                 button.setOnClickListener {
                     if (catalogAction.action?.type == "open_url") {
+                        val context = itemView.context
                         if (context != null) {
                             LinkHelper.openUrl(
                                 context,
@@ -64,6 +59,7 @@ class ButtonsViewHolder(itemView: View) : IViewHolder(itemView) {
                         }
                     } else {
                         catalogAction.section_id?.let { it1 ->
+                            val context = itemView.context
                             if (context != null) {
                                 PlaceFactory.getCatalogV2AudioSectionPlace(
                                     Settings.get().accounts().current,

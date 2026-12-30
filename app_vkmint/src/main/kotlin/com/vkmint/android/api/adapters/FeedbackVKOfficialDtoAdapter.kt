@@ -24,6 +24,45 @@ import kotlinx.serialization.json.jsonObject
 
 class FeedbackVKOfficialDtoAdapter :
     AbsDtoAdapter<FeedbackVKOfficialList>("FeedbackVKOfficialList") {
+
+    private fun cleanText(v: String?): String? {
+        if (v.isNullOrEmpty()) return v
+        // Feedback payload sometimes comes as msgpack-ish binary/string mix; keep readable URL chars.
+        return v.replace("\\/", "/")
+            .replace("\\", "")
+            .replace("&amp;", "&")
+            .replace("\u0000", " ")
+            .filter { it >= ' ' || it == '\n' || it == '\t' }
+    }
+
+    private fun extractCommentUrl(vararg texts: String?): String? {
+        val rx =
+            Regex("""https?://vk\.(?:ru|com|me)/[^\s"'<>|\]\[\\]*[?&]reply=\d+[^\s"'<>|\]\[\\]*""")
+        val rx2 =
+            Regex("""vk\.(?:ru|com|me)/(?:wall-?\d+_\d+|video-?\d+_\d+|clip-?\d+_\d+|photo-?\d+_\d+)[^\s"'<>|\]\[\\]*[?&]reply=\d+[^\s"'<>|\]\[\\]*""")
+        val rx3 =
+            Regex("""(wall|video|clip|photo)(-?\d+_\d+)\?[^\s"'<>|\]\[\\]*reply=(\d+)(?:&thread=(\d+))?""")
+        for (raw in texts) {
+            val t = cleanText(raw) ?: continue
+            if (t.isEmpty()) continue
+            val m = rx.find(t)?.value ?: rx2.find(t)?.value
+            if (m != null) {
+                val url = if (m.startsWith("http")) m else "https://$m"
+                return url.substringBefore("|").substringBefore(" ").substringBefore("]")
+            }
+            val m3 = rx3.find(t)
+            if (m3 != null) {
+                val kind = m3.groupValues[1]
+                val id = m3.groupValues[2]
+                val reply = m3.groupValues[3]
+                val thread = m3.groupValues.getOrNull(4).orEmpty()
+                val base = "https://vk.ru/$kind$id?reply=$reply"
+                return if (thread.isNotEmpty()) "$base&thread=$thread" else base
+            }
+        }
+        return null
+    }
+
     @Throws(Exception::class)
     override fun deserialize(
         json: JsonElement
@@ -134,7 +173,11 @@ class FeedbackVKOfficialDtoAdapter :
             } catch (_: Exception) {
             }
             dto.iconType = optString(rootItem, "icon_type")
-            dto.header = optString(rootItem, "header")
+            val rawHeader = optString(rootItem, "header")
+            val rawText = optString(rootItem, "text")
+            val rawFooter = optString(rootItem, "footer")
+
+            dto.header = rawHeader
             dto.header.nonNullNoEmpty {
                 dto.header = it.replace("{date}", "")
                     .replace("'''(((?!''').)*)'''".toRegex(), "<b>$1</b>")
@@ -170,14 +213,14 @@ class FeedbackVKOfficialDtoAdapter :
                 }
             }
 
-            dto.text = optString(rootItem, "text")
+            dto.text = rawText
             dto.text.nonNullNoEmpty {
                 dto.text =
                     it.replace("{date}", "")
                         .replace("'''(((?!''').)*)'''".toRegex(), "<b>$1</b>")
                         .replace("\\[vk(ontakte)?://[A-Za-z\\d/?=]+\\|([^]]+)]".toRegex(), "$2")
             }
-            dto.footer = optString(rootItem, "footer")
+            dto.footer = rawFooter
             dto.footer.nonNullNoEmpty {
                 dto.footer = it.replace("{date}", "")
                     .replace("'''(((?!''').)*)'''".toRegex(), "<b>$1</b>")
@@ -254,6 +297,18 @@ class FeedbackVKOfficialDtoAdapter :
                         break
                     }
                 }
+            }
+            // For like/comment notifications VK sometimes hides the comment link in text/html fields.
+            // If we can find a wall comment link, prefer opening it (focuses the exact comment).
+            val commentUrl = extractCommentUrl(
+                rawHeader, rawText, rawFooter,
+                dto.header, dto.text, dto.footer,
+                (dto.action as? ActionURL)?.getUrl(),
+                (dto.action as? ActionBrowserURL)?.getUrl(),
+                rootItem.toString()
+            )
+            if (commentUrl != null && (dto.iconType == "like" || dto.iconType == "comment" || dto.iconType == "reply" || dto.iconType == "mention")) {
+                dto.action = ActionURL(commentUrl)
             }
             dtoList.items?.add(dto)
         }

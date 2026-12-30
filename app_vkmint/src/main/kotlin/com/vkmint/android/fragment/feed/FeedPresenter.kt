@@ -84,11 +84,11 @@ class FeedPresenter(accountId: Long, savedInstanceState: Bundle?) :
                     9,
                     sourcesIds
                 )
-                    .fromIOToMain({
+                    .fromIOToMain({ (val first, val second) ->
                         onActualFeedReceived(
                             startFrom,
-                            it.first,
-                            it.second
+                            first,
+                            second
                         )
                     }) { t -> onActualFeedGetError(t) })
         } else {
@@ -101,11 +101,11 @@ class FeedPresenter(accountId: Long, savedInstanceState: Bundle?) :
                     9,
                     sourcesIds
                 )
-                    .fromIOToMain({
+                    .fromIOToMain({ (val first, val second) ->
                         onActualFeedReceived(
                             startFrom,
-                            it.first,
-                            it.second
+                            first,
+                            second
                         )
                     }) { t -> onActualFeedGetError(t) })
         }

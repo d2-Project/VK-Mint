@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.serialization.msgpack.MsgPack
 
 internal class WallStorage(base: AppStorages) : AbsStorage(base), IWallStorage {
+    @Suppress("RETURN_VALUE_NOT_USED")
     override fun storeWallEntities(
         accountId: Long, posts: List<PostDboEntity>,
         owners: OwnerEntities?, clearWall: IClearWallTask?
@@ -78,6 +79,7 @@ internal class WallStorage(base: AppStorages) : AbsStorage(base), IWallStorage {
         }
     }
 
+    @Suppress("RETURN_VALUE_NOT_USED")
     override fun replacePost(accountId: Long, post: PostDboEntity): Flow<Int> {
         return flow {
             val uri = getPostsContentUriFor(accountId)

@@ -6,6 +6,7 @@ import com.vkmint.android.api.model.longpoll.BadgeCountChangeUpdate
 import com.vkmint.android.api.model.longpoll.InputMessagesSetReadUpdate
 import com.vkmint.android.api.model.longpoll.MessageFlagsResetUpdate
 import com.vkmint.android.api.model.longpoll.MessageFlagsSetUpdate
+import com.vkmint.android.api.model.longpoll.MessageFlushedUpdate
 import com.vkmint.android.api.model.longpoll.MinorIdUpdate
 import com.vkmint.android.api.model.longpoll.OutputMessagesSetReadUpdate
 import com.vkmint.android.api.model.longpoll.PinConversationUpdate
@@ -48,6 +49,11 @@ interface IMessagesRepository {
         resetUpdates: List<InputMessagesSetReadUpdate>?
     ): Flow<Boolean>
 
+    fun handleMessageFlushUpdates(
+        accountId: Long,
+        updates: List<MessageFlushedUpdate>?
+    ): Flow<Boolean>
+
     fun handlePinConversationUpdates(
         accountId: Long,
         updates: List<PinConversationUpdate>?,
@@ -81,6 +87,7 @@ interface IMessagesRepository {
     fun observeSentMessages(): SharedFlow<SentMsg>
     fun observePeerUpdates(): SharedFlow<List<PeerUpdate>>
     fun observeMessageUpdates(): SharedFlow<MessageUpdate>
+    fun observeMessageFlushUpdates(): SharedFlow<Message>
     fun observeTypingMessageOrUploadingInDialog(): SharedFlow<List<TypingMessageOrUploadingInConversation>>
     fun observePeerDeleting(): SharedFlow<PeerDeleting>
     fun getConversationByIdSingle(

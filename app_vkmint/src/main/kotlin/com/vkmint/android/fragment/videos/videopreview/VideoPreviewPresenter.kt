@@ -302,7 +302,7 @@ class VideoPreviewPresenter(
             appendJob(
                 interactor.likeOrDislike(accountId, ownerId, videoId, accessKey, add)
                     .fromIOToMain(
-                        { pair: Pair<Int, Boolean> -> onLikesResponse(pair.first, pair.second) }
+                        { (val first, val second) -> onLikesResponse(first, second) }
                     ) { throwable -> showError(throwable) })
         }
     }

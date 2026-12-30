@@ -52,11 +52,11 @@ class FeedbackPresenter(accountId: Long, savedInstanceState: Bundle?) :
                 null,
                 startFrom
             )
-                .fromIOToMain({
+                .fromIOToMain({ (val first, val second) ->
                     onActualDataReceived(
                         startFrom,
-                        it.first,
-                        it.second
+                        first,
+                        second
                     )
                 }) { t -> onActualDataGetError(t) })
     }

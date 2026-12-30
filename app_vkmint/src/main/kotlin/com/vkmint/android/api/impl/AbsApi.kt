@@ -1,5 +1,7 @@
 package com.vkmint.android.api.impl
 
+import android.util.Log
+import com.vkmint.android.Constants
 import com.vkmint.android.Includes
 import com.vkmint.android.api.TokenType
 import com.vkmint.android.api.exceptions.ApiException
@@ -153,7 +155,7 @@ internal open class AbsApi(val accountId: Long, private val restProvider: IServi
     private suspend fun handleError(error: Error, params: HashMap<String, String>): Boolean {
         var handle = true
         when (error.errorCode) {
-            ApiErrorCodes.TOO_MANY_REQUESTS_PER_SECOND -> {
+            ApiErrorCodes.TOO_MANY_REQUESTS_PER_SECOND, ApiErrorCodes.API_QUOTA_EXCEEDED -> {
                 mutex.withLock {
                     delay((1000 + RANDOM.nextInt(500)).milliseconds)
                 }
@@ -240,6 +242,12 @@ internal open class AbsApi(val accountId: Long, private val restProvider: IServi
     fun <T : Any> extractResponseWithErrorHandling(): suspend (BaseResponse<T>) -> T = {
         val err = it.error
         if (err != null) {
+            if (Constants.IS_DEBUG) {
+                Log.w(
+                    "FenrirVKError",
+                    "code=${err.errorCode} msg=${err.errorMsg} method=${err["method"]}"
+                )
+            }
             val params = err.requests()
 
             if (!handleError(err, params)) {

@@ -62,12 +62,15 @@ class VideoSearchFragment :
         return true
     }
 
-    override fun getPresenterFactory(saveInstanceState: Bundle?) = VideosSearchPresenter(
-        requireArguments().getLong(Extra.ACCOUNT_ID),
-        requireArguments().getParcelableCompat(Extra.CRITERIA),
-        requireArguments().getString(Extra.ACTION),
-        saveInstanceState
-    )
+    override fun getPresenterFactory(saveInstanceState: Bundle?): VideosSearchPresenter {
+        val criteria = requireArguments().getParcelableCompat<VideoSearchCriteria>(Extra.CRITERIA)
+        return VideosSearchPresenter(
+            requireArguments().getLong(Extra.ACCOUNT_ID),
+            criteria,
+            requireArguments().getString(Extra.ACTION) ?: criteria?.action,
+            saveInstanceState
+        )
+    }
 
     companion object {
         fun newInstance(

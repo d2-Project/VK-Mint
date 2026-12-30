@@ -9,4 +9,5 @@ object ApiErrorCodes {
     const val REFRESH_TOKEN = 25
     const val PAGE_HAS_BEEN_REMOVED_OR_BLOCKED = 18
     const val CLIENT_VERSION_DEPRECATED = 34
+    const val API_QUOTA_EXCEEDED = 29
 }

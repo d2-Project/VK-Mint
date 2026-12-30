@@ -89,6 +89,51 @@ import com.vkmint.common.util.toast.CustomToast.Companion.createCustomToast
 import kotlin.math.abs
 
 object LinkHelper {
+    private fun tryOpenCommentReplyLink(context: Context, accountId: Long, url: String): Boolean {
+        if (!url.contains("reply=")) return false
+        val reply = Regex("""[?&]reply=(\d+)""").find(url)?.groupValues?.getOrNull(1)?.toIntOrNull()
+            ?: return false
+        if (reply <= 0) return false
+        val thread =
+            Regex("""[?&]thread=(\d+)""").find(url)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                ?.takeIf { it > 0 }
+
+        fun openCommented(commented: Commented) {
+            if (thread != null) {
+                getCommentsThreadPlace(accountId, commented, reply, thread).tryOpenWith(context)
+            } else {
+                getCommentsPlace(accountId, commented, reply).tryOpenWith(context)
+            }
+        }
+
+        val wall = Regex("""wall(-?\d+)_(\d+)""").find(url)
+        if (wall != null) {
+            val owner = wall.groupValues[1].toLongOrNull() ?: return false
+            val post = wall.groupValues[2].toIntOrNull() ?: return false
+            openCommented(Commented(post, owner, CommentedType.POST, null))
+            return true
+        }
+        val video = Regex("""(?:video|clip)(-?\d+)_(\d+)""").find(url)
+        if (video != null) {
+            val owner = video.groupValues[1].toLongOrNull() ?: return false
+            val vid = video.groupValues[2].toIntOrNull() ?: return false
+            val accessKey =
+                Regex("""[?&]access_key=([^&=]+)""").find(url)?.groupValues?.getOrNull(1)
+            openCommented(Commented(vid, owner, CommentedType.VIDEO, accessKey))
+            return true
+        }
+        val photo = Regex("""photo(-?\d+)_(\d+)""").find(url)
+        if (photo != null) {
+            val owner = photo.groupValues[1].toLongOrNull() ?: return false
+            val pid = photo.groupValues[2].toIntOrNull() ?: return false
+            val accessKey =
+                Regex("""[?&]access_key=([^&=]+)""").find(url)?.groupValues?.getOrNull(1)
+            openCommented(Commented(pid, owner, CommentedType.PHOTO, accessKey))
+            return true
+        }
+        return false
+    }
+
     @SuppressLint("CheckResult")
     fun openUrl(
         context: Context,
@@ -99,6 +144,9 @@ object LinkHelper {
     ) {
         if (link.isNullOrEmpty()) {
             createCustomToast(context, null)?.showToastError(R.string.empty_clipboard_url)
+            return
+        }
+        if (tryOpenCommentReplyLink(context, accountId, link)) {
             return
         }
         val appContext = context.applicationContext

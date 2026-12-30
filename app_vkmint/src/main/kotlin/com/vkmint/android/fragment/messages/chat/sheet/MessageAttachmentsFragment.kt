@@ -223,7 +223,8 @@ class MessageAttachmentsFragment :
             .with(LocalVideosSelectableSource())
             .with(VKPhotosSelectableSource(accountId, ownerId))
             .with(FileManagerSelectableSource())
-        val intent = createIntent(requireActivity(), 10, sources)
+        val maxCount = if (Settings.get().main().isOver_ten_attach) 50 else 10
+        val intent = createIntent(requireActivity(), maxCount, sources)
         openRequestPhoto.launch(intent)
     }
 

@@ -282,6 +282,18 @@ class ChatPresenter(
                 .filter { it.peerId == peerId }
                 .sharedFlowToMain { onMessagesUpdate(it) })
 
+        appendJob(
+            messagesRepository
+                .observeMessageFlushUpdates()
+                .filter { it.peerId == peerId }
+                .sharedFlowToMain {
+                    val targetIndex = indexOf(it.cmId)
+                    if (targetIndex >= 0) {
+                        data[targetIndex] = it
+                        view?.notifyItemsChanged(targetIndex, 1)
+                    }
+                })
+
         recordingLookup = Lookup(1000)
             .also {
                 it.setCallback(object : Lookup.Callback {
@@ -398,6 +410,9 @@ class ChatPresenter(
         val message = data[position]
         when (message.status) {
             MessageStatus.SENDING, MessageStatus.QUEUE, MessageStatus.WAITING_FOR_UPLOAD -> {
+                if (message.status == MessageStatus.WAITING_FOR_UPLOAD) {
+                    cancelWaitingForUploadMessage(message.cmId)
+                }
                 val index = indexOf(message.cmId)
                 if (index != -1) {
                     data.removeAt(index)
@@ -783,9 +798,28 @@ class ChatPresenter(
         )
     }
 
+    private fun deduplicateForDisplay(messages: List<Message>): List<Message> {
+        val cmIds = HashSet<Int>()
+        val randomIds = HashSet<Long>()
+        val result = ArrayList<Message>(messages.size)
+        for (message in messages) {
+            if (message.cmId > 0 && !cmIds.add(message.cmId)) {
+                continue
+            }
+            if (message.randomId > 0 && !randomIds.add(message.randomId)) {
+                continue
+            }
+            result.add(message)
+        }
+        return result
+    }
+
     @SuppressLint("CheckResult")
     private fun onAllDataLoaded(messages: List<Message>, appendToList: Boolean, isCache: Boolean) {
         val all = !appendToList
+        // На короткое время в базе могут существовать две записи одного исходящего
+        // сообщения (локальная и пришедшая из longpoll). Не показываем дубль в списке.
+        val unique = deduplicateForDisplay(messages)
 
         //сохранение выделенных сообщений
         if (all) {
@@ -793,7 +827,7 @@ class ChatPresenter(
                 it.isSelected
             }
             for (selected in selectedList) {
-                for (item in messages) {
+                for (item in unique) {
                     if (item.cmId == selected.cmId && item.peerId == selected.peerId) {
                         item.isSelected = true
                         break
@@ -805,7 +839,7 @@ class ChatPresenter(
                 it.reactionEditMode
             }
             for (reactionEditMode in reactionEditModeList) {
-                for (item in messages) {
+                for (item in unique) {
                     if (item.cmId == reactionEditMode.cmId) {
                         item.setReactionEditMode(true)
                         break
@@ -816,11 +850,11 @@ class ChatPresenter(
         var requestLookMessage = false
         if (all && data.isNotEmpty()) {
             data.clear()
-            data.addAll(messages)
+            data.addAll(unique)
             view?.notifyDataChanged()
             if (!chronologyInvert && !isCache) {
                 conversation?.unreadCount?.let {
-                    if (conversation?.unreadCount.orZero() <= messages.size) {
+                    if (conversation?.unreadCount.orZero() <= unique.size) {
                         if (Settings.get().main().autoScrollToUnreadMessageInChats(peerId)) {
                             view?.scrollToUnread(it, true)
                         }
@@ -838,7 +872,7 @@ class ChatPresenter(
                 }
             }
         } else {
-            data.addAll(messages)
+            data.addAll(unique)
             view?.notifyDataChanged()
         }
 
@@ -987,15 +1021,6 @@ class ChatPresenter(
     }
 
     fun fireDraftMessageTextEdited(s: String?) {
-        if (s.isNullOrEmpty()) {
-            draftMessage.setText(null)
-            return
-        }
-        if (Peer.isGroupChat(peerId)) {
-            if (s.nonNullNoEmpty() && s.length == 1 && s[0] == '@') {
-                view?.showChatMembers(accountId, Peer.toChatId(peerId))
-            }
-        }
         edited?.run {
             val wasEmpty = text.isNullOrBlank()
             text = s
@@ -1006,6 +1031,11 @@ class ChatPresenter(
         }
 
         val oldState = canSendNormalMessage()
+        if (s.isNullOrEmpty()) {
+            draftMessage.setText(null)
+        } else if (Peer.isGroupChat(peerId) && s.nonNullNoEmpty() && s.length == 1 && s[0] == '@') {
+            view?.showChatMembers(accountId, Peer.toChatId(peerId))
+        }
         draftMessage.setText(s)
         val newState = canSendNormalMessage()
 
@@ -1013,7 +1043,7 @@ class ChatPresenter(
             resolvePrimaryButton()
         }
 
-        if (!isHiddenAccount(messagesOwnerId) && !isHiddenAccount(accountId) && !Settings.get()
+        if (!isHiddenAccount(messagesOwnerId) && s.nonNullNoEmpty() && !isHiddenAccount(accountId) && !Settings.get()
                 .main().isDont_write
         ) {
             readAllUnreadMessagesIfExists()
@@ -1069,19 +1099,6 @@ class ChatPresenter(
         }
         messagesRepository.put(builder)
             .fromIOToMain({
-                if (Settings.get()
-                        .main().isOver_ten_attach && it.attachments?.size()
-                        .orZero() > 10
-                ) {
-                    val temp = it.attachments?.toList()
-                    val att: ArrayList<AbsModel> = ArrayList()
-                    for (i in 10 until temp?.size.orZero()) {
-                        att.add(temp?.get(i) ?: continue)
-                    }
-                    outConfig.appendAll(att)
-                    resolveAttachmentsCounter()
-                    resolvePrimaryButton()
-                }
                 startSendService()
                 onMessageSaveSuccess(it)
             }, {
@@ -1094,8 +1111,14 @@ class ChatPresenter(
     }
 
     private fun onMessageSaveSuccess(message: Message) {
+        val existed =
+            data.indexOfFirst { (message.cmId > 0 && it.cmId == message.cmId) || (message.getObjectId() > 0 && it.getObjectId() == message.getObjectId()) }
         val s = addMessageToList(message)
-        view?.notifyItemsAdded(s, 1)
+        if (existed >= 0) {
+            view?.notifyItemsChanged(s, 1)
+        } else {
+            view?.notifyItemsAdded(s, 1)
+        }
         if (Settings.get().main().scrollToBeginningWhenSentInChats(peerId)) {
             view?.scrollTo(0)
         }
@@ -1131,8 +1154,19 @@ class ChatPresenter(
         )
     }
 
+    private fun hasPendingUploadsForDraft(): Boolean {
+        val cmId = draftMessage.cmId ?: return false
+        return uploadManager.getAllActive().any {
+            it.accountId == messagesOwnerId && it.destination.compareTo(
+                cmId,
+                peerId,
+                Method.TO_MESSAGE
+            )
+        }
+    }
+
     private fun canSendNormalMessage(): Boolean {
-        return (calculateAttachmentsCount() > 0 && !isReplyMessageCanVoice()) || draftMessage.text.trimmedNonNullNoEmpty() || nowUploadingToEditingMessage()
+        return (calculateAttachmentsCount() > 0 && !isReplyMessageCanVoice()) || draftMessage.text.trimmedNonNullNoEmpty() || hasPendingUploadsForDraft()
     }
 
     fun fireKeyboardOpened(opened: Boolean) {
@@ -1144,17 +1178,6 @@ class ChatPresenter(
 
     private fun resolveEmptyTextVisibility() {
         view?.setEmptyTextVisible(data.isEmpty() && !isLoadingNow && !isKeyboardOpened)
-    }
-
-    private fun nowUploadingToEditingMessage(): Boolean {
-        val cmId = draftMessage.cmId ?: return false
-
-        val current = uploadManager.getCurrent()
-        return current != null && current.destination.compareTo(
-            cmId,
-            peerId,
-            Method.TO_MESSAGE
-        )
     }
 
     private fun resolveAttachmentsCounter() {
@@ -1306,6 +1329,16 @@ class ChatPresenter(
     }
 
     private fun addMessageToList(message: Message): Int {
+        val existing = data.indexOfFirst {
+            (message.cmId > 0 && it.cmId == message.cmId) ||
+                    (message.getObjectId() > 0 && it.getObjectId() == message.getObjectId()) ||
+                    (message.randomId > 0 && it.randomId == message.randomId)
+        }
+        if (existing != -1) {
+            data[existing] = message
+            resolveEmptyTextVisibility()
+            return existing
+        }
         val index = addElementToList(message, data, compareByDescending<Message> { it.status }
             .thenByDescending { it.cmId })
         resolveEmptyTextVisibility()
@@ -1875,6 +1908,7 @@ class ChatPresenter(
                 }
 
                 MessageStatus.QUEUE, MessageStatus.ERROR, MessageStatus.SENDING -> {
+                    cancelWaitingForUploadMessage(message.cmId)
                     deleteMessageFromDbAsync(message)
                     iterator.remove()
                     hasChanged = true
@@ -1927,6 +1961,7 @@ class ChatPresenter(
                 }
 
                 MessageStatus.QUEUE, MessageStatus.ERROR, MessageStatus.SENDING -> {
+                    cancelWaitingForUploadMessage(message.cmId)
                     deleteMessageFromDbAsync(message)
                     iterator.remove()
                     hasChanged = true
@@ -2032,6 +2067,7 @@ class ChatPresenter(
     }
 
     fun fireErrorMessageDeleteClick(message: Message) {
+        cancelWaitingForUploadMessage(message.cmId)
         val index = indexOf(message.cmId)
         if (index != -1) {
             data.removeAt(index)
@@ -2133,33 +2169,45 @@ class ChatPresenter(
             )
         }
 
-        val destination = if (isVideo) UploadDestination.forMessage(
-            draftMessage.cmId ?: return,
-            MessageMethod.VIDEO,
-            peerId
-        ) else UploadDestination.forMessage(draftMessage.cmId ?: return, peerId)
-        val intents = ArrayList<UploadIntent>(streams.size)
+        val baseCmid = draftMessage.cmId ?: return
+        val canSplit = !isVideo && Settings.get().main().isOver_ten_attach
+        val chunks: List<List<Uri>> =
+            if (canSplit && streams.size > 10) streams.chunked(10) else listOf(streams)
 
-        if (!isVideo) {
-            for (uri in streams) {
-                intents.add(
-                    UploadIntent(messagesOwnerId, destination)
-                        .setAutoCommit(true)
-                        .setFileUri(uri)
-                        .setSize(size ?: return)
-                )
+        chunks.forEachIndexed { index, chunk ->
+            val cmid: Int = if (index == 0) baseCmid else {
+                Stores.instance.messages().saveDraftMessageBody(messagesOwnerId, peerId, null)
+                    .syncSingleSafe() ?: return@forEachIndexed
             }
-        } else {
-            for (uri in streams) {
-                intents.add(
-                    UploadIntent(messagesOwnerId, destination)
-                        .setAutoCommit(true)
-                        .setFileUri(uri)
-                )
+            val destination = if (isVideo) UploadDestination.forMessage(
+                cmid,
+                MessageMethod.VIDEO,
+                peerId
+            ) else UploadDestination.forMessage(cmid, peerId)
+            val intents = ArrayList<UploadIntent>(chunk.size)
+            if (!isVideo) {
+                for (uri in chunk) {
+                    intents.add(
+                        UploadIntent(messagesOwnerId, destination)
+                            .setAutoCommit(true)
+                            .setFileUri(uri)
+                            .setSize(size ?: return)
+                    )
+                }
+            } else {
+                for (uri in chunk) {
+                    intents.add(
+                        UploadIntent(messagesOwnerId, destination)
+                            .setAutoCommit(true)
+                            .setFileUri(uri)
+                    )
+                }
+            }
+            uploadManager.enqueue(intents)
+            if (index > 0) {
+                sendMessage(SaveMessageBuilder(messagesOwnerId, peer.id).setDraftCmId(cmid))
             }
         }
-
-        uploadManager.enqueue(intents)
     }
 
     fun fireUploadCancelClick() {
@@ -2453,14 +2501,25 @@ class ChatPresenter(
     fun fireActionModeEditClick() {
         val m = data.find {
             it.isSelected
+        } ?: return
+        if (Settings.get().main().isFullscreenMessageEditor) {
+            view?.goToMessageEdit(accountId, m)
+            return
         }
-
-        edited = if (m != null) EditedMessage(m) else null
+        edited = EditedMessage(m)
 
         resolveDraftMessageText()
         resolveAttachmentsCounter()
         resolveEditedMessageViews()
         resolvePrimaryButton()
+    }
+
+    fun fireMessageEditedResult(message: Message) {
+        val index = data.indexOfFirst { it.cmId == message.cmId }
+        if (index != -1) {
+            data[index] = message
+            view?.notifyItemsChanged(index, 1)
+        }
     }
 
     private fun cancelMessageEditing(): Boolean {

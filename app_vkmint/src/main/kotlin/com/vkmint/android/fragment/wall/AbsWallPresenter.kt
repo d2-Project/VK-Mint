@@ -696,6 +696,10 @@ abstract class AbsWallPresenter<V : IWallView> internal constructor(
                 })
     }
 
+    fun fireButtonEditClick(post: Post) {
+        view?.openPostEditor(accountId, post)
+    }
+
     companion object {
         private const val COUNT = 20
         internal fun isMatchFilter(post: Post, filter: Int): Boolean {

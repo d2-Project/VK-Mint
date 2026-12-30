@@ -188,10 +188,10 @@ class FileManagerRemotePresenter(
                     } else {
                         emit(Pair(mem.nativePointer, index))
                     }
-                }.fromIOToMain({
+                }.fromIOToMain({ (val first, val second) ->
                     view?.displayGalleryUnSafe(
                         accountId,
-                        it.first, it.second, false
+                        first, second, false
                     )
                 }) { obj -> obj.printStackTrace() })
         } else if (item.type == FileType.video) {
@@ -455,8 +455,8 @@ class FileManagerRemotePresenter(
                 resolveRefreshingView()
                 view?.resolveEmptyText(fileList.isEmpty())
                 view?.notifyAllChanged()
-                directoryScrollPositions.remove(buildPath())?.let { scroll ->
-                    view?.restoreScroll(scroll.first, scroll.second)
+                directoryScrollPositions.remove(buildPath())?.let { (val first, val second) ->
+                    view?.restoreScroll(first, second)
                 } ?: view?.restoreScroll(LinearLayoutManagerSavedState(), 0)
             }, {
                 view?.onError(it)

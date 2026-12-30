@@ -575,6 +575,12 @@ object PlaceFactory {
         return Place(Place.REPOST).setArguments(RepostFragment.buildArgs(accountId, gid, post))
     }
 
+    fun getEditMessagePlace(accountId: Long, message: Message): Place {
+        return Place(Place.EDIT_MESSAGE)
+            .withLongExtra(Extra.ACCOUNT_ID, accountId)
+            .withParcelableExtra(Extra.MESSAGE, message)
+    }
+
     fun getEditCommentPlace(accountId: Long, comment: Comment?, commentId: Int?): Place {
         val ret = Place(Place.EDIT_COMMENT)
             .withLongExtra(Extra.ACCOUNT_ID, accountId)

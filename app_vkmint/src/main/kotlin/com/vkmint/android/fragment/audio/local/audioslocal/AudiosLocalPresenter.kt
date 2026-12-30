@@ -486,9 +486,9 @@ class AudiosLocalPresenter(accountId: Long, savedInstanceState: Bundle?) :
         setLoadingNow(true)
         appendJob(
             doLocalBitrate(context, url).fromIOToMain(
-                {
+                { (val first, val second) ->
                     setLoadingNow(false)
-                    view?.onShowBitrate(it.first, it.second)
+                    view?.onShowBitrate(first, second)
                 }
             ) {
                 setLoadingNow(false)

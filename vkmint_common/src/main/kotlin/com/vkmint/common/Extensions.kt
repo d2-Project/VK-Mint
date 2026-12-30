@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager.GET_SIGNATURES
 import android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
@@ -767,4 +768,15 @@ fun Uri.toSource(context: Context): Source? {
         return file.source()
     }
     return context.contentResolver.openInputStream(this)?.source()
+}
+
+inline fun <reified T> Context.tryUnwrapBaseCtx(): T? {
+    var ctx: Context? = this
+    while (ctx != null) {
+        if (ctx is T) {
+            return ctx
+        }
+        ctx = (ctx as? ContextWrapper)?.baseContext
+    }
+    return null
 }

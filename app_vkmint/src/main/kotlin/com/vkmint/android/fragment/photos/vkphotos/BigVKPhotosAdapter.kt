@@ -160,9 +160,14 @@ class BigVKPhotosAdapter(
         val clickListener = View.OnClickListener {
             mPhotosActionListener?.onPhotoClick(holder, photoWrapper)
         }
+        val longClickListener = View.OnLongClickListener {
+            mPhotosActionListener?.onPhotoLongClick(holder, photoWrapper) == true
+        }
         holder.photoImageView.setOnClickListener(clickListener)
         holder.index.setOnClickListener(clickListener)
         holder.darkView.setOnClickListener(clickListener)
+        holder.photoImageView.setOnLongClickListener(longClickListener)
+        holder.darkView.setOnLongClickListener(longClickListener)
     }
 
     override fun getItemViewType(adapterPosition: Int): Int {
@@ -209,6 +214,7 @@ class BigVKPhotosAdapter(
 
     interface PhotosActionListener {
         fun onPhotoClick(holder: PhotoViewHolder, photoWrapper: SelectablePhotoWrapper)
+        fun onPhotoLongClick(holder: PhotoViewHolder, photoWrapper: SelectablePhotoWrapper): Boolean
     }
 
     interface UploadActionListener {

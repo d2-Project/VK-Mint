@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.activity.result.ActivityResultLauncher
+import com.vkmint.common.tryUnwrapBaseCtx
 import com.vkmint.android.util.Utils
 
 open class Place : Parcelable {
@@ -26,9 +27,7 @@ open class Place : Parcelable {
     }
 
     fun tryOpenWith(context: Context) {
-        if (context is PlaceProvider) {
-            (context as PlaceProvider).openPlace(this)
-        }
+        context.tryUnwrapBaseCtx<PlaceProvider>()?.openPlace(this)
     }
 
     fun setActivityResultLauncher(activityResultLauncher: ActivityResultLauncher<Intent>): Place {
@@ -215,6 +214,7 @@ open class Place : Parcelable {
         const val MESSAGES_READ_PEERS = 105
         const val AUDIOS_LOCAL = 106
         const val AUDIO_PLAYLISTS = 107
+        const val EDIT_MESSAGE = 108
 
         @JvmField
         val CREATOR: Parcelable.Creator<Place> = object : Parcelable.Creator<Place> {

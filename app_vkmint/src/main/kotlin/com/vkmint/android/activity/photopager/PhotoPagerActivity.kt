@@ -96,6 +96,7 @@ import com.vkmint.android.view.CircleCounterButton
 import com.vkmint.common.view.TouchImageView
 import com.vkmint.common.view.natives.animation.ThorVGLottieView
 import com.vkmint.common.view.pager.WeakPicassoLoadCallback
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.single
@@ -783,6 +784,8 @@ class PhotoPagerActivity : BaseMvpActivity<PhotoPagerPresenter, IPhotoPagerView>
                     }
                 }
                 emit(file)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 emit(null)

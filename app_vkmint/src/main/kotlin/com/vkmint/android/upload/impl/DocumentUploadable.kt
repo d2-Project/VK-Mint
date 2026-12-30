@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.common.contentLength
 import com.vkmint.android.db.interfaces.IDocsStorage
 import com.vkmint.android.db.model.entity.DocumentDboEntity
@@ -33,19 +32,14 @@ class DocumentUploadable(
 ) : IUploadable<Document> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Document>> {
         val ownerId = upload.destination.ownerId
         val groupId = if (ownerId >= 0) null else ownerId
         val accountId = upload.accountId
-        val serverSingle = if (initialServer == null) {
-            networker.vkDefault(accountId)
-                .docs()
-                .getUploadServer(null, groupId)
-        } else {
-            toFlow(initialServer)
-        }
+        val serverSingle = networker.vkDefault(accountId)
+            .docs()
+            .getUploadServer(null, groupId)
         return serverSingle.flatMapConcat { server ->
             var inputSource: Source? = null
             try {

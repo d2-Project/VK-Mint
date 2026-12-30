@@ -52,6 +52,8 @@ import kotlinx.serialization.msgpack.MsgPack
 internal class CommentsStorage(base: AppStorages) : AbsStorage(base), ICommentsStorage {
     private val minorUpdatesPublisher = createPublishSubject<CommentUpdate>()
     private val mStoreLock = Any()
+
+    @Suppress("RETURN_VALUE_NOT_USED")
     override fun insert(
         accountId: Long,
         sourceId: Int,
@@ -265,6 +267,7 @@ internal class CommentsStorage(base: AppStorages) : AbsStorage(base), ICommentsS
         }
     }
 
+    @Suppress("RETURN_VALUE_NOT_USED")
     override fun commitEditComment(
         accountId: Long,
         commentId: Int,
@@ -333,6 +336,8 @@ internal class CommentsStorage(base: AppStorages) : AbsStorage(base), ICommentsS
             cv.put(CommentsColumns.COMMENT_ID, newCommentId)
             cv.put(CommentsColumns.DATE, now())
             cv.put(CommentsColumns.TEXT, intent.message)
+            cv.put(CommentsColumns.REPLY_TO_USER, intent.replyToUser)
+            cv.put(CommentsColumns.REPLY_TO_COMMENT, intent.replyToComment ?: 0)
             val uri = getCommentsContentUriFor(accountId)
             contentResolver.update(
                 uri, cv, BaseColumns._ID + " = ?", arrayOf(

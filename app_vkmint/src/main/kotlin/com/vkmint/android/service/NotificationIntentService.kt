@@ -64,10 +64,18 @@ class NotificationIntentService : IntentService(NotificationIntentService::class
     }
 
     private fun addMessage(accountId: Long, peerId: Long, text: String) {
-        val messagesInteractor = messages
-        val builder = SaveMessageBuilder(accountId, peerId).setText(text)
-        messagesInteractor.put(builder).syncSingleSafe()
-        messages.runSendingQueue()
+        try {
+            val messagesInteractor = messages
+            val builder = SaveMessageBuilder(accountId, peerId).setText(text)
+            messagesInteractor.put(builder).syncSingleSafe()
+        } catch (_: Throwable) {
+            // не падаем в фоне уведомления; повторная отправка/очередь обработает позже
+        } finally {
+            try {
+                messages.runSendingQueue()
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     companion object {

@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.common.contentLength
 import com.vkmint.android.db.AttachmentFor
 import com.vkmint.android.domain.interfaces.IAttachmentsRepository
@@ -32,19 +31,14 @@ class AudioToMessageUploadable(
     IUploadable<Audio> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Audio>> {
         val accountId = upload.accountId
         val cmId = upload.destination.id
         val peerId = upload.destination.ownerId
-        val serverSingle = if (initialServer == null) {
-            networker.vkDefault(accountId)
-                .audio()
-                .uploadServer
-        } else {
-            toFlow(initialServer)
-        }
+        val serverSingle = networker.vkDefault(accountId)
+            .audio()
+            .uploadServer
         return serverSingle.flatMapConcat { server ->
             var inputSource: Source? = null
             try {

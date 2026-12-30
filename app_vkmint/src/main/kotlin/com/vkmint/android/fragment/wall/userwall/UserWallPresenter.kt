@@ -4,11 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
 import androidx.annotation.StringRes
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.vkmint.android.R
 import com.vkmint.android.api.model.VKApiUser
 import com.vkmint.android.db.Stores
 import com.vkmint.android.db.serialize.Serializers
+import com.vkmint.android.dialog.ReportDialog
 import com.vkmint.android.domain.FetchMode
 import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.Repository.owners
@@ -114,8 +114,8 @@ class UserWallPresenter(
                 ownerId,
                 FetchMode.CACHE
             )
-                .fromIOToMain({
-                    onFullInfoReceived(it.first, it.second)
+                .fromIOToMain({ (val first, val second) ->
+                    onFullInfoReceived(first, second)
                     requestActualFullInfo()
                 }, { t -> onDetailsGetError(t) })
         )
@@ -128,10 +128,10 @@ class UserWallPresenter(
                 ownerId,
                 FetchMode.NET
             )
-                .fromIOToMain({
+                .fromIOToMain({ (val first, val second) ->
                     onFullInfoReceived(
-                        it.first,
-                        it.second
+                        first,
+                        second
                     )
                 }) { t -> onDetailsGetError(t) })
     }
@@ -626,32 +626,21 @@ class UserWallPresenter(
     }
 
     fun fireReport(context: Context) {
-        val values = arrayOf<CharSequence>("porn", "spam", "insult", "advertisement")
-        val items = arrayOf<CharSequence>(
-            "Порнография",
-            "Спам, Мошенничество",
-            "Оскорбительное поведение",
-            "Рекламная страница"
-        )
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.report)
-            .setItems(items) { dialog, item ->
-                val report = values[item].toString()
-                appendJob(
-                    ownersRepository.report(accountId, ownerId, report, null)
-                        .fromIOToMain({ p ->
-                            if (p == 1) view?.customToast?.showToast(
-                                R.string.success
-                            )
-                            else view?.customToast?.showToast(
-                                R.string.error
-                            )
-                        }) { t ->
-                            showError(t)
-                        })
-                dialog.dismiss()
-            }
-            .show()
+        val target = if (ownerId < 0) ReportDialog.Target.COMMUNITY else ReportDialog.Target.USER
+        ReportDialog(context, target, null) { (val ownerType, val details) ->
+            appendJob(
+                ownersRepository.report(accountId, ownerId, ownerType, details)
+                    .fromIOToMain({ p ->
+                        if (p == 1) view?.customToast?.showToast(
+                            R.string.report_sent
+                        )
+                        else view?.customToast?.showToast(
+                            R.string.report_sent_error
+                        )
+                    }) { t ->
+                        showError(t)
+                    })
+        }.show()
     }
 
     fun fireChatClick() {

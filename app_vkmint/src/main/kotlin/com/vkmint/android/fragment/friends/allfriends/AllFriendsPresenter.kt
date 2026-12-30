@@ -237,11 +237,11 @@ class AllFriendsPresenter(accountId: Long, private val userId: Long, savedInstan
         }
         searchDisposable.add(
             single
-                .fromIOToMain({
+                .fromIOToMain({ (val first, val second) ->
                     onSearchDataReceived(
                         offset,
-                        it.first,
-                        it.second
+                        first,
+                        second
                     )
                 }) { t -> onSearchError(t) })
     }

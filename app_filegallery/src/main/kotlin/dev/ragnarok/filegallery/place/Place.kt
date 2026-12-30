@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.activity.result.ActivityResultLauncher
+import com.vkmint.common.tryUnwrapBaseCtx
 import dev.ragnarok.filegallery.util.Utils
 
 open class Place : Parcelable {
@@ -26,9 +27,7 @@ open class Place : Parcelable {
     }
 
     fun tryOpenWith(context: Context) {
-        if (context is PlaceProvider) {
-            (context as PlaceProvider).openPlace(this)
-        }
+        context.tryUnwrapBaseCtx<PlaceProvider>()?.openPlace(this)
     }
 
     fun setActivityResultLauncher(activityResultLauncher: ActivityResultLauncher<Intent>): Place {

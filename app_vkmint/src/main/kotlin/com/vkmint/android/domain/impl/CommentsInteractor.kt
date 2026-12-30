@@ -206,6 +206,7 @@ class CommentsInteractor(
                             .apply {
                                 rawCount = commentDtos.size
                                 totalCount = response.main?.count.orZero()
+                                canPost = response.main?.can_post != false
                             }
                             .setAdminLevel(response.admin_level)
                             .setFirstCommentId(response.firstId)
@@ -224,6 +225,7 @@ class CommentsInteractor(
                                 .apply {
                                     rawCount = commentDtos.size
                                     totalCount = response.main?.count.orZero()
+                                    canPost = response.main?.can_post != false
                                 }
                                 .setAdminLevel(response.admin_level)
                                 .setFirstCommentId(response.firstId)
@@ -399,7 +401,7 @@ class CommentsInteractor(
                                 commented,
                                 null,
                                 intent.replyToComment.orZero(),
-                                0
+                                intent.replyToUser
                             )
                         } else {
                             flowOf(dbId)

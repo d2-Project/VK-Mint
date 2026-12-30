@@ -8,12 +8,14 @@ import android.os.Bundle
 import android.os.Handler
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.vkmint.android.R
+import com.vkmint.android.activity.captcha.VKCaptcha
 import com.vkmint.android.activity.captcha.VK_CAPTCHA_CHALLENGE_DOMAIN_URL_KEY
 import com.vkmint.android.activity.captcha.VK_CAPTCHA_URL_KEY
 import com.vkmint.android.activity.captcha.di.DI.Companion.di
@@ -44,6 +46,7 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
 
     private val domain by lazy { intent.getStringExtra(VK_CAPTCHA_CHALLENGE_DOMAIN_URL_KEY) }
     private val isHitmanChallenge by lazy { domain != null }
+    private var currentUrl: String? = null
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Utils.updateActivityContext(newBase))
@@ -66,6 +69,8 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                VKCaptcha.closeCaptcha()
+                finishActivity()
             }
         })
 
@@ -73,6 +78,7 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
 
         webView = findViewById(R.id.webview)
         mLoadingProgressBar = findViewById(R.id.loading_progress_bar)
+        currentUrl = url
         setupWebView(url)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.item_root)) { v, windowInsets ->
@@ -93,6 +99,15 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
         }
 
         Utils.applyEdgeToEdgeActivity(this)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val url = intent.getStringExtra(VK_CAPTCHA_URL_KEY)
+        if (url.isNullOrEmpty()) return
+        currentUrl = url
+        setupWebView(url)
     }
 
     fun displayLoading(loading: Boolean) {
@@ -123,6 +138,7 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
     private fun setupWebView(url: String) {
         webView.apply {
             settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
             addJavascriptInterface(
                 VKCaptchaJSInterface(
                     handler = webViewHandler,
@@ -135,18 +151,46 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
             )
             setBackgroundColor(Color.TRANSPARENT)
             webViewClient = VKCaptchaWebViewClient(
-                onError = { finishActivity() },
                 onPageLoaded = {
                     displayLoading(false)
                     webView.visibility = View.VISIBLE
                 },
+                onRendererCrashed = { recreateWebView() },
                 isHitmanChallenge = isHitmanChallenge,
                 startUrl = url
             )
         }
+        CookieManager.getInstance().apply {
+            setAcceptCookie(true)
+            setAcceptThirdPartyCookies(webView, true)
+        }
         displayLoading(true)
         val newUrl = prepareUrl(url)
         webView.loadUrl(newUrl)
+    }
+
+    private fun recreateWebView() {
+        val url = currentUrl ?: return
+        val root = findViewById<ViewGroup>(R.id.item_root) ?: return
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            val old = webView
+            old.stopLoading()
+            old.removeJavascriptInterface(VKCaptchaJSInterface.VK_CAPTCHA_JS_INTERFACE)
+            root.removeView(old)
+            old.removeAllViews()
+            old.destroy()
+            webView = WebView(this).apply {
+                id = R.id.webview
+                setBackgroundColor(Color.TRANSPARENT)
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            }
+            root.addView(webView, 0)
+            setupWebView(url)
+        }
     }
 
     private fun sendVKCaptchaListenSensorsChangedEvent(data: SensorsData) {
@@ -163,7 +207,7 @@ internal class VKCaptchaWebViewActivity : AppCompatActivity() {
         return urlDecorator.addScheme(url)
     }
 
-    private fun finishActivity() {
+    internal fun finishActivity() {
         this.finish()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.android.db.AttachmentFor
 import com.vkmint.android.domain.interfaces.IAttachmentsRepository
 import com.vkmint.android.domain.mappers.Dto2Model
@@ -34,86 +33,84 @@ class Photo2WallUploadable(
     @SuppressLint("CheckResult")
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Photo>> {
         val subjectOwnerId = upload.destination.ownerId
         val userId = if (subjectOwnerId > 0) subjectOwnerId else null
         val groupId = if (subjectOwnerId < 0) abs(subjectOwnerId) else null
         val accountId = upload.accountId
-        val serverSingle = if (initialServer != null) {
-            toFlow(initialServer)
-        } else {
-            networker.vkDefault(accountId)
-                .photos()
-                .getWallUploadServer(groupId)
-        }
-        return serverSingle.flatMapConcat { server ->
-            var input: Source? = null
-            try {
-                val tmpSources = UploadUtils.openSource(context, upload.fileUri, upload.size)
-                input = tmpSources.second
-                if (input == null) {
-                    toFlowThrowable(
-                        NotFoundException(
-                            "Unable to open InputStream, URI: ${upload.fileUri}"
-                        )
+        return networker.vkDefault(accountId)
+            .photos()
+            .getWallUploadServer(groupId).flatMapConcat { server ->
+                var input: Source? = null
+                try {
+                    (val first, val second) = UploadUtils.openSource(
+                        context,
+                        upload.fileUri,
+                        upload.size
                     )
-                } else {
-                    networker.uploads()
-                        .uploadPhotoToWallRx(
-                            server.url ?: throw NotFoundException("Upload url empty!"),
-                            input,
-                            tmpSources.first,
-                            listener
+                    input = second
+                    if (input == null) {
+                        toFlowThrowable(
+                            NotFoundException(
+                                "Unable to open InputStream, URI: ${upload.fileUri}"
+                            )
                         )
-                        .onCompletion { safelyClose(input) }
-                        .flatMapConcat { dto ->
-                            if (dto.json_data.isNullOrEmpty()) {
-                                toFlowThrowable(NotFoundException("VK doesn't upload this file"))
-                            } else {
-                                networker.vkDefault(accountId)
-                                    .photos()
-                                    .saveWallPhoto(
-                                        userId,
-                                        groupId,
-                                        dto.json_data,
-                                        null,
-                                        null,
-                                        null
-                                    )
-                                    .flatMapConcat {
-                                        if (it.isEmpty()) {
-                                            toFlowThrowable(
-                                                NotFoundException()
-                                            )
-                                        } else {
-                                            val photo = Dto2Model.transform(it[0])
-                                            val result = UploadResult(server, photo)
-                                            if (upload.isAutoCommit) {
-                                                commit(
-                                                    attachmentsRepository,
-                                                    upload,
-                                                    photo
-                                                ).map {
-                                                    result
-                                                }
+                    } else {
+                        networker.uploads()
+                            .uploadPhotoToWallRx(
+                                server.url ?: throw NotFoundException("Upload url empty!"),
+                                input,
+                                first,
+                                listener
+                            )
+                            .onCompletion { safelyClose(input) }
+                            .flatMapConcat { dto ->
+                                if (dto.json_data.isNullOrEmpty()) {
+                                    toFlowThrowable(NotFoundException("VK doesn't upload this file"))
+                                } else {
+                                    networker.vkDefault(accountId)
+                                        .photos()
+                                        .saveWallPhoto(
+                                            userId,
+                                            groupId,
+                                            dto.json_data,
+                                            null,
+                                            null,
+                                            null
+                                        )
+                                        .flatMapConcat {
+                                            if (it.isEmpty()) {
+                                                toFlowThrowable(
+                                                    NotFoundException()
+                                                )
                                             } else {
-                                                toFlow(result)
+                                                val photo = Dto2Model.transform(it[0])
+                                                val result = UploadResult(server, photo)
+                                                if (upload.isAutoCommit) {
+                                                    commit(
+                                                        attachmentsRepository,
+                                                        upload,
+                                                        photo
+                                                    ).map {
+                                                        result
+                                                    }
+                                                } else {
+                                                    toFlow(result)
+                                                }
                                             }
                                         }
-                                    }
+                                }
                             }
-                        }
+                    }
+                } catch (e: Exception) {
+                    safelyClose(input)
+                    if (e is CancellationException) {
+                        throw e
+                    }
+                    toFlowThrowable(e)
                 }
-            } catch (e: Exception) {
-                safelyClose(input)
-                if (e is CancellationException) {
-                    throw e
-                }
-                toFlowThrowable(e)
             }
-        }
     }
 
     private fun commit(

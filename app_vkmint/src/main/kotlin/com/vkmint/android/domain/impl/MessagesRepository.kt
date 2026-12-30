@@ -23,6 +23,7 @@ import com.vkmint.android.api.model.longpoll.BadgeCountChangeUpdate
 import com.vkmint.android.api.model.longpoll.InputMessagesSetReadUpdate
 import com.vkmint.android.api.model.longpoll.MessageFlagsResetUpdate
 import com.vkmint.android.api.model.longpoll.MessageFlagsSetUpdate
+import com.vkmint.android.api.model.longpoll.MessageFlushedUpdate
 import com.vkmint.android.api.model.longpoll.MinorIdUpdate
 import com.vkmint.android.api.model.longpoll.OutputMessagesSetReadUpdate
 import com.vkmint.android.api.model.longpoll.PinConversationUpdate
@@ -171,6 +172,7 @@ class MessagesRepository(
         createPublishSubject<List<TypingMessageOrUploadingInConversation>>()
     private val sentMessagesPublisher = createPublishSubject<SentMsg>()
     private val sendErrorsPublisher = createPublishSubject<Throwable>()
+    private val messagesFlushPublisher = createPublishSubject<Message>()
     private val compositeJob = CompositeJob()
     private val senderScheduler =
         CoroutineScope(
@@ -180,6 +182,10 @@ class MessagesRepository(
         )
     private val handler = InternalHandler(this)
     private var nowSending = false
+
+    @Volatile
+    private var lastSendErrorToastAt = 0L
+    private val SEND_ERROR_TOAST_INTERVAL_MS = 60000L
 
     //private var registeredAccounts: List<Long>? = null
     override fun observeMessagesSendErrors(): SharedFlow<Throwable> {
@@ -230,6 +236,7 @@ class MessagesRepository(
             )
         }
         nowSending = false
+        lastSendErrorToastAt = 0L
         sentMessagesPublisher.myEmit(msg)
         send()
     }
@@ -237,18 +244,33 @@ class MessagesRepository(
     private fun onMessageSendError(t: Throwable) {
         val cause = getCauseIfRuntime(t)
         nowSending = false
-        if (cause is NotFoundException) {
-            val accountId = Settings.get().accounts().current
-            if (!Settings.get().main().isBe_online || !isHiddenAccount(accountId)) {
-                compositeJob.add(
-                    InteractorFactory.account.setOffline(accountId)
-                        .fromScopeToMain(senderScheduler, dummy())
-                )
+        when (cause) {
+            is NotFoundException if cause.message == "no_unsent_messages" -> {
+                val accountId = Settings.get().accounts().current
+                if (!Settings.get().main().isBe_online || !isHiddenAccount(accountId)) {
+                    compositeJob.add(
+                        InteractorFactory.account.setOffline(accountId)
+                            .fromScopeToMain(senderScheduler, dummy())
+                    )
+                }
+                // no unsent messages
+                return
             }
-            // no unsent messages
-            return
+
+            is NotFoundException if cause.message == null -> {
+                // Local draft already replaced by longpoll with final cmId; continue sending queue
+                send()
+                return
+            }
+
+            else -> {
+                val now = System.currentTimeMillis()
+                if (now - lastSendErrorToastAt > SEND_ERROR_TOAST_INTERVAL_MS) {
+                    lastSendErrorToastAt = now
+                    sendErrorsPublisher.myEmit(t)
+                }
+            }
         }
-        sendErrorsPublisher.myEmit(t)
     }
 
     private fun sendMessage(accountIds: Collection<Long>?) {
@@ -458,6 +480,40 @@ class MessagesRepository(
         return applyPeerUpdatesAndPublish(accountId, patches)
     }
 
+    override fun handleMessageFlushUpdates(
+        accountId: Long,
+        updates: List<MessageFlushedUpdate>?
+    ): Flow<Boolean> {
+        return flow {
+            val cmIds = ArrayList<Pair<Long, Int>>()
+            val map = HashMap<Long, ArrayList<Int>>(1)
+            val dtos = ArrayList<VKApiMessage>(updates?.size.orZero())
+            for (i in updates.orEmpty()) {
+                map.getOrPut(i.peerId) { ArrayList(1) }.add(i.cmId)
+                cmIds.add(Pair(i.peerId, i.cmId))
+            }
+            for ((key, value) in map) {
+                val msg =
+                    networker.vkDefault(accountId).messages().getByConversationMessageId(key, value)
+                        .singleOrNull()
+                msg?.let {
+                    dtos.addAll(msg)
+                }
+            }
+
+            val ret = insertMessages(accountId, dtos)
+                .flatMapConcat {
+                    findCachedMessages(accountId, cmIds)
+                }.singleOrNull()
+            ret?.let {
+                for (i in it) {
+                    messagesFlushPublisher.myEmit(i)
+                }
+            }
+            emit(ret != null)
+        }
+    }
+
     override fun handlePinConversationUpdates(
         accountId: Long,
         updates: List<PinConversationUpdate>?,
@@ -507,6 +563,10 @@ class MessagesRepository(
 
     override fun observeMessageUpdates(): SharedFlow<MessageUpdate> {
         return messageUpdatesPublisher
+    }
+
+    override fun observeMessageFlushUpdates(): SharedFlow<Message> {
+        return messagesFlushPublisher
     }
 
     override fun observePeerUpdates(): SharedFlow<List<PeerUpdate>> {
@@ -659,7 +719,7 @@ class MessagesRepository(
                 keepForwardMessages,
                 null
             )
-            .andThen(getByConversationMessageId(accountId, message.peerId, message.cmId))
+            .andThen(getByConversationMessageId(accountId, message.peerId, listOf(message.cmId)))
     }
 
     override fun getCachedPeerMessages(
@@ -735,11 +795,11 @@ class MessagesRepository(
     private fun getByConversationMessageId(
         accountId: Long,
         peerId: Long,
-        cmId: Int
+        cmIds: Collection<Int>?
     ): Flow<Message> {
         return networker.vkDefault(accountId)
             .messages()
-            .getByConversationMessageId(peerId, listOf(cmId))
+            .getByConversationMessageId(peerId, cmIds)
             .map { dtos ->
                 mapAll(dtos) {
                     mapMessage(
@@ -1248,7 +1308,7 @@ class MessagesRepository(
             .findFirstUnsentMessage(accountIds, withAttachments = true, withForwardMessages = true)
             .flatMapConcat {
                 if (it == null) {
-                    toFlowThrowable(NotFoundException())
+                    toFlowThrowable(NotFoundException("no_unsent_messages"))
                 } else {
                     val entity = it.second
                     val accountId = it.first
@@ -1892,9 +1952,14 @@ class MessagesRepository(
     }
 
     private fun internalSend(accountId: Long, dbo: MessageDboEntity): Flow<SendMessageResponse> {
-        if (dbo.extras.isNullOrEmpty() && dbo.getAttachments()
-                .isNullOrEmpty() && dbo.forwardMessages.isNullOrEmpty()
-        ) {
+        val hasText = !dbo.text.isNullOrBlank()
+        val hasAttachments = !dbo.getAttachments().isNullOrEmpty()
+        val hasForwards = !dbo.forwardMessages.isNullOrEmpty()
+        val hasExtras = !dbo.extras.isNullOrEmpty()
+        if (!hasText && !hasAttachments && !hasForwards && !hasExtras) {
+            return toFlowThrowable(NotFoundException("empty message"))
+        }
+        if (!hasAttachments && !hasForwards && !hasExtras) {
             return networker.vkDefault(accountId)
                 .messages()
                 .send(
@@ -1945,20 +2010,46 @@ class MessagesRepository(
                     attachments.add(token)
                 }
                 val fwds = checkForwardMessages(dbo)
-                networker.vkDefault(accountId)
-                    .messages()
-                    .send(
-                        dbo.makeRandomId(),
-                        dbo.peerId,
-                        null,
-                        dbo.text,
-                        null,
-                        null,
-                        attachments,
-                        fwds,
-                        null,
-                        dbo.payload
-                    )
+                val allAttachments = attachments.toList()
+                if (Settings.get().main().isOver_ten_attach && allAttachments.size > 10) {
+                    val chunks = allAttachments.chunked(10)
+                    flow {
+                        var lastResponse: SendMessageResponse? = null
+                        chunks.forEachIndexed { index, chunk ->
+                            val response = networker.vkDefault(accountId)
+                                .messages()
+                                .send(
+                                    dbo.makeRandomId() + index.toLong(),
+                                    dbo.peerId,
+                                    null,
+                                    if (index == 0) dbo.text else null,
+                                    null,
+                                    null,
+                                    chunk,
+                                    if (index == 0) fwds else null,
+                                    null,
+                                    if (index == 0) dbo.payload else null
+                                ).single()
+                            lastResponse = response
+                        }
+                        lastResponse?.let { emit(it) }
+                    }
+                } else {
+                    networker.vkDefault(accountId)
+                        .messages()
+                        .send(
+                            dbo.makeRandomId(),
+                            dbo.peerId,
+                            null,
+                            dbo.text,
+                            null,
+                            null,
+                            attachments,
+                            fwds,
+                            null,
+                            dbo.payload
+                        )
+                }
             }
     }
 

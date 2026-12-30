@@ -23,8 +23,8 @@ import kotlin.math.sqrt
 
 /**
  * Captures microphone PCM and encodes it into one Ogg/Opus output.
- * 
- * 
+ *
+ *
  * Capture and encoding run on separate threads, so the microphone starts immediately while
  * the encoder is still re-encoding a retained prefix. Captured chunks queue up on the encoder
  * thread until it is ready.

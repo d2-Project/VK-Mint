@@ -12,6 +12,14 @@ class LongPollEventSaver {
     private val messagesInteractor: IMessagesRepository = messages
     fun save(accountId: Long, updates: VKApiLongpollUpdates): Flow<Boolean> {
         var completable = emptyTaskFlow()
+        if (updates.messageFlushedUpdates.nonNullNoEmpty()) {
+            completable = completable.andThen(
+                messagesInteractor.handleMessageFlushUpdates(
+                    accountId,
+                    updates.messageFlushedUpdates
+                )
+            )
+        }
         if (updates.outputMessagesSetReadUpdates.nonNullNoEmpty() || updates.inputMessagesSetReadUpdates.nonNullNoEmpty()) {
             completable = completable.andThen(
                 messagesInteractor.handleReadUpdates(

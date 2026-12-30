@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
 import androidx.annotation.StringRes
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.vkmint.android.Constants
 import com.vkmint.android.Includes.attachmentsRepository
 import com.vkmint.android.Includes.networkInterfaces
@@ -13,6 +12,7 @@ import com.vkmint.android.R
 import com.vkmint.android.activity.SendAttachmentsActivity.Companion.startForSendAttachments
 import com.vkmint.android.api.model.VKApiCommunity
 import com.vkmint.android.db.AttachmentFor
+import com.vkmint.android.dialog.ReportDialog
 import com.vkmint.android.domain.FetchMode
 import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.Repository.owners
@@ -82,6 +82,7 @@ class CommentsPresenter(
     private val isTopic: Boolean
         get() = commented.sourceType == CommentedType.TOPIC
     private var topicPager = TopicCommentsPager()
+    private var canPostComments: Boolean = true
     private var topicGeneration = 0
     private var topicPosition: Int? = null
     private var topicTotal: Int? = null
@@ -388,6 +389,40 @@ class CommentsPresenter(
         showError(throwable)
     }
 
+    /** При догрузке страницы сервер может вернуть уже показанный комментарий
+     * (например, сразу после отправки). Не добавляем его второй раз. */
+    private fun collectKnownIds(comments: List<Comment>, ids: HashSet<Int>) {
+        for (comment in comments) {
+            ids.add(comment.getObjectId())
+            comment.threads?.let { collectKnownIds(it, ids) }
+        }
+    }
+
+    private fun findCommentById(commentId: Int, comments: List<Comment> = data): Comment? {
+        for (comment in comments) {
+            if (comment.getObjectId() == commentId) {
+                return comment
+            }
+            val nested = comment.threads?.let { findCommentById(commentId, it) }
+            if (nested != null) {
+                return nested
+            }
+        }
+        return null
+    }
+
+    private fun withoutKnownComments(comments: List<Comment>): List<Comment> {
+        val ids = HashSet<Int>()
+        collectKnownIds(data, ids)
+        val result = ArrayList<Comment>(comments.size)
+        for (comment in comments) {
+            if (ids.add(comment.getObjectId())) {
+                result.add(comment)
+            }
+        }
+        return result
+    }
+
     private fun onCommentsPortionPortionReceived(bundle: CommentsBundle) {
         cacheLoadingDisposable.clear()
         val comments = bundle.comments
@@ -403,21 +438,21 @@ class CommentsPresenter(
         }
         when (loadingState) {
             LoadingState.UP -> {
-                data.addAll(comments)
-                view?.notifyDataAddedToTop(
-                    comments.size
-                )
+                val fresh = withoutKnownComments(comments)
+                if (fresh.nonNullNoEmpty()) {
+                    data.addAll(fresh)
+                    view?.notifyDataAddedToTop(fresh.size)
+                }
             }
 
             LoadingState.DOWN -> {
                 if (comments.nonNullNoEmpty()) {
                     comments.removeAt(comments.size - 1) // последним комментарием приходит комментарий к кодом, который был передан в startCommentId
                 }
-                if (comments.nonNullNoEmpty()) {
-                    data.addAll(0, comments)
-                    view?.notifyDataAddedToBottom(
-                        comments.size
-                    )
+                val fresh = withoutKnownComments(comments)
+                if (fresh.nonNullNoEmpty()) {
+                    data.addAll(0, fresh)
+                    view?.notifyDataAddedToBottom(fresh.size)
                 }
             }
         }
@@ -565,7 +600,7 @@ class CommentsPresenter(
     }
 
     private fun canSendComment(): Boolean {
-        return draftCommentAttachmentsCount > 0 || draftCommentText.trimmedNonNullNoEmpty()
+        return !sendingNow && canPostComments && (draftCommentAttachmentsCount > 0 || draftCommentText.trimmedNonNullNoEmpty())
     }
 
     private fun resolveSendButtonAvailability() {
@@ -681,7 +716,10 @@ class CommentsPresenter(
 
     private fun onDeepCommentLoadingResponse(commentId: Int, comments: List<Comment>) {
         view?.dismissDeepLookingCommentProgress()
-        data.addAll(comments)
+        val fresh = withoutKnownComments(comments)
+        if (fresh.nonNullNoEmpty()) {
+            data.addAll(fresh)
+        }
         var index = -1
         for (i in data.indices) {
             val comment = data[i]
@@ -694,9 +732,9 @@ class CommentsPresenter(
         if (index == -1) {
             return
         }
-        view?.notifyDataAddedToTop(
-            comments.size
-        )
+        if (fresh.nonNullNoEmpty()) {
+            view?.notifyDataAddedToTop(fresh.size)
+        }
         val finalIndex = index
         view?.moveFocusTo(
             finalIndex,
@@ -754,36 +792,26 @@ class CommentsPresenter(
     }
 
     fun fireReport(context: Context, comment: Comment) {
-        val items = arrayOf<CharSequence>(
-            "Спам",
-            "Детская порнография",
-            "Экстремизм",
-            "Насилие",
-            "Пропаганда наркотиков",
-            "Материал для взрослых",
-            "Оскорбление",
-            "Призывы к суициду"
-        )
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.report)
-            .setItems(items) { dialog, item ->
-                appendJob(
-                    interactor.reportComment(
-                        authorId, comment.commented.sourceOwnerId, comment.getObjectId(), item
-                    )
-                        .fromIOToMain({ p ->
-                            if (p == 1) view?.customToast?.showToast(
-                                R.string.success
-                            )
-                            else view?.customToast?.showToast(
-                                R.string.error
-                            )
-                        }) { t ->
-                            showError(t)
-                        })
-                dialog.dismiss()
-            }
-            .show()
+        val preview = comment.text?.trim()?.takeIf { it.isNotEmpty() }
+        ReportDialog(context, ReportDialog.Target.COMMENT, preview) { result ->
+            appendJob(
+                interactor.reportComment(
+                    authorId,
+                    comment.commented.sourceOwnerId,
+                    comment.getObjectId(),
+                    result.legacyReason
+                )
+                    .fromIOToMain({ p ->
+                        if (p == 1) view?.customToast?.showToast(
+                            R.string.report_sent
+                        )
+                        else view?.customToast?.showToast(
+                            R.string.report_sent_error
+                        )
+                    }) { t ->
+                        showError(t)
+                    })
+        }.show()
     }
 
     fun fireWhoLikesClick(comment: Comment) {
@@ -814,6 +842,8 @@ class CommentsPresenter(
     }
 
     fun fireSendClick() {
+        if (sendingNow || !canPostComments || !canSendComment()) return
+        view?.setButtonSendAvailable(false)
         sendNormalComment()
     }
 
@@ -834,13 +864,13 @@ class CommentsPresenter(
     }
 
     private fun sendQuickComment(intent: CommentIntent) {
+        if (sendingNow || !canPostComments) return
         setSendingNow(true)
         if (intent.replyToComment == null && commentThread != null) intent.setReplyToComment(
             commentThread
         )
-        val accountId = authorId
         appendJob(
-            interactor.send(accountId, commented, commentThread, intent)
+            interactor.send(authorId, commented, commentThread, intent)
                 .fromIOToMain({ onQuickSendResponse(it) }) { t ->
                     onSendError(
                         t
@@ -850,6 +880,7 @@ class CommentsPresenter(
 
     private fun onSendError(t: Throwable) {
         setSendingNow(false)
+        resolveSendButtonAvailability()
         showError(t)
     }
 
@@ -862,19 +893,23 @@ class CommentsPresenter(
     }
 
     private fun handleCommentAdded(comment: Comment?) {
-        view?.showCommentSentToast()
         if (comment == null) {
+            view?.showCommentSentToast()
             fireRefreshClick()
+            return
+        }
+        if (findCommentById(comment.getObjectId()) != null) {
+            return
+        }
+        view?.showCommentSentToast()
+        if (!directionDesc) {
+            commentedState?.firstCommentId = comment.id
+            data.add(comment)
+            view?.notifyDataAddedToTop(1)
         } else {
-            if (!directionDesc) {
-                commentedState?.firstCommentId = comment.id
-                data.add(comment)
-                view?.notifyDataAddedToTop(1)
-            } else {
-                commentedState?.lastCommentId = comment.id
-                data.add(0, comment)
-                view?.notifyDataAddedToBottom(1)
-            }
+            commentedState?.lastCommentId = comment.id
+            data.add(0, comment)
+            view?.notifyDataAddedToBottom(1)
         }
     }
 
@@ -899,12 +934,14 @@ class CommentsPresenter(
         return CommentIntent(authorId)
             .setMessage(body)
             .setReplyToComment(replyToComment)
+            .setReplyToUser(replyTo?.fromId.orZero())
             .setDraftMessageId(draftCommentId)
     }
 
     private fun setSendingNow(sendingNow: Boolean) {
         this.sendingNow = sendingNow
         resolveProgressDialog()
+        resolveSendButtonAvailability()
     }
 
     private fun resolveProgressDialog() {
@@ -991,6 +1028,7 @@ class CommentsPresenter(
     fun fireStickerClick(sticker: Sticker) {
         val intent = CommentIntent(authorId)
             .setReplyToComment(replyTo?.getObjectId())
+            .setReplyToUser(replyTo?.fromId.orZero())
             .setStickerId(sticker.id)
         sendQuickComment(intent)
     }
@@ -1198,6 +1236,17 @@ class CommentsPresenter(
                     )
                     break
                 }
+                if (comment.hasThreads()) {
+                    val inThread =
+                        comment.threads.orEmpty().any { it.getObjectId() == focusToComment }
+                    if (inThread) {
+                        comment.setAnimationNow(true)
+                        focusToComment = null
+                        view?.notifyItemChanged(i)
+                        view?.moveFocusTo(i, true)
+                        break
+                    }
+                }
             }
         }
     }
@@ -1206,7 +1255,11 @@ class CommentsPresenter(
         // отменяем загрузку из БД если активна
         cacheLoadingDisposable.clear()
         data.clear()
-        data.addAll(if (isTopic) bundle.comments.distinctBy { it.getObjectId() } else bundle.comments)
+        data.addAll(
+            if (isTopic) withoutKnownComments(bundle.comments.distinctBy { it.getObjectId() }) else withoutKnownComments(
+                bundle.comments
+            )
+        )
         if (isTopic) {
             topicPager.initial(
                 if (directionDesc && focusToComment == null) "desc" else "asc",
@@ -1219,6 +1272,7 @@ class CommentsPresenter(
             resolveTopicPosition()
         }
         commentedState = CommentedState(bundle.firstCommentId, bundle.lastCommentId)
+        canPostComments = bundle.canPost
         updateAdminLevel(bundle.adminLevel.orZero())
 
         // init poll once
@@ -1232,6 +1286,7 @@ class CommentsPresenter(
         }
         resolveOptionMenu()
         resolveHeaderFooterViews()
+        resolveCanPostState()
     }
 
     private fun loadCachedData() {
@@ -1246,6 +1301,16 @@ class CommentsPresenter(
 
     private fun resolveCanSendAsAdminView() {
         view?.setCanSendSelectAuthor(commented.sourceType == CommentedType.POST || adminLevel >= VKApiCommunity.AdminLevel.MODERATOR)
+    }
+
+    private fun resolveCanPostState() {
+        view?.setCommentInputVisible(canPostComments)
+        view?.setCommentsClosedNoticeVisible(!canPostComments)
+        if (!canPostComments) {
+            replyTo = null
+            resolveReplyViews()
+        }
+        resolveSendButtonAvailability()
     }
 
     override fun onGuiCreated(viewHost: ICommentsView) {
@@ -1270,6 +1335,7 @@ class CommentsPresenter(
         resolveBodyView()
         resolveHeaderFooterViews()
         resolveCenterProgressView()
+        resolveCanPostState()
     }
 
     private fun onCachedDataReceived(comments: List<Comment>) {

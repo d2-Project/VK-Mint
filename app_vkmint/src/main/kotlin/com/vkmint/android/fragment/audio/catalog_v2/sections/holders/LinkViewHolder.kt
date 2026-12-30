@@ -69,26 +69,24 @@ class LinkViewHolder(itemView: View) : IViewHolder(itemView) {
             }
         }
         itemView.setOnClickListener {
-            if (itemView.context is Activity) {
-                when {
-                    PATTERN_CATALOG_V2_SAVED.containsMatchIn(item.url.orEmpty()) -> {
-                        val accountId = Settings.get().accounts().current
-                        PlaceFactory.getAudiosLocalPlace(accountId).tryOpenWith(itemView.context)
-                    }
+            when {
+                PATTERN_CATALOG_V2_SAVED.containsMatchIn(item.url.orEmpty()) -> {
+                    val accountId = Settings.get().accounts().current
+                    PlaceFactory.getAudiosLocalPlace(accountId).tryOpenWith(itemView.context)
+                }
 
-                    PATTERN_CATALOG_V2_MY_PLAYLIST.containsMatchIn(item.url.orEmpty()) -> {
-                        val accountId = Settings.get().accounts().current
-                        PlaceFactory.getAudioPlaylistsPlace(accountId, accountId)
-                            .tryOpenWith(itemView.context)
-                    }
+                PATTERN_CATALOG_V2_MY_PLAYLIST.containsMatchIn(item.url.orEmpty()) -> {
+                    val accountId = Settings.get().accounts().current
+                    PlaceFactory.getAudioPlaylistsPlace(accountId, accountId)
+                        .tryOpenWith(itemView.context)
+                }
 
-                    else -> {
-                        openUrl(
-                            itemView.context as Activity,
-                            Settings.get().accounts().current,
-                            item.url
-                        )
-                    }
+                else -> {
+                    openUrl(
+                        itemView.context as Activity,
+                        Settings.get().accounts().current,
+                        item.url
+                    )
                 }
             }
         }

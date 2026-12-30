@@ -73,6 +73,7 @@ interface IChatView : IBasicMessageListView, IErrorView, IToastView {
     fun showEditAttachmentsDialog(attachments: MutableList<AttachmentEntry>, isGroupChat: Boolean)
 
     fun displayEditingMessage(message: Message?)
+    fun goToMessageEdit(accountId: Long, message: Message)
 
     fun notifyEditAttachmentChanged(index: Int)
     fun notifyEditAttachmentRemoved(index: Int)

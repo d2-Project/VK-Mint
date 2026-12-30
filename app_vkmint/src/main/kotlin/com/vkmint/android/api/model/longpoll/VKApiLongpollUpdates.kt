@@ -15,6 +15,7 @@ class VKApiLongpollUpdates {
 
     var typingMessageOrUploadingInConversationUpdates: MutableList<TypingMessageOrUploadingInConversationUpdate>? =
         null
+    var messageFlushedUpdates: MutableList<MessageFlushedUpdate>? = null
     var messageFlagsResetUpdates: MutableList<MessageFlagsResetUpdate>? = null
     var messageFlagsSetUpdates: MutableList<MessageFlagsSetUpdate>? = null
     var inputMessagesSetReadUpdates: MutableList<InputMessagesSetReadUpdate>? = null
@@ -27,7 +28,8 @@ class VKApiLongpollUpdates {
         null
 
     fun isOnlyAddMessages(): Boolean {
-        return typingMessageOrUploadingInConversationUpdates.isNullOrEmpty() &&
+        return messageFlushedUpdates.isNullOrEmpty() &&
+                typingMessageOrUploadingInConversationUpdates.isNullOrEmpty() &&
                 messageFlagsResetUpdates.isNullOrEmpty() &&
                 messageFlagsSetUpdates.isNullOrEmpty() &&
                 inputMessagesSetReadUpdates.isNullOrEmpty() &&
@@ -52,6 +54,9 @@ class VKApiLongpollUpdates {
 
             AbsLongpollEvent.ACTION_MESSAGE_EDITED, AbsLongpollEvent.ACTION_MESSAGE_CHANGED, AbsLongpollEvent.ACTION_MESSAGE_ADDED -> addMessageUpdates =
                 addAndReturn(addMessageUpdates, update as AddMessageUpdate)
+
+            AbsLongpollEvent.ACTION_MESSAGE_FLUSHED -> messageFlushedUpdates =
+                addAndReturn(messageFlushedUpdates, update as MessageFlushedUpdate)
 
             AbsLongpollEvent.ACTION_MESSAGE_REACTION_CHANGE -> messageReactionChangedUpdates =
                 addAndReturn(
@@ -97,6 +102,7 @@ class VKApiLongpollUpdates {
 
     val updatesCount: Int
         get() = safeCountOfMultiple(
+            messageFlushedUpdates,
             typingMessageOrUploadingInConversationUpdates,
             addMessageUpdates,
             messageFlagsResetUpdates,

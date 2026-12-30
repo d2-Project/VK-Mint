@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.android.api.model.server.VKApiAudioUploadServer
 import com.vkmint.common.contentLength
 import com.vkmint.android.exception.NotFoundException
@@ -27,7 +26,6 @@ class RemoteAudioPlayUploadable(private val context: Context, private val networ
     IUploadable<Audio> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Audio>> {
         var inputSource: Source? = null

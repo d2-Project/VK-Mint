@@ -149,8 +149,8 @@ class FileManagerSelectPresenter(
             view?.resolveEmptyText(fileList.isEmpty())
             view?.resolveLoading(isLoading)
             view?.notifyAllChanged()
-            directoryScrollPositions.remove(path.absolutePath)?.let { scroll ->
-                view?.restoreScroll(scroll.first, scroll.second)
+            directoryScrollPositions.remove(path.absolutePath)?.let { (val first, val second) ->
+                view?.restoreScroll(first, second)
             } ?: view?.restoreScroll(LinearLayoutManagerSavedState(), 0)
         }, {
             view?.onError(it)

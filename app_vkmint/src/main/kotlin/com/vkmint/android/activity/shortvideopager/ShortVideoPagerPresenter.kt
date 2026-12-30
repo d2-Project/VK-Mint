@@ -297,10 +297,10 @@ class ShortVideoPagerPresenter(
                 add
             )
                 .fromIOToMain(
-                    { pair ->
+                    { (val first, val second) ->
                         onLikesResponse(
-                            pair.first,
-                            pair.second,
+                            first,
+                            second,
                             mCurrentIndex
                         )
                     }

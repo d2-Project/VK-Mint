@@ -7,4 +7,8 @@
     <color name="default_message_status">#36638D</color>
     <color name="ic_launcher_background">#000000</color>
     <color name="ic_vk_background">#0079FF</color>
+    <color name="report_background_fallback">#FFFFFF</color>
+    <color name="report_text_fallback">#1C1C1E</color>
+    <color name="report_muted_fallback">#8E8E93</color>
+    <color name="report_accent_fallback">#346096</color>
 </resources>

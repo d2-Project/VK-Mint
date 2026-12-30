@@ -18,6 +18,7 @@ import com.vkmint.android.activity.shortvideopager.ShortVideoPagerActivity
 import com.vkmint.common.activity.slidr.Slidr.attach
 import com.vkmint.common.activity.slidr.model.SlidrConfig
 import com.vkmint.android.activity.storypager.StoryPagerActivity
+import com.vkmint.android.fragment.attachments.messageedit.MessageEditFragment
 import com.vkmint.android.fragment.audio.player.AudioPlayerFragment
 import com.vkmint.android.fragment.audio.player.AudioPlayerFragment.Companion.newInstance
 import com.vkmint.android.fragment.messages.chat.ChatFragment.Companion.newInstance
@@ -27,6 +28,7 @@ import com.vkmint.android.listener.ActivityFuturesListener
 import com.vkmint.android.media.music.MusicPlaybackController
 import com.vkmint.android.media.music.MusicPlaybackService
 import com.vkmint.android.model.Document
+import com.vkmint.android.model.Message
 import com.vkmint.android.model.Peer
 import com.vkmint.android.place.Place
 import com.vkmint.android.place.PlaceProvider
@@ -183,6 +185,12 @@ class ChatActivity : NoMainActivity(), PlaceProvider, ActivityFuturesListener, S
                 val player = supportFragmentManager.findFragmentByTag("audio_player")
                 if (player is AudioPlayerFragment) player.dismiss()
                 newInstance(args).show(supportFragmentManager, "audio_player")
+            }
+
+            Place.EDIT_MESSAGE -> {
+                val message: Message = args.getParcelableCompat(Extra.MESSAGE) ?: return
+                val accountId = args.getLong(Extra.ACCOUNT_ID)
+                attachToFront(MessageEditFragment.newInstance(accountId, message))
             }
 
             else -> Utils.openPlaceWithSwipebleActivity(this, place)

@@ -30,54 +30,53 @@ internal class CommentsApi(accountId: Long, provider: IServiceProvider) :
         return provideService(ICommentsService(), TokenType.USER)
             .flatMapConcat {
                 it.get(
-                    "var comment_id = Args.comment_id;\n" +
-                            "var owner_id = Args.owner_id;\n" +
-                            "var source_id = Args.source_id;\n" +
-                            "var start_comment_id = Args.start_comment_id;\n" +
-                            "var offset = Args.offset;\n" +
-                            "var count = Args.count;\n" +
-                            "var sort = Args.sort;\n" +
+                    "var comment_id = 0;\n" +
+                            "if(Args.comment_id != null){ comment_id = parseInt(Args.comment_id); }\n" +
+                            "if(comment_id == null){ comment_id = 0; }\n" +
+                            "var owner_id = 0;\n" +
+                            "if(Args.owner_id != null){ owner_id = parseInt(Args.owner_id); }\n" +
+                            "if(owner_id == null){ owner_id = 0; }\n" +
+                            "var source_id = 0;\n" +
+                            "if(Args.source_id != null){ source_id = parseInt(Args.source_id); }\n" +
+                            "if(source_id == null){ source_id = 0; }\n" +
+                            "var start_comment_id = 0;\n" +
+                            "if(Args.start_comment_id != null){ start_comment_id = parseInt(Args.start_comment_id); }\n" +
+                            "if(start_comment_id == null){ start_comment_id = 0; }\n" +
+                            "var offset = 0;\n" +
+                            "if(Args.offset != null){ offset = parseInt(Args.offset); }\n" +
+                            "if(offset == null){ offset = 0; }\n" +
+                            "var count = 20;\n" +
+                            "if(Args.count != null){ count = parseInt(Args.count); }\n" +
+                            "if(count == null){ count = 20; }\n" +
+                            "var sort = \"asc\";\n" +
+                            "if(Args.sort != null){ sort = Args.sort; }\n" +
                             "var access_key = Args.access_key;\n" +
                             "var source_type = Args.source_type;\n" +
                             "var fields = Args.fields;\n" +
                             "\n" +
-                            "var positive_group_id;\n" +
-                            "if(owner_id < 0){\n" +
-                            "    positive_group_id = -owner_id;\n" +
-                            "} else {\n" +
-                            "    positive_group_id = owner_id;\n" +
-                            "}\n" +
+                            "var positive_group_id = owner_id;\n" +
+                            "if(owner_id < 0){ positive_group_id = 0 - owner_id; }\n" +
                             "\n" +
                             "var admin_level = 0;\n" +
                             "if(owner_id < 0){\n" +
-                            "    admin_level = API.groups.getById({\"v\":\"" + Constants.API_VERSION + "\",\"group_id\":positive_group_id,\n" +
-                            "        \"fields\":\"admin_level\"}).groups[0].admin_level;\n" +
+                            "    var g = API.groups.getById({\"v\":\"" + Constants.API_VERSION + "\",\"group_id\":positive_group_id,\"fields\":\"admin_level\"});\n" +
+                            "    if(g != null){\n" +
+                            "        if(g.groups != null){\n" +
+                            "            if(g.groups.length > 0){\n" +
+                            "                if(g.groups[0] != null){\n" +
+                            "                    if(g.groups[0].admin_level != null){ admin_level = parseInt(g.groups[0].admin_level); }\n" +
+                            "                }\n" +
+                            "            }\n" +
+                            "        }\n" +
+                            "    }\n" +
+                            "    if(admin_level == null){ admin_level = 0; }\n" +
                             "}\n" +
                             "\n" +
-                            "var result;\n" +
+                            "var result = null;\n" +
                             "if(source_type == \"post\"){\n" +
-                            "    if(comment_id != 0)\n" +
-                            "    {\n" +
-                            "    \tresult = API.wall.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
+                            "    var post_params = {\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
                             "        \"post_id\":source_id, \n" +
                             "        \"need_likes\":\"1\", \n" +
-                            "        \"start_comment_id\":start_comment_id, \n" +
-                            "        \"offset\":offset, \n" +
-                            "        \"count\":count, \n" +
-                            "        \"sort\":sort, \n" +
-                            "        \"preview_length\":\"0\", \n" +
-                            "        \"extended\":\"1\",\n" +
-                            "        \"comment_id\":comment_id,\n" +
-                            "        \"thread_items_count\":\"10\",\n" +
-                            "        \"fields\":fields\n" +
-                            "    });\n" +
-                            "    }\n" +
-                            "    else\n" +
-                            "    {\n" +
-                            "    result = API.wall.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"post_id\":source_id, \n" +
-                            "        \"need_likes\":\"1\", \n" +
-                            "        \"start_comment_id\":start_comment_id, \n" +
                             "        \"offset\":offset, \n" +
                             "        \"count\":count, \n" +
                             "        \"sort\":sort, \n" +
@@ -85,8 +84,10 @@ internal class CommentsApi(accountId: Long, provider: IServiceProvider) :
                             "        \"extended\":\"1\",\n" +
                             "        \"thread_items_count\":\"10\",\n" +
                             "        \"fields\":fields\n" +
-                            "    });\n" +
-                            "    }\n" +
+                            "    };\n" +
+                            "    if(start_comment_id > 0){ post_params.start_comment_id = start_comment_id; }\n" +
+                            "    if(comment_id > 0){ post_params.comment_id = comment_id; }\n" +
+                            "    result = API.wall.getComments(post_params);\n" +
                             "}\n" +
                             "\n" +
                             "if(source_type == \"photo\"){\n" +
@@ -129,59 +130,35 @@ internal class CommentsApi(accountId: Long, provider: IServiceProvider) :
                             "\n" +
                             "var first_id = 0;\n" +
                             "if(source_type == \"post\"){\n" +
-                            "   if(comment_id != 0)\n" +
-                            "   {\n" +
-                            "   first_id = API.wall.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"post_id\":source_id, \"count\":\"1\", \"sort\":\"asc\", \"comment_id\":comment_id, \"thread_items_count\":\"10\"}).items[0].id;\n" +
-                            "   }\n" +
-                            "   else\n" +
-                            "   {\n" +
-                            "   first_id = API.wall.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"post_id\":source_id, \"count\":\"1\", \"sort\":\"asc\", \"thread_items_count\":\"10\"}).items[0].id;\n" +
-                            "   }\n" +
+                            "   var first_params = {\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \"post_id\":source_id, \"count\":1, \"sort\":\"asc\"};\n" +
+                            "   if(comment_id > 0){ first_params.comment_id = comment_id; }\n" +
+                            "   var first = API.wall.getComments(first_params);\n" +
+                            "   if(first != null){ if(first.items != null){ if(first.items.length != null){ if(first.items.length > 0){ if(first.items[0] != null){ if(first.items[0].id != null){ first_id = parseInt(first.items[0].id); } } } } } }\n" +
                             "}\n" +
-                            "\n" +
                             "if(source_type == \"photo\"){\n" +
-                            "   first_id = API.photos.getComments({\"v\":\"" + Constants.API_VERSION + "\",\n" +
-                            "        \"owner_id\":owner_id, \n" +
-                            "        \"photo_id\":source_id, \n" +
-                            "        \"count\":\"1\", \n" +
-                            "        \"sort\":\"asc\", \n" +
-                            "        \"access_key\":access_key}).items[0].id;\n" +
+                            "   var firstp = API.photos.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \"photo_id\":source_id, \"count\":1, \"sort\":\"asc\", \"access_key\":access_key});\n" +
+                            "   if(firstp != null){ if(firstp.items != null){ if(firstp.items.length != null){ if(firstp.items.length > 0){ if(firstp.items[0] != null){ if(firstp.items[0].id != null){ first_id = parseInt(firstp.items[0].id); } } } } } }\n" +
                             "}\n" +
-                            "\n" +
                             "if(source_type == \"video\"){\n" +
-                            "   first_id = API.video.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"video_id\":source_id, \"count\":\"1\", \"sort\":\"asc\"}).items[0].id;\n" +
+                            "   var firstv = API.video.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \"video_id\":source_id, \"count\":1, \"sort\":\"asc\"});\n" +
+                            "   if(firstv != null){ if(firstv.items != null){ if(firstv.items.length != null){ if(firstv.items.length > 0){ if(firstv.items[0] != null){ if(firstv.items[0].id != null){ first_id = parseInt(firstv.items[0].id); } } } } } }\n" +
                             "}\n" +
-                            "\n" +
-                            "// Topic boundaries are tracked by raw offsets and count.\n" +
                             "\n" +
                             "var last_id = 0;\n" +
                             "if(source_type == \"post\"){\n" +
-                            "    if(comment_id != 0)\n" +
-                            "    {\n" +
-                            "    last_id = API.wall.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"post_id\":source_id, \"count\":\"1\", \"sort\":\"desc\", \"comment_id\":comment_id, \"thread_items_count\":\"10\"}).items[0].id;\n" +
-                            "    }\n" +
-                            "    else\n" +
-                            "    {\n" +
-                            "    last_id = API.wall.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"post_id\":source_id, \"count\":\"1\", \"sort\":\"desc\", \"thread_items_count\":\"10\"}).items[0].id;\n" +
-                            "    }\n" +
+                            "    var last_params = {\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \"post_id\":source_id, \"count\":1, \"sort\":\"desc\"};\n" +
+                            "    if(comment_id > 0){ last_params.comment_id = comment_id; }\n" +
+                            "    var last = API.wall.getComments(last_params);\n" +
+                            "    if(last != null){ if(last.items != null){ if(last.items.length != null){ if(last.items.length > 0){ if(last.items[0] != null){ if(last.items[0].id != null){ last_id = parseInt(last.items[0].id); } } } } } }\n" +
                             "}\n" +
-                            "\n" +
                             "if(source_type == \"photo\"){\n" +
-                            "    last_id = API.photos.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"photo_id\":source_id, \"count\":\"1\", \"sort\":\"desc\"}).items[0].id;\n" +
+                            "    var lastp = API.photos.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \"photo_id\":source_id, \"count\":1, \"sort\":\"desc\"});\n" +
+                            "    if(lastp != null){ if(lastp.items != null){ if(lastp.items.length != null){ if(lastp.items.length > 0){ if(lastp.items[0] != null){ if(lastp.items[0].id != null){ last_id = parseInt(lastp.items[0].id); } } } } } }\n" +
                             "}\n" +
-                            "\n" +
                             "if(source_type == \"video\"){\n" +
-                            "    last_id = API.video.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \n" +
-                            "        \"video_id\":source_id, \"count\":\"1\", \"sort\":\"desc\"}).items[0].id;\n" +
+                            "    var lastv = API.video.getComments({\"v\":\"" + Constants.API_VERSION + "\",\"owner_id\":owner_id, \"video_id\":source_id, \"count\":1, \"sort\":\"desc\"});\n" +
+                            "    if(lastv != null){ if(lastv.items != null){ if(lastv.items.length != null){ if(lastv.items.length > 0){ if(lastv.items[0] != null){ if(lastv.items[0].id != null){ last_id = parseInt(lastv.items[0].id); } } } } } }\n" +
                             "}\n" +
-                            "\n" +
-                            "// Topic boundaries are tracked by raw offsets and count.\n" +
                             "\n" +
                             "return {\"main\": result, \n" +
                             "    \"first_id\": first_id, \n" +

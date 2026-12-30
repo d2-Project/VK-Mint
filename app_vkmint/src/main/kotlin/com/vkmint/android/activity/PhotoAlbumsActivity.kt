@@ -40,6 +40,11 @@ class PhotoAlbumsActivity : NoMainActivity(), PlaceProvider {
                 .replace(noMainContainerViewId, fragment)
                 .addToBackStack("photos")
                 .commit()
+        } else if (place.type == Place.SINGLE_PHOTO) {
+            place.launchActivityForResult(
+                this,
+                SinglePhotoActivity.newInstance(this, place.safeArguments())
+            )
         }
     }
 }

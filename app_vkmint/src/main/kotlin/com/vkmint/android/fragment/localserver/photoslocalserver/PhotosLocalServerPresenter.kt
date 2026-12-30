@@ -259,13 +259,13 @@ class PhotosLocalServerPresenter(accountId: Long, savedInstanceState: Bundle?) :
                     } else {
                         emit(Pair(mem.nativePointer, Index))
                     }
-                }.fromIOToMain({
+                }.fromIOToMain({ (val first, val second) ->
                     view?.displayGalleryUnSafe(
                         accountId,
                         -311,
                         accountId,
-                        it.first,
-                        it.second,
+                        first,
+                        second,
                         reverse
                     )
                 }) { obj -> obj.printStackTrace() })

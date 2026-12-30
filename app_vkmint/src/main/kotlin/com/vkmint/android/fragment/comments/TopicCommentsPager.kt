@@ -17,10 +17,10 @@ internal class TopicCommentsPager {
     ): Page<T> {
         check(hasMore(sort)) { "Topic pagination has reached the end" }
         do {
-            val page = request(offset(sort))
-            val fresh = fresh(page.items, loadedIds, id).filter(accept)
-            received(sort, page.items.size, page.total, page.items.map(id))
-            if (fresh.isNotEmpty() || !hasMore(sort)) return Page(fresh, page.total)
+            (val items, val total) = request(offset(sort))
+            val fresh = fresh(items, loadedIds, id).filter(accept)
+            received(sort, items.size, total, items.map(id))
+            if (fresh.isNotEmpty() || !hasMore(sort)) return Page(fresh, total)
         } while (hasMore(sort))
         error("Topic pagination made no progress")
     }

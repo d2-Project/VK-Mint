@@ -50,12 +50,12 @@ abstract class AbsSearchPresenter<V : IBaseSearchView<T>, C : BaseSearchCriteria
         setLoadingNow(true)
         searchDisposable.add(
             doSearch(accountId, cloneCriteria, nf)
-                .fromIOToMain({
+                .fromIOToMain({ (val first, val second) ->
                     onSearchDataReceived(
                         cloneCriteria,
                         nf,
-                        it.first,
-                        it.second
+                        first,
+                        second
                     )
                 }, { onSearchError(it) })
         )

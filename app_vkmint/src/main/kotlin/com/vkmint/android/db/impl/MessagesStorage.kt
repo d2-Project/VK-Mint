@@ -81,6 +81,17 @@ internal class MessagesStorage(base: AppStorages) : AbsStorage(base), IMessagesS
 
     override fun insert(accountId: Long, dbos: List<MessageDboEntity>): Flow<IntArray> {
         return flow {
+            val uri = getMessageContentUriFor(accountId)
+            for (dbo in dbos) {
+                if (dbo.randomId > 0) {
+                    contentResolver.delete(
+                        uri,
+                        MessagesColumns.FULL_PEER_ID + " = " + dbo.peerId +
+                                " AND " + MessagesColumns.FULL_RANDOM_ID + " = " + dbo.randomId,
+                        null
+                    )
+                }
+            }
             val operations = ArrayList<ContentProviderOperation>()
             val indexes = IntArray(dbos.size)
             for (i in dbos.indices) {
@@ -573,9 +584,24 @@ internal class MessagesStorage(base: AppStorages) : AbsStorage(base), IMessagesS
             )
             if (count > 0) {
                 emit(true)
-            } else {
-                throw NotFoundException()
+                return@flow
             }
+            if (vkCmId != null) {
+                val found = contentResolver.query(
+                    uri,
+                    arrayOf(MessagesColumns.CONVERSATION_MESSAGE_ID),
+                    MessagesColumns.PEER_ID + " = ? AND " + MessagesColumns.CONVERSATION_MESSAGE_ID + " = ?",
+                    arrayOf(peerId.toString(), vkCmId.toString()),
+                    null
+                )?.use { cursor ->
+                    cursor.moveToNext()
+                } == true
+                if (found) {
+                    emit(true)
+                    return@flow
+                }
+            }
+            throw NotFoundException()
         }
     }
 
@@ -736,6 +762,67 @@ internal class MessagesStorage(base: AppStorages) : AbsStorage(base), IMessagesS
                 }
             }
             emit(null)
+        }
+    }
+
+    override fun requeueMessagesWithStatus(
+        accountIds: Collection<Long>,
+        @MessageStatus status: Int
+    ): Flow<Int> {
+        return flow {
+            val contentValues = ContentValues()
+            contentValues.put(MessagesColumns.STATUS, MessageStatus.QUEUE)
+            var total = 0
+            for (accountId in accountIds) {
+                if (!isActive()) {
+                    break
+                }
+                total += contentResolver.update(
+                    getMessageContentUriFor(accountId),
+                    contentValues,
+                    MessagesColumns.STATUS + " = ?",
+                    arrayOf(status.toString())
+                )
+            }
+            emit(total)
+        }
+    }
+
+    override fun findMessageIdsWithStatus(
+        accountIds: Collection<Long>,
+        @MessageStatus status: Int
+    ): Flow<List<Triple<Long, Long, Int>>> {
+        return flow {
+            val result = ArrayList<Triple<Long, Long, Int>>()
+            val projection = arrayOf(
+                MessagesColumns.PEER_ID,
+                MessagesColumns.CONVERSATION_MESSAGE_ID
+            )
+            val where = MessagesColumns.STATUS + " = ?"
+            val args = arrayOf(status.toString())
+            for (accountId in accountIds) {
+                if (!isActive()) {
+                    break
+                }
+                contentResolver.query(
+                    getMessageContentUriFor(accountId),
+                    projection,
+                    where,
+                    args,
+                    null
+                )?.use { cursor ->
+                    while (cursor.moveToNext()) {
+                        result.add(
+                            Triple(
+                                accountId,
+                                cursor.getLong(0),
+                                cursor.getInt(1)
+                            )
+                        )
+                    }
+                }
+            }
+            emit(result)
         }
     }
 

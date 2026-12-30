@@ -21,8 +21,14 @@ import com.vkmint.android.listener.EndlessRecyclerOnScrollListener
 import com.vkmint.android.listener.OnSectionResumeCallback
 import com.vkmint.android.listener.PicassoPauseOnScrollListener
 import com.vkmint.android.model.LoadMoreState
+import com.vkmint.android.model.feedback.CommentFeedback
 import com.vkmint.android.model.feedback.Feedback
+import com.vkmint.android.model.feedback.FeedbackModelType
+import com.vkmint.android.model.feedback.LikeCommentFeedback
+import com.vkmint.android.model.feedback.MentionCommentFeedback
+import com.vkmint.android.model.feedback.ReplyCommentFeedback
 import com.vkmint.android.place.Place
+import com.vkmint.android.place.PlaceFactory
 import com.vkmint.android.settings.Settings
 import com.vkmint.android.util.ViewUtils.setupSwipeRefreshLayoutWithCurrentTheme
 import com.vkmint.android.view.LoadMoreFooterHelper
@@ -154,6 +160,51 @@ class FeedbackFragment : PlaceSupportMvpFragment<FeedbackPresenter, IFeedbackVie
     )
 
     override fun onNotificationClick(notification: Feedback) {
+        val accountId = requireArguments().getLong(Extra.ACCOUNT_ID)
+        when (notification.getModelType()) {
+            FeedbackModelType.MODEL_LIKECOMMENT_FEEDBACK -> {
+                val comment = (notification as LikeCommentFeedback).liked
+                val commented = comment?.commented
+                if (comment != null) {
+                    PlaceFactory.getCommentsPlace(accountId, commented, comment.getObjectId())
+                        .tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            FeedbackModelType.MODEL_REPLYCOMMENT_FEEDBACK -> {
+                val comment = (notification as ReplyCommentFeedback).feedbackComment
+                    ?: notification.ownComment
+                val commented = comment?.commented
+                if (comment != null) {
+                    PlaceFactory.getCommentsPlace(accountId, commented, comment.getObjectId())
+                        .tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            FeedbackModelType.MODEL_MENTIONCOMMENT_FEEDBACK -> {
+                val comment = (notification as MentionCommentFeedback).where
+                val commented = comment?.commented
+                if (comment != null) {
+                    PlaceFactory.getCommentsPlace(accountId, commented, comment.getObjectId())
+                        .tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            FeedbackModelType.MODEL_COMMENT_FEEDBACK -> {
+                val comment = (notification as CommentFeedback).comment
+                val commented = comment?.commented
+                if (comment != null) {
+                    PlaceFactory.getCommentsPlace(accountId, commented, comment.getObjectId())
+                        .tryOpenWith(requireActivity())
+                    return
+                }
+            }
+
+            else -> {}
+        }
         presenter?.fireItemClick(
             notification
         )

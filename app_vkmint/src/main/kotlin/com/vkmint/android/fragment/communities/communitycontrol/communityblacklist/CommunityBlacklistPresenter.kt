@@ -67,11 +67,11 @@ class CommunityBlacklistPresenter(
         appendJob(
             groupSettingsInteractor.getBanned(accountId, groupId, startFrom, COUNT)
                 .fromIOToMain(
-                    {
+                    { (val first, val second) ->
                         onBannedUsersReceived(
                             startFrom,
-                            it.second,
-                            it.first
+                            second,
+                            first
                         )
                     }
                 ) { throwable -> onRequqestError(throwable) })

@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.common.contentLength
 import com.vkmint.android.domain.mappers.Dto2Model
 import com.vkmint.android.exception.NotFoundException
@@ -27,17 +26,12 @@ class AudioUploadable(private val context: Context, private val networker: INetw
     IUploadable<Audio> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Audio>> {
         val accountId = upload.accountId
-        val serverSingle = if (initialServer == null) {
-            networker.vkDefault(accountId)
-                .audio()
-                .uploadServer
-        } else {
-            toFlow(initialServer)
-        }
+        val serverSingle = networker.vkDefault(accountId)
+            .audio()
+            .uploadServer
         return serverSingle.flatMapConcat { server ->
             var inputSource: Source? = null
             try {

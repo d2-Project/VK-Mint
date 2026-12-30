@@ -193,10 +193,10 @@ class MessagesLookFragment : PlaceSupportMvpFragment<MessagesLookPresenter, IMes
                                 onSelect {
                                     val dlgAlert = MaterialAlertDialogBuilder(requireActivity())
                                     dlgAlert.setIcon(R.drawable.report_red)
-                                    dlgAlert.setMessage(R.string.do_report)
-                                    dlgAlert.setTitle(R.string.select)
+                                    dlgAlert.setMessage(R.string.report_spam_subtitle)
+                                    dlgAlert.setTitle(R.string.report_spam_title)
                                     dlgAlert.setPositiveButton(
-                                        R.string.button_yes
+                                        R.string.report_send
                                     ) { _, _ -> presenter?.fireActionModeSpamClick() }
                                     dlgAlert.setNeutralButton(
                                         R.string.delete
@@ -526,9 +526,8 @@ class MessagesLookFragment : PlaceSupportMvpFragment<MessagesLookPresenter, IMes
             buttonSpam.setOnClickListener {
                 MaterialAlertDialogBuilder(requireActivity())
                     .setIcon(R.drawable.report_red)
-                    .setMessage(R.string.do_report)
-                    .setTitle(R.string.select)
-                    .setPositiveButton(R.string.button_yes) { _, _ ->
+                    .setTitle(R.string.report_spam_title)
+                    .setPositiveButton(R.string.report_send) { _, _ ->
                         reference.get()?.presenter?.fireActionModeSpamClick()
                         hide()
                     }

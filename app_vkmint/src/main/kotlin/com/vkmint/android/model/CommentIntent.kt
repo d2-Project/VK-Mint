@@ -5,6 +5,8 @@ class CommentIntent(val authorId: Long) {
         private set
     var replyToComment: Int? = null
         private set
+    var replyToUser: Long = 0L
+        private set
     var draftMessageId: Int? = null
         private set
     var stickerId: Int? = null
@@ -24,6 +26,11 @@ class CommentIntent(val authorId: Long) {
 
     fun setReplyToComment(replyToComment: Int?): CommentIntent {
         this.replyToComment = replyToComment
+        return this
+    }
+
+    fun setReplyToUser(replyToUser: Long): CommentIntent {
+        this.replyToUser = replyToUser
         return this
     }
 

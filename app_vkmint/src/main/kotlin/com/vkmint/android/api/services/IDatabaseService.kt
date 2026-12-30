@@ -175,7 +175,7 @@ class IDatabaseService : IServiceRest() {
     ): Flow<BaseResponse<Items<VKApiCity>>> {
         return rest.request(
             "database.getCities", form(
-                "country_id" to countryId,
+                "country_id" to countryId.takeIf { it > 0 },
                 "region_id" to regionId,
                 "q" to query,
                 "need_all" to needAll,

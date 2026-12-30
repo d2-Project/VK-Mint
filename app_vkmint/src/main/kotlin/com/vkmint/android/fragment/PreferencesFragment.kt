@@ -1133,6 +1133,12 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
                 titleRes = R.string.emojis_full_screen
             }
 
+            switch("fullscreen_message_editor") {
+                defaultValue = true
+                titleRes = R.string.fullscreen_editor
+                summaryRes = R.string.fullscreen_editor_summary
+            }
+
             switch("over_ten_attach") {
                 defaultValue = false
                 titleRes = R.string.over_ten_attach

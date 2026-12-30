@@ -192,17 +192,25 @@ class FilterEditFragment : BottomSheetDialogFragment(), OptionClickListener {
                 selectCountryDialog.show(parentFragmentManager, "countries")
             }
 
-            DatabaseOption.TYPE_CITY -> if (dependency is DatabaseOption && dependency.value != null) {
-                val countryId = (dependency.value ?: return).id
-                showCitiesDialog(databaseOption, countryId)
-            } else {
-                val message = getString(
-                    R.string.please_select_option, getString(
-                        (dependency ?: return).title
+            DatabaseOption.TYPE_CITY -> when (dependency) {
+                is DatabaseOption if dependency.value != null -> {
+                    val countryId = (dependency.value ?: return).id
+                    showCitiesDialog(databaseOption, countryId)
+                }
+
+                null -> {
+                    showCitiesDialog(databaseOption, 0)
+                }
+
+                else -> {
+                    val message = getString(
+                        R.string.please_select_option, getString(
+                            dependency.title
+                        )
                     )
-                )
-                createCustomToast(requireActivity(), view)?.setDuration(Toast.LENGTH_SHORT)
-                    ?.showToastInfo(message)
+                    createCustomToast(requireActivity(), view)?.setDuration(Toast.LENGTH_SHORT)
+                        ?.showToastInfo(message)
+                }
             }
 
             DatabaseOption.TYPE_UNIVERSITY -> if (dependency is DatabaseOption && dependency.value != null) {

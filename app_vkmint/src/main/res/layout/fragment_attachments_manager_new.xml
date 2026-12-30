@@ -25,4 +25,11 @@
         android:src="@drawable/check"
         app:maxImageSize="30dp" />
 
+    <FrameLayout
+        android:id="@+id/editor_emoji_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:visibility="gone" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

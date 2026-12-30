@@ -60,6 +60,9 @@ class CommentEditFragment : AbsAttachmentsEditFragment<CommentEditPresenter, ICo
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (Settings.get().main().isFullscreenMessageEditor) {
+            enableFullscreenEditorExtras(view)
+        }
         requireActivity().addMenuProvider(this, viewLifecycleOwner)
     }
 
@@ -87,6 +90,9 @@ class CommentEditFragment : AbsAttachmentsEditFragment<CommentEditPresenter, ICo
     }
 
     override fun onBackPressed(): Boolean {
+        if (!hideEditorEmoji()) {
+            return false
+        }
         return presenter?.onBackPressed() == true
     }
 

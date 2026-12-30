@@ -62,6 +62,7 @@ import com.vkmint.android.fragment.SecurityPreferencesFragment
 import com.vkmint.android.fragment.accounts.processauthcode.ProcessAuthCodeFragment
 import com.vkmint.android.fragment.attachments.commentcreate.CommentCreateFragment
 import com.vkmint.android.fragment.attachments.commentedit.CommentEditFragment
+import com.vkmint.android.fragment.attachments.messageedit.MessageEditFragment
 import com.vkmint.android.fragment.attachments.postcreate.PostCreateFragment
 import com.vkmint.android.fragment.attachments.postedit.PostEditFragment
 import com.vkmint.android.fragment.attachments.repost.RepostFragment
@@ -174,6 +175,7 @@ import com.vkmint.android.model.Comment
 import com.vkmint.android.model.Document
 import com.vkmint.android.model.DrawerType
 import com.vkmint.android.model.Manager
+import com.vkmint.android.model.Message
 import com.vkmint.android.model.NavigationPage
 import com.vkmint.android.model.Peer
 import com.vkmint.android.model.SectionCounters
@@ -1525,6 +1527,12 @@ open class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks, OnSect
             Place.BUILD_NEW_POST -> {
                 val postCreateFragment = PostCreateFragment.newInstance(args)
                 attachToFront(postCreateFragment)
+            }
+
+            Place.EDIT_MESSAGE -> {
+                val message: Message = args.getParcelableCompat(Extra.MESSAGE) ?: return
+                val accountId = args.getLong(Extra.ACCOUNT_ID)
+                attachToFront(MessageEditFragment.newInstance(accountId, message))
             }
 
             Place.EDIT_COMMENT -> {

@@ -13,12 +13,15 @@ import android.os.SystemClock
 import androidx.annotation.Keep
 import androidx.core.graphics.createBitmap
 import dev.ragnarok.fenrir.module.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -209,6 +212,9 @@ class AnimatedFileDrawable(
                     return
                 }
             } catch (e: Throwable) {
+                if (e is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
                 if (BuildConfig.DEBUG) {
                     e.printStackTrace()
                 }

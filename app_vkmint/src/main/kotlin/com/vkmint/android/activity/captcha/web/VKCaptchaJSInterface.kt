@@ -21,9 +21,16 @@ internal class VKCaptchaJSInterface(
 ) : VKCaptchaBridge {
 
     private var isClosedByUser = true
+    private var resultReceived = false
 
     @JavascriptInterface
     override fun VKCaptchaCloseCaptcha(data: String) {
+        // Не закрываем капчу до получения результата: страница может прислать
+        // преждевременный close при загрузке или ошибке одного из ресурсов
+        if (!resultReceived) {
+            Log.w(VK_CAPTCHA_WEB_VIEW, "Ignoring VKCaptchaCloseCaptcha before result")
+            return
+        }
         if (isClosedByUser) {
             VKCaptcha.closeCaptcha()
         }
@@ -41,6 +48,7 @@ internal class VKCaptchaJSInterface(
                 domain = domain,
             )
             isClosedByUser = false
+            resultReceived = true
             handler.post { VKCaptcha.setResult(result) }
             sensorsDataRepository.stopListening()
         } catch (e: JSONException) {

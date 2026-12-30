@@ -64,6 +64,7 @@ class AccountsInteractor(
             }
     }
 
+    @Suppress("RETURN_VALUE_NOT_USED")
     override fun banOwners(accountId: Long, owners: Collection<Owner>): Flow<Boolean> {
         return flow {
             for (owner in owners) {

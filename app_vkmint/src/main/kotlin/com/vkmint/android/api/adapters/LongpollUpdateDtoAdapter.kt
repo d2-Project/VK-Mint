@@ -9,6 +9,7 @@ import com.vkmint.android.api.model.longpoll.BadgeCountChangeUpdate
 import com.vkmint.android.api.model.longpoll.InputMessagesSetReadUpdate
 import com.vkmint.android.api.model.longpoll.MessageFlagsResetUpdate
 import com.vkmint.android.api.model.longpoll.MessageFlagsSetUpdate
+import com.vkmint.android.api.model.longpoll.MessageFlushedUpdate
 import com.vkmint.android.api.model.longpoll.MinorIdUpdate
 import com.vkmint.android.api.model.longpoll.OutputMessagesSetReadUpdate
 import com.vkmint.android.api.model.longpoll.PinConversationUpdate
@@ -48,6 +49,13 @@ class LongpollUpdateDtoAdapter : AbsDtoAdapter<AbsLongpollEvent?>("AbsLongpollEv
             AbsLongpollEvent.ACTION_MESSAGE_EDITED, AbsLongpollEvent.ACTION_MESSAGE_CHANGED, AbsLongpollEvent.ACTION_MESSAGE_ADDED -> return deserializeAddMessageUpdate(
                 array
             )
+
+            AbsLongpollEvent.ACTION_MESSAGE_FLUSHED -> {
+                val update = MessageFlushedUpdate()
+                update.cmId = optInt(array, 1)
+                update.peerId = optLong(array, 2)
+                return if (update.peerId != 0L && update.cmId != 0) update else null
+            }
 
             AbsLongpollEvent.ACTION_MESSAGE_REACTION_CHANGE -> {
                 @ReactionEventType val event_type_of_reaction: Int =

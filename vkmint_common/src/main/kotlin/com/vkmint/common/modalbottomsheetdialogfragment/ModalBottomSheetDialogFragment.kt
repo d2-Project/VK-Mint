@@ -25,6 +25,7 @@ import com.vkmint.common.Common
 import com.vkmint.common.R
 import com.vkmint.common.getParcelableArrayListCompat
 import com.vkmint.common.nonNullNoEmpty
+import com.vkmint.common.tryUnwrapBaseCtx
 import com.vkmint.common.util.CommonUtils
 
 class ModalBottomSheetDialogFragment : BottomSheetDialogFragment() {
@@ -173,10 +174,7 @@ class ModalBottomSheetDialogFragment : BottomSheetDialogFragment() {
                 return parentFragment as Listener
             }
         }
-        if (context is Listener) {
-            return context as Listener
-        }
-        return null
+        return context?.tryUnwrapBaseCtx<Listener>()
     }
 
     private fun checkArguments(): Bundle {

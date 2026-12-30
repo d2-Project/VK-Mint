@@ -118,6 +118,10 @@ object UploadUtils {
             context.contentResolver.openInputStream(uri)
         }
         if (size == Upload.IMAGE_SIZE_FULL || size == Upload.IMAGE_SIZE_CROPPING) {
+            if (file.isFile) {
+                closeStreamQuietly(originalStream)
+                return Pair(originalLength, file.source())
+            }
             return Pair(originalLength, originalStream?.source())
         }
         var bitmap: Bitmap? = null

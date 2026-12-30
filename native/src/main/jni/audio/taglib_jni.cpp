@@ -346,7 +346,7 @@ Java_dev_ragnarok_fenrir_module_FileUtils_mpegTagStripNative(JNIEnv *env, jobjec
         return false;
     }
     env->ReleaseStringUTFChars(mpegFile, mpegFileString);
-    return f.strip(MPEG::File::AllTags);
+    return f.strip(MPEG::File::AllTags, true);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

@@ -83,8 +83,8 @@ class GroupWallPresenter(
                 abs(ownerId),
                 FetchMode.CACHE
             )
-                .fromIOToMain {
-                    onFullInfoReceived(it.first, it.second)
+                .fromIOToMain { (val first, val second) ->
+                    onFullInfoReceived(first, second)
                     requestActualFullInfo()
                 }
         )
@@ -97,10 +97,10 @@ class GroupWallPresenter(
                 abs(ownerId),
                 FetchMode.NET
             )
-                .fromIOToMain({
+                .fromIOToMain({ (val first, val second) ->
                     onFullInfoReceived(
-                        it.first,
-                        it.second
+                        first,
+                        second
                     )
                 }) { t -> showError(t) })
     }

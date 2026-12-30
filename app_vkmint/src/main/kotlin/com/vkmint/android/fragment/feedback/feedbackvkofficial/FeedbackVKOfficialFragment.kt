@@ -160,10 +160,12 @@ class FeedbackVKOfficialFragment :
     override fun openAction(action: FeedbackVKOfficial.Action) {
         when (action.getActionType()) {
             FeedbackVKOfficial.ActionTypes.BROWSER_URL -> {
-                LinkHelper.openLinkInBrowser(
-                    requireActivity(),
-                    (action as ActionBrowserURL).getUrl()
-                )
+                val url = (action as ActionBrowserURL).getUrl()
+                if (url?.contains("reply=") == true || url?.contains("wall") == true) {
+                    LinkHelper.openUrl(requireActivity(), Settings.get().accounts().current, url)
+                } else {
+                    LinkHelper.openLinkInBrowser(requireActivity(), url)
+                }
             }
 
             FeedbackVKOfficial.ActionTypes.URL -> {

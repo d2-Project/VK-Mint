@@ -17,6 +17,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.vkmint.common.Common
 import com.vkmint.common.R
 import com.vkmint.common.toColor
+import com.vkmint.common.tryUnwrapBaseCtx
 import com.vkmint.common.util.CommonUtils
 
 class CustomToast private constructor(context: Context) : AbsCustomToast {
@@ -146,7 +147,8 @@ class CustomToast private constructor(context: Context) : AbsCustomToast {
                 lastShown = System.currentTimeMillis()
                 return CustomSnackbars.createCustomSnackbars(view, anchorView)
             }
-            if (context is Activity && (context.isFinishing || context.isDestroyed)) {
+            val activity = context?.tryUnwrapBaseCtx<Activity>()
+            if (activity != null && (activity.isFinishing || activity.isDestroyed)) {
                 return null
             }
             return context?.let { CustomToast(it) }

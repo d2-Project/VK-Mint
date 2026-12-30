@@ -214,8 +214,9 @@ class CatalogV2SectionAdapter(
             adapter: WeakReference<RecyclerBindableAdapter<T, VH>>
         ) {
             list.addOnScrollListener(object : EndlessRecyclerOnScrollListener(4, 1000, false) {
+                private var paginationFailed = false
                 override fun onScrollToLastElement() {
-                    if (itemDataHolder.next_from.nonNullNoEmpty()) {
+                    if (!paginationFailed && itemDataHolder.next_from.nonNullNoEmpty()) {
                         clickListener?.onNext(true)
                         disposable += mAudioInteractor.getCatalogV2BlockItems(
                             accountId,
@@ -231,10 +232,12 @@ class CatalogV2SectionAdapter(
                                 )
                                 clickListener?.onNext(false)
                             }) {
-                                if (it.cause !is ApiException || "Not found" != (it.cause as ApiException).error.errorMsg || it !is ApiException || "Not found" != it.error.errorMsg) {
-                                    clickListener?.onError(it)
+                                clickListener?.onNext(false)
+                                val apiError = it as? ApiException ?: it.cause as? ApiException
+                                if (apiError != null) {
+                                    paginationFailed = true
                                 } else {
-                                    clickListener?.onNext(false)
+                                    clickListener?.onError(it)
                                 }
                             }
                     }

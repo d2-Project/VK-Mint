@@ -45,26 +45,24 @@ class CatalogHeaderButton @JvmOverloads constructor(context: Context, attrs: Att
                     simpleText?.text = catalogAction.title
                 }
                 simpleText?.setOnClickListener {
-                    if (context is Activity) {
-                        if (catalogAction.action?.type == "open_url") {
-                            if (PATTERN_CATALOG_V2_MY_AUDIO.containsMatchIn(catalogAction.action?.url.orEmpty())) {
-                                val accountId = Settings.get().accounts().current
-                                PlaceFactory.getAudiosInAlbumPlace(accountId, accountId, null, null)
-                                    .tryOpenWith(context)
-                            } else {
-                                LinkHelper.openUrl(
-                                    context as Activity,
-                                    Settings.get().accounts().current,
-                                    catalogAction.action?.url
-                                )
-                            }
+                    if (catalogAction.action?.type == "open_url") {
+                        if (PATTERN_CATALOG_V2_MY_AUDIO.containsMatchIn(catalogAction.action?.url.orEmpty())) {
+                            val accountId = Settings.get().accounts().current
+                            PlaceFactory.getAudiosInAlbumPlace(accountId, accountId, null, null)
+                                .tryOpenWith(context)
                         } else {
-                            catalogAction.section_id?.let { it1 ->
-                                PlaceFactory.getCatalogV2AudioSectionPlace(
-                                    Settings.get().accounts().current,
-                                    it1
-                                ).tryOpenWith(context)
-                            }
+                            LinkHelper.openUrl(
+                                context as Activity,
+                                Settings.get().accounts().current,
+                                catalogAction.action?.url
+                            )
+                        }
+                    } else {
+                        catalogAction.section_id?.let { it1 ->
+                            PlaceFactory.getCatalogV2AudioSectionPlace(
+                                Settings.get().accounts().current,
+                                it1
+                            ).tryOpenWith(context)
                         }
                     }
                 }

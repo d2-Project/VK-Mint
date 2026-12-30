@@ -68,6 +68,16 @@ interface IMessagesStorage : IStorage {
         withForwardMessages: Boolean
     ): Flow<Pair<Long, MessageDboEntity>?>
 
+    fun requeueMessagesWithStatus(
+        accountIds: Collection<Long>,
+        @MessageStatus status: Int
+    ): Flow<Int>
+
+    fun findMessageIdsWithStatus(
+        accountIds: Collection<Long>,
+        @MessageStatus status: Int
+    ): Flow<List<Triple<Long, Long, Int>>>
+
     //Observable<MessageUpdate> observeMessageUpdates();
     fun getMissingMessages(
         accountId: Long,

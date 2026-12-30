@@ -11,6 +11,7 @@ class CommentsBundle(val comments: ArrayList<Comment>) {
         private set
     var topicPoll: Poll? = null
         private set
+    var canPost: Boolean = true
 
     fun setFirstCommentId(firstCommentId: Int?): CommentsBundle {
         this.firstCommentId = firstCommentId

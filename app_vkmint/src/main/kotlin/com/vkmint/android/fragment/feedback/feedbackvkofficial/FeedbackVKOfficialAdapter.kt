@@ -15,14 +15,16 @@ import com.google.android.material.imageview.ShapeableImageView
 import com.squareup.picasso3.Transformation
 import com.vkmint.android.Constants
 import com.vkmint.android.R
-import com.vkmint.common.ifNonNull
 import com.vkmint.common.ifNonNullNoEmpty
 import com.vkmint.android.link.internal.FeedbackLinkSpanFactory
+import com.vkmint.android.model.Commented
+import com.vkmint.android.model.CommentedType
 import com.vkmint.android.model.FeedbackVKOfficial
 import com.vkmint.android.model.Photo
 import com.vkmint.android.model.PhotoSize
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.picasso.PicassoInstance.Companion.with
+import com.vkmint.android.place.PlaceFactory
 import com.vkmint.android.place.PlaceFactory.getSimpleGalleryPlace
 import com.vkmint.common.requireNonNull
 import com.vkmint.android.settings.CurrentTheme
@@ -294,21 +296,94 @@ class FeedbackVKOfficialAdapter(
                 holder.attachments.adapter = adapter
             }
         }
-        page.action.ifNonNull({
-            if (it.getActionType() == FeedbackVKOfficial.ActionTypes.URL || it.getActionType() == FeedbackVKOfficial.ActionTypes.BROWSER_URL) {
+        val actionToOpen = resolveActionForOpen(page)
+        if (actionToOpen != null) {
+            if (actionToOpen.getActionType() == FeedbackVKOfficial.ActionTypes.URL || actionToOpen.getActionType() == FeedbackVKOfficial.ActionTypes.BROWSER_URL) {
                 holder.actionButton.setText(R.string.more_info)
             } else {
                 holder.actionButton.setText(R.string.open)
             }
             holder.actionButton.visibility = View.VISIBLE
-        }, {
+        } else {
             holder.actionButton.visibility = View.GONE
-        })
+        }
         holder.actionButton.setOnClickListener {
-            page.action.requireNonNull {
-                clickListener?.openAction(it)
+            val a = resolveActionForOpen(page)
+            if (a != null) {
+                clickListener?.openAction(a)
             }
         }
+        val openComment = View.OnClickListener {
+            val a = resolveActionForOpen(page)
+            val u = ((a as? FeedbackVKOfficial.ActionURL)?.getUrl())
+                ?: ((a as? FeedbackVKOfficial.ActionBrowserURL)?.getUrl())
+            if (a != null && u?.contains("reply=") == true) {
+                clickListener?.openAction(a)
+                return@OnClickListener
+            }
+            val icon = page.iconType
+            val actionUrl = ((page.action as? FeedbackVKOfficial.ActionURL)?.getUrl())
+                ?: ((page.action as? FeedbackVKOfficial.ActionBrowserURL)?.getUrl())
+            if ((icon == "like" || icon == "comment" || icon == "reply" || icon == "mention") && actionUrl != null) {
+                val wall = Regex("""wall(-?\d+)_(\d+)""").find(actionUrl)
+                if (wall != null) {
+                    val owner = wall.groupValues[1].toLongOrNull()
+                    val post = wall.groupValues[2].toIntOrNull()
+                    if (owner != null && post != null) {
+                        val commented = Commented(post, owner, CommentedType.POST, null)
+                        PlaceFactory.getCommentsPlace(
+                            Settings.get().accounts().current,
+                            commented,
+                            null
+                        )
+                            .tryOpenWith(holder.itemView.context)
+                        return@OnClickListener
+                    }
+                }
+                val video = Regex("""(?:video|clip)(-?\d+)_(\d+)""").find(actionUrl)
+                if (video != null) {
+                    val owner = video.groupValues[1].toLongOrNull()
+                    val vid = video.groupValues[2].toIntOrNull()
+                    val accessKey =
+                        Regex("""[?&]access_key=([^&=]+)""").find(actionUrl)?.groupValues?.getOrNull(
+                            1
+                        )
+                    if (owner != null && vid != null) {
+                        val commented = Commented(vid, owner, CommentedType.VIDEO, accessKey)
+                        PlaceFactory.getCommentsPlace(
+                            Settings.get().accounts().current,
+                            commented,
+                            null
+                        )
+                            .tryOpenWith(holder.itemView.context)
+                        return@OnClickListener
+                    }
+                }
+                val photo = Regex("""photo(-?\d+)_(\d+)""").find(actionUrl)
+                if (photo != null) {
+                    val owner = photo.groupValues[1].toLongOrNull()
+                    val pid = photo.groupValues[2].toIntOrNull()
+                    val accessKey =
+                        Regex("""[?&]access_key=([^&=]+)""").find(actionUrl)?.groupValues?.getOrNull(
+                            1
+                        )
+                    if (owner != null && pid != null) {
+                        val commented = Commented(pid, owner, CommentedType.PHOTO, accessKey)
+                        PlaceFactory.getCommentsPlace(
+                            Settings.get().accounts().current,
+                            commented,
+                            null
+                        )
+                            .tryOpenWith(holder.itemView.context)
+                        return@OnClickListener
+                    }
+                }
+            }
+            if (a != null) clickListener?.openAction(a)
+        }
+        holder.itemView.setOnClickListener(openComment)
+        holder.description.setOnClickListener(openComment)
+        holder.footer.setOnClickListener(openComment)
     }
 
     private fun getIconResByType(iconType: String?): Int? {
@@ -451,6 +526,39 @@ class FeedbackVKOfficialAdapter(
     fun setData(items: List<FeedbackVKOfficial>) {
         this.items = items
         notifyDataSetChanged()
+    }
+
+    private fun resolveActionForOpen(page: FeedbackVKOfficial): FeedbackVKOfficial.Action? {
+        val fromAction = page.action
+        val actionUrl = (fromAction as? FeedbackVKOfficial.ActionURL)?.getUrl()
+            ?: (fromAction as? FeedbackVKOfficial.ActionBrowserURL)?.getUrl()
+        if (actionUrl?.contains("reply=") == true) {
+            return fromAction as? FeedbackVKOfficial.ActionURL ?: FeedbackVKOfficial.ActionURL(
+                actionUrl
+            )
+        }
+        val commentUrl = extractCommentUrl(page.header, page.text, page.footer, actionUrl)
+        if (commentUrl != null) return FeedbackVKOfficial.ActionURL(commentUrl)
+        return fromAction
+    }
+
+    private fun extractCommentUrl(vararg texts: String?): String? {
+        val rx = Regex("""https?://vk\.(?:ru|com|me)/[^\s"'<>\]\\]*[?&]reply=\d+[^\s"'<>\]\\]*""")
+        val rx2 = Regex("""vk\.(?:ru|com|me)/wall-?\d+_\d+\?reply=\d+(?:&thread=\d+)?""")
+        val rx3 = Regex("""wall(-?\d+_\d+)\?reply=(\d+)(?:&thread=(\d+))?""")
+        for (t in texts) {
+            if (t.isNullOrEmpty()) continue
+            val m = rx.find(t)?.value ?: rx2.find(t)?.value
+            if (m != null) return if (m.startsWith("http")) m else "https://$m"
+            val m3 = rx3.find(t)
+            if (m3 != null) {
+                val wall = m3.groupValues[1]
+                val reply = m3.groupValues[2]
+                val thread = m3.groupValues.getOrNull(3).orEmpty()
+                return if (thread.isNotEmpty()) "https://vk.ru/wall$wall?reply=$reply&thread=$thread" else "https://vk.ru/wall$wall?reply=$reply"
+            }
+        }
+        return null
     }
 
     interface ClickListener {

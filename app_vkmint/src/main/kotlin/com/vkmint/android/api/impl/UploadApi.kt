@@ -213,7 +213,7 @@ class UploadApi internal constructor(private val provider: IUploadRestProvider) 
                 source, size, wrapPercentageListener(listener),
                 "image/*".toMediaTypeOrNull()
             )
-        val part: MultipartBody.Part = MultipartBody.Part.createFormData("photo", "photo.jpg", body)
+        val part: MultipartBody.Part = MultipartBody.Part.createFormData("file1", "photo.jpg", body)
         return service().flatMapConcat {
             it.uploadPhotoToWallRx(server, part)
         }

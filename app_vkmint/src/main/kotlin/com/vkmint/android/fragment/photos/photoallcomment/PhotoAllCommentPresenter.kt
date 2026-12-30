@@ -2,11 +2,11 @@ package com.vkmint.android.fragment.photos.photoallcomment
 
 import android.content.Context
 import android.os.Bundle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.vkmint.android.Includes.networkInterfaces
 import com.vkmint.android.Includes.stores
 import com.vkmint.android.R
 import com.vkmint.android.activity.SendAttachmentsActivity.Companion.startForSendAttachments
+import com.vkmint.android.dialog.ReportDialog
 import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.Repository.owners
 import com.vkmint.android.domain.impl.CommentsInteractor
@@ -161,38 +161,25 @@ class PhotoAllCommentPresenter(
     }
 
     fun fireReport(comment: Comment, context: Context) {
-        val items = arrayOf<CharSequence>(
-            "Спам",
-            "Детская порнография",
-            "Экстремизм",
-            "Насилие",
-            "Пропаганда наркотиков",
-            "Материал для взрослых",
-            "Оскорбление",
-            "Призывы к суициду"
-        )
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.report)
-            .setItems(items) { dialog, item ->
-                appendJob(
-                    interactor.reportComment(
-                        accountId,
-                        comment.fromId,
-                        comment.getObjectId(),
-                        item
-                    )
-                        .fromIOToMain({ p ->
-                            if (p == 1) view?.customToast?.showToast(
-                                R.string.success
-                            )
-                            else view?.customToast?.showToast(R.string.error)
-                        }, { t ->
-                            showError(t)
-                        })
+        val preview = comment.text?.trim()?.takeIf { it.isNotEmpty() }
+        ReportDialog(context, ReportDialog.Target.COMMENT, preview) { result ->
+            appendJob(
+                interactor.reportComment(
+                    accountId,
+                    comment.fromId,
+                    comment.getObjectId(),
+                    result.legacyReason
                 )
-                dialog.dismiss()
-            }
-            .show()
+                    .fromIOToMain({ p ->
+                        if (p == 1) view?.customToast?.showToast(
+                            R.string.report_sent
+                        )
+                        else view?.customToast?.showToast(R.string.report_sent_error)
+                    }, { t ->
+                        showError(t)
+                    })
+            )
+        }.show()
     }
 
     fun fireWhoLikesClick(comment: Comment) {

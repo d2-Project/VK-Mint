@@ -32,5 +32,8 @@ class CustomCommentsResponse {
 
         @SerialName("poll")
         var poll: VKApiPoll? = null
+
+        @SerialName("can_post")
+        var can_post: Boolean = true
     }
 }

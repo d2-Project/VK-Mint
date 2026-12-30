@@ -2,17 +2,24 @@ package com.vkmint.android.fragment.attachments.absattachmentsedit
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isEmpty
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.vkmint.android.view.emoji.EmojiconsPopup
+import com.vkmint.android.view.emoji.section.Emojicon
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -153,6 +160,78 @@ abstract class AbsAttachmentsEditFragment<P : AbsAttachmentsEditPresenter<V>, V 
     var underBodyContainer: ViewGroup? = null
         private set
     private var mEmptyText: TextView? = null
+    private var rootView: View? = null
+    private var headerView: View? = null
+    private var emojiPopup: EmojiconsPopup? = null
+    private var emojiContainer: ViewGroup? = null
+    private var emojiButton: ImageView? = null
+    private var emojiVisible = false
+
+    protected fun enableFullscreenEditorExtras(root: View) {
+        val header = headerView ?: root
+        emojiContainer = root.findViewById(R.id.editor_emoji_container)
+        emojiButton = header.findViewById(R.id.button_emoji)
+        val actionsRow = header.findViewById<View?>(R.id.editor_actions_row)
+        actionsRow?.visibility = View.VISIBLE
+        header.findViewById<View?>(R.id.button_send_edit)?.setOnClickListener { onResult() }
+        emojiPopup = EmojiconsPopup(root, requireActivity())
+        emojiPopup?.onEmojiconClickedListener = object : EmojiconsPopup.OnEmojiconClickedListener {
+            override fun onEmojiconClicked(emojicon: Emojicon) {
+                EmojiconsPopup.input(mTextBody, emojicon)
+            }
+        }
+        emojiPopup?.onEmojiconBackspaceClickedListener =
+            object : EmojiconsPopup.OnEmojiconBackspaceClickedListener {
+                override fun onEmojiconBackspaceClicked(v: View) {
+                    val event = KeyEvent(
+                        0, 0, 0, KeyEvent.KEYCODE_DEL, 0, 0, 0, 0, KeyEvent.KEYCODE_ENDCALL
+                    )
+                    mTextBody?.dispatchKeyEvent(event)
+                }
+            }
+        emojiPopup?.onSoftKeyboardOpenCloseListener =
+            object : EmojiconsPopup.OnSoftKeyboardOpenCloseListener {
+                override fun onKeyboardOpen() {
+                    showEditorEmoji(false)
+                }
+
+                override fun onKeyboardClose() {}
+            }
+        emojiButton?.setOnClickListener {
+            if (emojiPopup?.isKeyBoardOpen == true) {
+                val imm =
+                    requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.hideSoftInputFromWindow(mTextBody?.windowToken, 0)
+                showEditorEmoji(true)
+            } else {
+                showEditorEmoji(!emojiVisible)
+            }
+        }
+        mTextBody?.setOnClickListener { showEditorEmoji(false) }
+    }
+
+    internal fun showEditorEmoji(visible: Boolean) {
+        if (emojiVisible == visible) {
+            return
+        }
+        val container = emojiContainer
+        if (visible && container != null && container.isEmpty()) {
+            emojiPopup?.getEmojiView(container)?.let { container.addView(it) }
+        }
+        emojiContainer?.visibility = if (visible) View.VISIBLE else View.GONE
+        emojiVisible = visible
+        emojiButton?.setImageResource(
+            if (visible) R.drawable.keyboard_arrow_down else R.drawable.emoticon
+        )
+    }
+
+    fun hideEditorEmoji(): Boolean {
+        if (emojiVisible) {
+            showEditorEmoji(false)
+            return false
+        }
+        return true
+    }
 
     abstract fun onResult()
 
@@ -162,6 +241,7 @@ abstract class AbsAttachmentsEditFragment<P : AbsAttachmentsEditPresenter<V>, V 
         savedInstanceState: Bundle?
     ): View {
         val root = inflater.inflate(R.layout.fragment_attachments_manager_new, container, false)
+        rootView = root
         (requireActivity() as AppCompatActivity).setSupportActionBar(root.findViewById(R.id.toolbar))
         val spancount = resources.getInteger(R.integer.attachments_editor_column_count)
         val recyclerView: RecyclerView = root.findViewById(R.id.recycler_view)
@@ -172,6 +252,7 @@ abstract class AbsAttachmentsEditFragment<P : AbsAttachmentsEditPresenter<V>, V 
         val manager: RecyclerView.LayoutManager = GridLayoutManager(requireActivity(), spancount)
         recyclerView.layoutManager = manager
         val headerView = inflater.inflate(R.layout.header_attachments_manager, recyclerView, false)
+        this.headerView = headerView
         mAdapter = AttchmentsEditorAdapter(mutableListOf(), this)
         mAdapter?.addHeader(headerView)
         recyclerView.adapter = mAdapter
@@ -219,6 +300,12 @@ abstract class AbsAttachmentsEditFragment<P : AbsAttachmentsEditPresenter<V>, V 
 
     override fun onDestroyView() {
         super.onDestroyView()
+        emojiPopup?.destroy()
+        emojiPopup = null
+        emojiContainer = null
+        emojiButton = null
+        rootView = null
+        headerView = null
         mAdapter?.cleanup()
         mAdapter = null
         mTextBody = null

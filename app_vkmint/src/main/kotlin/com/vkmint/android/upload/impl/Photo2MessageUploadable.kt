@@ -3,7 +3,6 @@ package com.vkmint.android.upload.impl
 import android.content.Context
 import com.vkmint.android.api.PercentagePublisher
 import com.vkmint.android.api.interfaces.INetworker
-import com.vkmint.android.api.model.server.UploadServer
 import com.vkmint.android.db.AttachmentFor
 import com.vkmint.android.domain.interfaces.IAttachmentsRepository
 import com.vkmint.android.domain.mappers.Dto2Model
@@ -30,78 +29,76 @@ class Photo2MessageUploadable(
 ) : IUploadable<Photo> {
     override fun doUpload(
         upload: Upload,
-        initialServer: UploadServer?,
         listener: PercentagePublisher?
     ): Flow<UploadResult<Photo>> {
         val accountId = upload.accountId
         val cmId = upload.destination.id
         val peerId = upload.destination.ownerId
-        val serverSingle = if (initialServer != null) {
-            toFlow(initialServer)
-        } else {
-            networker.vkDefault(accountId)
-                .photos()
-                .getMessagesUploadServer()
-        }
-        return serverSingle.flatMapConcat { server ->
-            var input: Source? = null
-            try {
-                val tmpSources = UploadUtils.openSource(context, upload.fileUri, upload.size)
-                input = tmpSources.second
-                if (input == null) {
-                    toFlowThrowable(
-                        NotFoundException(
-                            "Unable to open InputStream, URI: ${upload.fileUri}"
-                        )
+        return networker.vkDefault(accountId)
+            .photos()
+            .getMessagesUploadServer().flatMapConcat { server ->
+                var input: Source? = null
+                try {
+                    (val first, val second) = UploadUtils.openSource(
+                        context,
+                        upload.fileUri,
+                        upload.size
                     )
-                } else {
-                    networker.uploads()
-                        .uploadPhotoToMessageRx(
-                            server.url ?: throw NotFoundException("Upload url empty!"),
-                            input,
-                            tmpSources.first,
-                            listener
+                    input = second
+                    if (input == null) {
+                        toFlowThrowable(
+                            NotFoundException(
+                                "Unable to open InputStream, URI: ${upload.fileUri}"
+                            )
                         )
-                        .onCompletion { safelyClose(input) }
-                        .flatMapConcat { dto ->
-                            if (dto.json_data.isNullOrEmpty()) {
-                                toFlowThrowable(NotFoundException("VK doesn't upload this file"))
-                            } else {
-                                networker.vkDefault(accountId)
-                                    .photos()
-                                    .saveMessagesPhoto(dto.json_data)
-                                    .flatMapConcat { photos ->
-                                        if (photos.isEmpty()) {
-                                            toFlowThrowable(NotFoundException("[saveMessagesPhoto] returned empty list"))
-                                        } else {
-                                            val photo = Dto2Model.transform(photos[0])
-                                            val result = UploadResult(server, photo)
-                                            if (upload.isAutoCommit) {
-                                                attachIntoDatabaseRx(
-                                                    attachmentsRepository,
-                                                    accountId,
-                                                    cmId,
-                                                    peerId,
-                                                    photo
-                                                ).map {
-                                                    result
-                                                }
+                    } else {
+                        networker.uploads()
+                            .uploadPhotoToMessageRx(
+                                server.url ?: throw NotFoundException("Upload url empty!"),
+                                input,
+                                first,
+                                listener
+                            )
+                            .onCompletion { safelyClose(input) }
+                            .flatMapConcat { dto ->
+                                if (dto.json_data.isNullOrEmpty()) {
+                                    toFlowThrowable(NotFoundException("VK doesn't upload this file"))
+                                } else {
+                                    networker.vkDefault(accountId)
+                                        .photos()
+                                        .saveMessagesPhoto(dto.json_data)
+                                        .flatMapConcat { photos ->
+                                            if (photos.isEmpty()) {
+                                                toFlowThrowable(NotFoundException("[saveMessagesPhoto] returned empty list"))
                                             } else {
-                                                toFlow(result)
+                                                val photo = Dto2Model.transform(photos[0])
+                                                val result = UploadResult(server, photo)
+                                                if (upload.isAutoCommit) {
+                                                    attachIntoDatabaseRx(
+                                                        attachmentsRepository,
+                                                        accountId,
+                                                        cmId,
+                                                        peerId,
+                                                        photo
+                                                    ).map {
+                                                        result
+                                                    }
+                                                } else {
+                                                    toFlow(result)
+                                                }
                                             }
                                         }
-                                    }
+                                }
                             }
-                        }
+                    }
+                } catch (e: Exception) {
+                    safelyClose(input)
+                    if (e is CancellationException) {
+                        throw e
+                    }
+                    toFlowThrowable(e)
                 }
-            } catch (e: Exception) {
-                safelyClose(input)
-                if (e is CancellationException) {
-                    throw e
-                }
-                toFlowThrowable(e)
             }
-        }
     }
 
     companion object {

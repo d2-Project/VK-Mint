@@ -12,10 +12,25 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/comments_closed_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:background="?colorErrorContainer"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:text="@string/comments_disabled_post"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?colorOnErrorContainer"
+            android:visibility="gone" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_above="@id/fragment_comments_reply_container">
+            android:layout_above="@id/fragment_comments_reply_container"
+            android:layout_below="@id/comments_closed_banner">
 
             <com.google.android.material.loadingindicator.LoadingIndicator
                 android:id="@+id/progress_bar"

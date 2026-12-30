@@ -12,6 +12,7 @@ interface IUploadManager {
     fun retryAll()
     fun cancelAll(accountId: Long, destination: UploadDestination)
     fun getCurrent(): Upload?
+    fun getAllActive(): List<Upload>
     fun observeDeleting(includeCompleted: Boolean): Flow<IntArray>
     fun observeAdding(): SharedFlow<List<Upload>>
     fun observeStatus(): SharedFlow<Upload>

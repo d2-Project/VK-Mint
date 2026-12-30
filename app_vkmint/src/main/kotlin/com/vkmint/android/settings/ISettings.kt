@@ -65,6 +65,7 @@ interface ISettings {
 
     interface IMainSettings {
         val isSendByEnter: Boolean
+        val isFullscreenMessageEditor: Boolean
         val isNotification_bubbles_enabled: Boolean
         val isMessages_menu_down: Boolean
         val isExpand_voice_transcript: Boolean

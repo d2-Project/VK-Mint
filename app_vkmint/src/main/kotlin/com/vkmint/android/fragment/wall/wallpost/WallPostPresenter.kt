@@ -2,10 +2,10 @@ package com.vkmint.android.fragment.wall.wallpost
 
 import android.content.Context
 import android.os.Bundle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.vkmint.android.R
 import com.vkmint.android.api.model.VKApiPostSource
 import com.vkmint.android.db.model.PostUpdate
+import com.vkmint.android.dialog.ReportDialog
 import com.vkmint.android.domain.FetchMode
 import com.vkmint.android.domain.InteractorFactory
 import com.vkmint.android.domain.Repository.owners
@@ -365,33 +365,20 @@ class WallPostPresenter(
     }
 
     fun fireReport(context: Context) {
-        val items = arrayOf<CharSequence>(
-            "Спам",
-            "Детская порнография",
-            "Экстремизм",
-            "Насилие",
-            "Пропаганда наркотиков",
-            "Материал для взрослых",
-            "Оскорбление",
-            "Призывы к суициду"
-        )
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.report)
-            .setItems(items) { dialog, item ->
-                appendJob(
-                    wallInteractor.reportPost(accountId, ownerId, postId, item)
-                        .fromIOToMain({ p ->
-                            if (p == 1) view?.customToast?.showToast(
-                                R.string.success
-                            ) else view?.customToast?.showToast(
-                                R.string.error
-                            )
-                        }) { t ->
-                            showError(t)
-                        })
-                dialog.dismiss()
-            }
-            .show()
+        val preview = post?.text?.trim()?.takeIf { it.isNotEmpty() }
+        ReportDialog(context, ReportDialog.Target.POST, preview) { result ->
+            appendJob(
+                wallInteractor.reportPost(accountId, ownerId, postId, result.legacyReason)
+                    .fromIOToMain({ p ->
+                        if (p == 1) view?.customToast?.showToast(
+                            R.string.report_sent
+                        ) else view?.customToast?.showToast(
+                            R.string.report_sent_error
+                        )
+                    }) { t ->
+                        showError(t)
+                    })
+        }.show()
     }
 
     private fun resolveToolbarView() {

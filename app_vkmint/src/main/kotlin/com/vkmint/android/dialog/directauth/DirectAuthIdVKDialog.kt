@@ -3,6 +3,7 @@ package com.vkmint.android.dialog.directauth
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.text.InputFilter
 import android.text.InputType
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -75,6 +76,14 @@ class DirectAuthIdVKDialog : BaseMvpDialogFragment<DirectAuthIdVKPresenter, IDir
         mPassword = view.findViewById(R.id.field_password)
         mCodeRoot = view.findViewById(R.id.field_code_root)
         mCode = view.findViewById(R.id.field_code)
+        mCode?.filters = arrayOf(InputFilter { source, start, end, _, _, _ ->
+            val input = source.subSequence(start, end).toString()
+            if (input.any { it.isWhitespace() || Character.isSpaceChar(it) }) {
+                input.filterNot { it.isWhitespace() || Character.isSpaceChar(it) }
+            } else {
+                null
+            }
+        })
         mSavePassword = view.findViewById(R.id.save_password)
         mSavePassword?.setOnCheckedChangeListener { _, isChecked ->
             presenter?.fireSavePasswordChanged(
