@@ -497,13 +497,16 @@ class ThorVGLottieDrawable : Drawable, Animatable {
             val jsonString = readRes(rawRes) ?: return this
 
             val outValues = IntArray(LOTTIE_INFO_COUNT)
-            nativePtr =
+            nativePtr = try {
                 ThorVGLottieNativeBindings.nLoadFromMemory(
                     jsonString.pointer,
                     outValues,
                     colorReplacement,
                     useMoveColor
                 )
+            } finally {
+                jsonString.release()
+            }
             if (nativePtr == 0L) {
                 return this
             }
@@ -577,7 +580,7 @@ class ThorVGLottieDrawable : Drawable, Animatable {
                 inputStream = appContext.resources.openRawResource(rawRes)
                 val res = BufferWriteNative.fromStreamEndlessNull(inputStream)
                 if (res.bufferSize() <= 0) {
-                    inputStream.close()
+                    res.release()
                     return null
                 }
                 res

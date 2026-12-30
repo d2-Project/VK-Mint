@@ -38,9 +38,9 @@ class PicassoFullLocalRequestHandler(val context: Context) : RequestHandler() {
         val requestUri = checkNotNull(request.uri) { "request.uri == null" }.toString()
             .replace("full_", "").toUri()
         try {
-            val i = context.contentResolver.openInputStream(requestUri) ?: return
-            val bitmap = decodeStream(i.source(), request)
-            i.close()
+            val bitmap = (context.contentResolver.openInputStream(requestUri) ?: return).use { i ->
+                decodeStream(i.source(), request)
+            }
             val exifOrientation = getExifOrientation(requestUri)
             callback.onSuccess(Result.Bitmap(bitmap, Picasso.LoadedFrom.DISK, exifOrientation))
         } catch (e: IOException) {

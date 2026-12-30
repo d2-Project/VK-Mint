@@ -41,6 +41,7 @@ object PlaceUtil {
                 }
             }) { throwable -> safelyShowError(reference, throwable) }
         dialog.setOnCancelListener { disposable.cancel() }
+        dialog.setOnDismissListener { disposable.cancel() }
     }
 
     private fun safelyShowError(reference: WeakReference<Activity>, throwable: Throwable) {
@@ -92,6 +93,7 @@ object PlaceUtil {
                 }
             }) { throwable -> safelyShowError(reference, throwable) }
         dialog.setOnCancelListener { disposable.cancel() }
+        dialog.setOnDismissListener { disposable.cancel() }
     }
 
     private fun createProgressDialog(activity: Activity): AlertDialog {

@@ -52,10 +52,12 @@ class FriendsByPhonesPresenter(accountId: Long, savedInstanceState: Bundle?) :
         try {
             val file = File(path)
             if (file.exists()) {
-                val contacts: List<ContactConversation> = kJson.decodeFromBufferedSource(
-                    ListSerializer(ContactConversation.serializer()),
-                    file.source().buffer()
-                )
+                val contacts: List<ContactConversation> = file.source().buffer().use { src ->
+                    kJson.decodeFromBufferedSource(
+                        ListSerializer(ContactConversation.serializer()),
+                        src
+                    )
+                }
                 data.clear()
                 data.addAll(contacts)
                 view?.notifyDataSetChanged()

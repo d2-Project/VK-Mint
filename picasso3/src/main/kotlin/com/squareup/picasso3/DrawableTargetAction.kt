@@ -21,16 +21,21 @@ import androidx.core.content.ContextCompat
 import com.squareup.picasso3.RequestHandler.Result
 import com.squareup.picasso3.RequestHandler.Result.Bitmap
 
+import java.lang.ref.WeakReference
+
 internal class DrawableTargetAction(
     picasso: Picasso,
-    private val target: DrawableTarget,
+    target: DrawableTarget,
     data: Request,
     private val noFade: Boolean,
     private val placeholderDrawable: Drawable?,
     private val errorDrawable: Drawable?,
     @param:DrawableRes val errorResId: Int
 ) : Action(picasso, data) {
+    private val targetRef = WeakReference(target)
+
     override fun complete(result: Result) {
+        val target = targetRef.get() ?: return
         if (result is Bitmap) {
             val bitmap = result.bitmap
             target.onDrawableLoaded(
@@ -49,6 +54,7 @@ internal class DrawableTargetAction(
     }
 
     override fun error(e: Exception) {
+        val target = targetRef.get() ?: return
         val drawable = if (errorResId != 0) {
             ContextCompat.getDrawable(picasso.context, errorResId)
         } else {
@@ -58,7 +64,7 @@ internal class DrawableTargetAction(
         target.onDrawableFailed(e, drawable)
     }
 
-    override fun getTarget(): Any {
-        return target
+    override fun getTarget(): Any? {
+        return targetRef.get()
     }
 }

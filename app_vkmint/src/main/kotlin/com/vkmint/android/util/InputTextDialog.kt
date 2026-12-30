@@ -54,7 +54,13 @@ class InputTextDialog internal constructor(val context: Context) {
             callback?.onCanceled()
             dialog.dismiss()
         }
+        val focusRunnable = Runnable {
+            val inputMethodManager =
+                context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
+            inputMethodManager?.showSoftInput(input, 0)
+        }
         builder.setOnDismissListener {
+            input.removeCallbacks(focusRunnable)
             if (!onHasResult) {
                 callback?.onCanceled()
             }
@@ -62,11 +68,7 @@ class InputTextDialog internal constructor(val context: Context) {
 
         builder.show()
         input.requestFocus()
-        input.postDelayed({
-            val inputMethodManager =
-                context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
-            inputMethodManager?.showSoftInput(input, 0)
-        }, 500)
+        input.postDelayed(focusRunnable, 500)
     }
 
     interface Callback {

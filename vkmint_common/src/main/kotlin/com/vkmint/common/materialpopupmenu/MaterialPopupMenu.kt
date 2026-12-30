@@ -75,7 +75,11 @@ internal constructor(
 
         popupWindow.show()
         this.popupWindow = popupWindow
-        this.popupWindow?.setOnDismissListener(dismissListener)
+        this.popupWindow?.setOnDismissListener {
+            this.popupWindow = null
+            MenuNavStack.onDismissed(this)
+            dismissListener?.run()
+        }
     }
 
     /**
@@ -98,7 +102,11 @@ internal constructor(
 
         popupWindow.showAtLocation(x, y)
         this.popupWindow = popupWindow
-        this.popupWindow?.setOnDismissListener(dismissListener)
+        this.popupWindow?.setOnDismissListener {
+            this.popupWindow = null
+            MenuNavStack.onDismissed(this)
+            dismissListener?.run()
+        }
     }
 
     /**

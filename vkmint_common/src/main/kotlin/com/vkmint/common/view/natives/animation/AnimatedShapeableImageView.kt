@@ -134,18 +134,12 @@ open class AnimatedShapeableImageView @JvmOverloads constructor(
                     .url(url)
                     .build()
                 call = client.newCall(request)
-                val response: Response = call.execute()
-                if (!response.isSuccessful) {
-                    emit(false)
-                    return@flow
-                }
-                if (isActive()) {
-                    val rs = cache.writeTempCacheFile(key, response.body.source())
-                    response.close()
-                    emit(rs)
-                } else {
-                    response.close()
-                    emit(false)
+                call.execute().use { response ->
+                    if (!response.isSuccessful || !isActive()) {
+                        emit(false)
+                        return@flow
+                    }
+                    emit(cache.writeTempCacheFile(key, response.body.source()))
                 }
             } catch (e: CancellationException) {
                 call?.cancel()

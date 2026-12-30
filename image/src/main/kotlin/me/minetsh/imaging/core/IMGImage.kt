@@ -715,6 +715,8 @@ class IMGImage {
         if (mImage?.isRecycled == false) {
             mImage?.recycle()
         }
+        mMosaicImage?.recycle()
+        mMosaicImage = null
     }
 
     @Throws(Throwable::class)

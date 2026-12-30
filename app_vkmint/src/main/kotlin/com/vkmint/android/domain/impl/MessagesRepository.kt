@@ -677,19 +677,14 @@ class MessagesRepository(
         context: Context
     ): Flow<Pair<Peer, List<Message>>> {
         return flow {
-            val b =
-                (context as Activity).intent.data?.let {
-                    context.contentResolver.openInputStream(
-                        it
-                    )
-                }
-            val resp = b?.let {
+            val resp = (context as Activity).intent.data?.let {
+                context.contentResolver.openInputStream(it)
+            }?.use { stream ->
                 kJson.decodeFromBufferedSource(
                     ChatJsonResponse.serializer(),
-                    it.source().buffer()
+                    stream.source().buffer()
                 )
             }
-            b?.close()
             if (resp == null || resp.page_title.isNullOrEmpty()) {
                 throw Throwable("parsing error")
             } else {

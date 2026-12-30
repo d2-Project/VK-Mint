@@ -70,9 +70,9 @@ internal class ContactsPhotoRequestHandler(private val context: Context) : Reque
         var signaledCallback = false
         try {
             val requestUri = checkNotNull(request.uri)
-            val source = getSource(requestUri)
-            val bitmap = decodeStream(source.source(), request)
-            source.close()
+            val bitmap = getSource(requestUri).use { source ->
+                decodeStream(source.source(), request)
+            }
             signaledCallback = true
             callback.onSuccess(Result.Bitmap(bitmap, DISK))
         } catch (e: Exception) {

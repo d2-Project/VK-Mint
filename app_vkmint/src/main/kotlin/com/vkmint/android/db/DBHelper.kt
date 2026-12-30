@@ -795,7 +795,13 @@ class DBHelper private constructor(context: Context, private val accountId: Long
         }
 
         fun removeDatabaseFor(context: Context, aid: Long) {
-            dbHelperMap.remove(aid)
+            val removed = synchronized(lock) {
+                dbHelperMap.remove(aid)
+            }
+            try {
+                removed?.close()
+            } catch (_: Exception) {
+            }
             context.deleteDatabase(getDatabaseFileName(aid))
         }
 

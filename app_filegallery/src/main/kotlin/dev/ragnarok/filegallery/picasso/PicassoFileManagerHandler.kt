@@ -176,15 +176,14 @@ class PicassoFileManagerHandler(val context: Context) : RequestHandler() {
                     return
                 } else {
                     target = CoverSafeResize.checkBitmap(target)
-                    val fOutputStream = FileOutputStream(dir)
-                    target.compress(
-                        Bitmap.CompressFormat.JPEG,
-                        95,
-                        fOutputStream
-                    )
-
-                    fOutputStream.flush()
-                    fOutputStream.close()
+                    FileOutputStream(dir).use { fOutputStream ->
+                        target.compress(
+                            Bitmap.CompressFormat.JPEG,
+                            95,
+                            fOutputStream
+                        )
+                        fOutputStream.flush()
+                    }
                 }
                 callback.onSuccess(Result.Bitmap(target, Picasso.LoadedFrom.DISK))
                 return
@@ -202,41 +201,41 @@ class PicassoFileManagerHandler(val context: Context) : RequestHandler() {
                     return
                 } else {
                     target = CoverSafeResize.checkBitmap(target)
-                    val fOutputStream = FileOutputStream(dir)
-                    target.compress(
-                        Bitmap.CompressFormat.JPEG,
-                        95,
-                        fOutputStream
-                    )
-
-                    fOutputStream.flush()
-                    fOutputStream.close()
+                    FileOutputStream(dir).use { fOutputStream ->
+                        target.compress(
+                            Bitmap.CompressFormat.JPEG,
+                            95,
+                            fOutputStream
+                        )
+                        fOutputStream.flush()
+                    }
                 }
                 callback.onSuccess(Result.Bitmap(target, Picasso.LoadedFrom.DISK))
                 return
             }
 
             isExtension(requestFile.absolutePath, Settings.get().main().photoExt) -> {
-                val s = getSource(requestFile)
                 var target: Bitmap
                 try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        val exceptionCatchingSource =
-                            BitmapUtils.ExceptionCatchingSource(s.source())
-                        val bufferedSource = exceptionCatchingSource.buffer()
-                        val imageSource =
-                            ImageDecoder.createSource(ByteBuffer.wrap(bufferedSource.readByteArray()))
-                        target = decodeImageSource(imageSource)
-                        exceptionCatchingSource.throwIfCaught()
-                    } else {
-                        target = CoverSafeResize.checkBitmap(
-                            BitmapUtils.decodeStream(
-                                s.source(),
-                                request
+                    target = getSource(requestFile).use { s ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            val exceptionCatchingSource =
+                                BitmapUtils.ExceptionCatchingSource(s.source())
+                            val bufferedSource = exceptionCatchingSource.buffer()
+                            val imageSource =
+                                ImageDecoder.createSource(ByteBuffer.wrap(bufferedSource.readByteArray()))
+                            val decoded = decodeImageSource(imageSource)
+                            exceptionCatchingSource.throwIfCaught()
+                            decoded
+                        } else {
+                            CoverSafeResize.checkBitmap(
+                                BitmapUtils.decodeStream(
+                                    s.source(),
+                                    request
+                                )
                             )
-                        )
+                        }
                     }
-                    s.close()
                 } catch (_: Exception) {
                     dir.createNewFile()
                     callback.onError(Throwable("Thumb work error"))
@@ -273,15 +272,14 @@ class PicassoFileManagerHandler(val context: Context) : RequestHandler() {
                         }
                     }
                 }
-                val fOutputStream = FileOutputStream(dir)
-                target.compress(
-                    Bitmap.CompressFormat.JPEG,
-                    95,
-                    fOutputStream
-                )
-
-                fOutputStream.flush()
-                fOutputStream.close()
+                FileOutputStream(dir).use { fOutputStream ->
+                    target.compress(
+                        Bitmap.CompressFormat.JPEG,
+                        95,
+                        fOutputStream
+                    )
+                    fOutputStream.flush()
+                }
                 callback.onSuccess(Result.Bitmap(target, Picasso.LoadedFrom.DISK))
                 return
             }

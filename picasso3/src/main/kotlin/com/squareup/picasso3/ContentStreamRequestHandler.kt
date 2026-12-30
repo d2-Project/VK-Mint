@@ -40,9 +40,9 @@ internal open class ContentStreamRequestHandler(val context: Context) : RequestH
         var signaledCallback = false
         try {
             val requestUri = checkNotNull(request.uri)
-            val source = getSource(requestUri)
-            val bitmap = BitmapUtils.decodeStream(source.source(), request)
-            source.close()
+            val bitmap = getSource(requestUri).use { source ->
+                BitmapUtils.decodeStream(source.source(), request)
+            }
             val exifRotation = getExifOrientation(requestUri)
             signaledCallback = true
             callback.onSuccess(Result.Bitmap(bitmap, DISK, exifRotation))

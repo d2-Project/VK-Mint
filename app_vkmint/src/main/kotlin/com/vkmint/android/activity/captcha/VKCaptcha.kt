@@ -10,14 +10,23 @@ import com.vkmint.android.activity.captcha.web.VKCaptchaWebViewActivity
 
 internal var result: VKCaptchaState? = null
     set(value) {
+        val captchaListener = VKCaptcha.captchaListener
+        val challengeListener = VKCaptcha.challengeListener
+        if (value is VKCaptchaState.Success ||
+            value is VKCaptchaState.Error ||
+            value is VKCaptchaState.CancelledByClient
+        ) {
+            VKCaptcha.captchaListener = null
+            VKCaptcha.challengeListener = null
+        }
         when (value) {
             is VKCaptchaState.Success -> {
                 val result = value.result
-                VKCaptcha.captchaListener?.onResult(result)
+                captchaListener?.onResult(result)
                 if (result.domain != null && result.token != null) {
                     VKCaptcha.captchaStorage.addToken(result.domain, result.token)
                 }
-                VKCaptcha.challengeListener?.onResult(result)
+                challengeListener?.onResult(result)
             }
 
             is VKCaptchaState.Error -> {
@@ -25,13 +34,13 @@ internal var result: VKCaptchaState? = null
                     token = null,
                     error = value.error
                 )
-                VKCaptcha.captchaListener?.onResult(result)
-                VKCaptcha.challengeListener?.onResult(result)
+                captchaListener?.onResult(result)
+                challengeListener?.onResult(result)
             }
 
             is VKCaptchaState.CancelledByClient -> {
-                VKCaptcha.captchaListener?.onUserCancel()
-                VKCaptcha.challengeListener?.onUserCancel()
+                captchaListener?.onUserCancel()
+                challengeListener?.onUserCancel()
             }
 
             else -> {}

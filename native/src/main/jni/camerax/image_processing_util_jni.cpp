@@ -113,6 +113,7 @@ Java_dev_ragnarok_fenrir_module_camerax_ImageProcessingUtilNative_nativeCopyBetw
 
     // check value of copy
     if (copyResult != 0) {
+        AndroidBitmap_unlockPixels(env, bitmap);
         return -1;
     }
 
@@ -252,6 +253,7 @@ Java_dev_ragnarok_fenrir_module_camerax_ImageProcessingUtilNative_nativeWriteJpe
     // Copy from source to destination.
     jbyte *jpeg_ptr = env->GetByteArrayElements(jpeg_array, nullptr);
     if (jpeg_ptr == nullptr) {
+        ANativeWindow_unlockAndPost(window);
         ANativeWindow_release(window);
         LOGE("IMAGE_PROCESSING_UTIL: Failed to get JPEG bytes array pointer.");
         return -1;

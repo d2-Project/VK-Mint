@@ -72,9 +72,9 @@ object BitmapLoadUtils {
     fun getExifOrientation(context: Context, imageUri: Uri): Int {
         var orientation = ExifInterface.ORIENTATION_UNDEFINED
         try {
-            val stream = context.contentResolver.openInputStream(imageUri) ?: return orientation
-            orientation = ImageHeaderParser(stream).orientation
-            close(stream)
+            (context.contentResolver.openInputStream(imageUri) ?: return orientation).use { stream ->
+                orientation = ImageHeaderParser(stream).orientation
+            }
         } catch (e: IOException) {
             Log.e(TAG, "getExifOrientation: $imageUri", e)
         }

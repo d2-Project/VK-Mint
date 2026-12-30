@@ -128,10 +128,17 @@ abstract class BaseMvpBottomSheetDialogFragment<P : AbsPresenter<V>, V : IMvpVie
     }
 
     override fun dismissProgressDialog() {
-        if (mLoadingProgressDialog?.isShowing == true) {
-            mLoadingProgressDialog?.cancel()
-            mLoadingProgressDialog = null
+        runCatching {
+            if (mLoadingProgressDialog?.isShowing == true) {
+                mLoadingProgressDialog?.cancel()
+            }
         }
+        mLoadingProgressDialog = null
+    }
+
+    override fun onDestroyView() {
+        dismissProgressDialog()
+        super.onDestroyView()
     }
 
     companion object {

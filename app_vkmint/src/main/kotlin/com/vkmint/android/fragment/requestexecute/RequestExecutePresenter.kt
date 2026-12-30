@@ -23,7 +23,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.msgpack.MsgPack
-import okhttp3.ResponseBody
+import com.vkmint.android.api.interfaces.IOtherApi
+import okio.Buffer
 import java.io.File
 import java.io.FileOutputStream
 
@@ -215,14 +216,15 @@ class RequestExecutePresenter(accountId: Long, savedInstanceState: Bundle?) :
         /**
          * Convert a JSON string to pretty print version
          */
-        internal fun toPrettyFormat(responseBody: ResponseBody): String {
+        internal fun toPrettyFormat(response: IOtherApi.RawResponse): String {
             val json = Json {
                 ignoreUnknownKeys = true; isLenient = true; prettyPrint = true
             }
-            return if (responseBody.isMsgPack()) {
-                json.encodeToString(MsgPack.parseToJsonElement(responseBody.source()))
+            val buffer = Buffer().write(response.bytes)
+            return if (response.isMsgPack) {
+                json.encodeToString(MsgPack.parseToJsonElement(buffer))
             } else {
-                json.encodeToString(json.parseToJsonElement(responseBody.source()))
+                json.encodeToString(json.parseToJsonElement(buffer))
             }
         }
     }

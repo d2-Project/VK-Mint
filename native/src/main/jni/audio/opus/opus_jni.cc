@@ -67,6 +67,7 @@ DECODER_FUNC(jlong, opusInit, jint sampleRate, jint channelCount,
     status = opus_multistream_decoder_ctl(decoder, OPUS_SET_GAIN(gain));
     if (status != OPUS_OK) {
         LOGE("OPUS: Failed to set Opus header gain; status=%s", opus_strerror(status));
+        opus_multistream_decoder_destroy(decoder);
         return 0;
     }
 

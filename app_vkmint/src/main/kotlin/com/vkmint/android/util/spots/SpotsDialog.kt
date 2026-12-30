@@ -162,10 +162,12 @@ class SpotsDialog internal constructor(
                     CurrentTheme.getColorSecondary(context)
                 )
             )
-            anim.startAnimation()
-            return MaterialAlertDialogBuilder(context).setView(root)
+            val dialog = MaterialAlertDialogBuilder(context).setView(root)
                 .setCancelable(cancelable)
                 .setOnCancelListener(cancelListener).create()
+            dialog.setOnShowListener { anim.startAnimation() }
+            dialog.setOnDismissListener { anim.stopAnimation() }
+            return dialog
         }
     }
 

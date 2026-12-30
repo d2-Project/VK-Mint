@@ -132,6 +132,11 @@ class EnterPinPresenter(savedState: Bundle?) : RxSupportPresenter<IEnterPinView>
         }
     }
 
+    override fun onDestroyed() {
+        mHandler.removeCallbacks(mOnFullyEnteredRunnable)
+        super.onDestroyed()
+    }
+
     fun onNumberClicked(value: Int) {
         if (isFullyEntered) return
         mValues?.set(currentIndex, value)

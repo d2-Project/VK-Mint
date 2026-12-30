@@ -43,6 +43,28 @@ class CommunityOptionsFragment :
     private var mObsceneStopWordsEditText: TextInputEditText? = null
     private var rAge: RadioGroup? = null
 
+    override fun onDestroyView() {
+        mName = null
+        mDescription = null
+        mCommunityTypeRoot = null
+        mAddress = null
+        mCategoryRoot = null
+        mCategory = null
+        mWebsite = null
+        mPublicDateRoot = null
+        mDay = null
+        mMonth = null
+        mYear = null
+        mType = null
+        mFeedbackCommentsRoot = null
+        mFeedbackComments = null
+        mObsceneFilter = null
+        mObsceneStopWords = null
+        mObsceneStopWordsEditText = null
+        rAge = null
+        super.onDestroyView()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

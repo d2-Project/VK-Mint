@@ -605,7 +605,9 @@ class FaveSyncWorker(context: Context, workerParams: WorkerParameters) :
         }
         try {
             val file = File(Environment.getExternalStorageDirectory(), "vkmint_fave_sync_log.txt")
-            FileOutputStream(file).write(log.toString().toByteArray(Charsets.UTF_8))
+            FileOutputStream(file).use { out ->
+                out.write(log.toString().toByteArray(Charsets.UTF_8))
+            }
             applicationContext.sendBroadcast(
                 @Suppress("deprecation")
                 Intent(

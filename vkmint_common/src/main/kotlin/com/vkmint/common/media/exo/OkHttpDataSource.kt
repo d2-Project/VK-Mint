@@ -190,8 +190,8 @@ class OkHttpDataSource internal constructor(
         if (connectionEstablished) {
             connectionEstablished = false
             transferEnded()
-            closeConnectionQuietly()
         }
+        closeConnectionQuietly()
         response = null
         dataSpec = null
     }
@@ -258,7 +258,9 @@ class OkHttpDataSource internal constructor(
                 }
 
                 override fun onResponse(call: Call, response: Response) {
-                    future.set(response)
+                    if (!future.set(response)) {
+                        response.close()
+                    }
                 }
             })
         return try {

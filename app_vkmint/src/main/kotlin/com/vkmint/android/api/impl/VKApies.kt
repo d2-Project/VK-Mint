@@ -182,6 +182,12 @@ internal class VKApies private constructor(
             }
             return apies!!
         }
+
+        fun remove(accountId: Long) {
+            synchronized(lock) {
+                APIS.remove(accountId)
+            }
+        }
     }
 
     init {

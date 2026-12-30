@@ -220,6 +220,21 @@ abstract class AbsAttachmentsEditFragment<P : AbsAttachmentsEditPresenter<V>, V 
     override fun onDestroyView() {
         super.onDestroyView()
         mAdapter?.cleanup()
+        mAdapter = null
+        mTextBody = null
+        mTimerRoot = null
+        mTimerTextInfo = null
+        mTimerInfoRoot = null
+        mButtonsBar = null
+        mButtonPhoto = null
+        mButtonAudio = null
+        mButtonVideo = null
+        mButtonDoc = null
+        mButtonPoll = null
+        mButtonTimer = null
+        mBResult = null
+        underBodyContainer = null
+        mEmptyText = null
     }
 
     override fun updateProgressAtIndex(index: Int, progress: Int) {

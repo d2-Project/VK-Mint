@@ -101,23 +101,24 @@ object LinkHelper {
             createCustomToast(context, null)?.showToastError(R.string.empty_clipboard_url)
             return
         }
+        val appContext = context.applicationContext
         if (link.contains("vk.cc")) {
             InteractorFactory.utils.checkLink(accountId, link)
                 .fromIOToMain({ t ->
                     if ("banned" == t.status) {
-                        createCustomToast(context, null)?.showToastError(R.string.link_banned)
+                        createCustomToast(appContext, null)?.showToastError(R.string.link_banned)
                     } else {
                         t.link?.let {
-                            if (!openVKlink(context, accountId, it, isMain)) {
+                            if (!openVKlink(appContext, accountId, it, isMain)) {
                                 if (!actionOpen && Settings.get().main().isOpenUrlInternal > 0) {
-                                    openLinkInBrowser(context, t.link)
+                                    openLinkInBrowser(appContext, t.link)
                                 } else {
-                                    getExternalLinkPlace(accountId, it).tryOpenWith(context)
+                                    getExternalLinkPlace(accountId, it).tryOpenWith(appContext)
                                 }
                             }
                         }
                     }
-                }) { e -> createCustomToast(context, null)?.showToastThrowable(e) }
+                }) { e -> createCustomToast(appContext, null)?.showToastThrowable(e) }
         } else if (link.contains("vk.me")) {
             InteractorFactory.utils.joinChatByInviteLink(accountId, link)
                 .fromIOToMain({ t ->
@@ -125,8 +126,8 @@ object LinkHelper {
                         accountId,
                         accountId,
                         Peer(Peer.fromChatId(t.chat_id))
-                    ).tryOpenWith(context)
-                }) { e -> createCustomToast(context, null)?.showToastThrowable(e) }
+                    ).tryOpenWith(appContext)
+                }) { e -> createCustomToast(appContext, null)?.showToastThrowable(e) }
         } else {
             if (!openVKlink(context, accountId, link, isMain)) {
                 if (!actionOpen && Settings.get().main().isOpenUrlInternal < 2) {

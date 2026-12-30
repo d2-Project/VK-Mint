@@ -186,11 +186,12 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
                 val bytes = kJsonPretty.printJsonElement(root.build()).toByteArray(
                     Charsets.UTF_8
                 )
-                val out = FileOutputStream(file)
-                val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
-                out.write(bom)
-                out.write(bytes)
-                out.flush()
+                FileOutputStream(file).use { out ->
+                    val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+                    out.write(bom)
+                    out.write(bytes)
+                    out.flush()
+                }
                 provideApplicationContext().sendBroadcast(
                     @Suppress("deprecation")
                     Intent(
@@ -219,7 +220,9 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
                         result.data?.getStringExtra(Extra.PATH) ?: return@registerForActivityResult
                     )
                 if (file.exists()) {
-                    val objApp = kJson.parseToJsonElement(file.source().buffer()).jsonObject
+                    val objApp = file.source().buffer().use { src ->
+                        kJson.parseToJsonElement(src).jsonObject
+                    }
                     if (objApp["app"]?.asJsonObjectSafe?.get("settings_format")?.asPrimitiveSafe?.intOrNull != Constants.EXPORT_SETTINGS_FORMAT) {
                         createCustomToast(requireActivity(), view)?.setDuration(Toast.LENGTH_LONG)
                             ?.showToastError(R.string.wrong_settings_format)

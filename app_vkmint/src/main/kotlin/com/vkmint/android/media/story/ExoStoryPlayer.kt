@@ -189,8 +189,13 @@ class ExoStoryPlayer(
                 internalPlayer?.release()
             } catch (e: Exception) {
                 e.printStackTrace()
+            } finally {
+                internalPlayer = null
             }
         }
+        videoSizeChangeListeners.clear()
+        statusChangeListeners.clear()
+        positionChangeListeners.clear()
     }
 
     private fun setStatus(newStatus: Int) {

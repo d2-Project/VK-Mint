@@ -38,6 +38,7 @@ object EglUtils {
                 configs, 0, 1, numConfig, 0
             )
             if (numConfig[0] == 0) {
+                EGL14.eglTerminate(dpy)
                 return 0
             }
             val config = configs[0]

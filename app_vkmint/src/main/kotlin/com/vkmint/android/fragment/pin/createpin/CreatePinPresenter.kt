@@ -65,6 +65,11 @@ class CreatePinPresenter(savedInstanceState: Bundle?) :
         }
     }
 
+    override fun onDestroyed() {
+        mHandler.removeCallbacks(mOnFullyEnteredRunnable)
+        super.onDestroyed()
+    }
+
     fun fireDigitClick(digit: Int) {
         val targetPin = if (mCurrentStep == STEP_CREATE) mCreatedPin else mRepeatedPin
         if (targetPin?.let { isFullyEntered(it) } == true) {

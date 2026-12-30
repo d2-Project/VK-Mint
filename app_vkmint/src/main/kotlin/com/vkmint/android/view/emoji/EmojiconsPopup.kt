@@ -98,6 +98,8 @@ class EmojiconsPopup(private var rootView: View?, private val mContext: Activity
         }
     }
     private var emojisPager: ViewPager2? = null
+    private var repeatListener: RepeatListener? = null
+    private var pageChangeCallback: OnPageChangeCallback? = null
     fun storeState() {
         if (emojisPager != null) {
             getPreferences(mContext)
@@ -208,16 +210,17 @@ class EmojiconsPopup(private var rootView: View?, private val mContext: Activity
         sections[emojisPager?.currentItem.orZero()].active = true
         val topSectionAdapter = SectionsAdapter(sections, mContext)
         recyclerView.adapter = topSectionAdapter
-        view.findViewById<View>(R.id.backspace)
-            .setOnTouchListener(RepeatListener(700, 50) { v ->
-                onEmojiconBackspaceClickedListener?.onEmojiconBackspaceClicked(v)
-            })
+        val listener = RepeatListener(700, 50) { v ->
+            onEmojiconBackspaceClickedListener?.onEmojiconBackspaceClicked(v)
+        }
+        repeatListener = listener
+        view.findViewById<View>(R.id.backspace).setOnTouchListener(listener)
         topSectionAdapter.setListener(object : SectionsAdapter.Listener {
             override fun onClick(position: Int) {
                 emojisPager?.currentItem = position
             }
         })
-        emojisPager?.registerOnPageChangeCallback(object : OnPageChangeCallback() {
+        val callback = object : OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 var oldSelectionIndex = -1
@@ -234,7 +237,9 @@ class EmojiconsPopup(private var rootView: View?, private val mContext: Activity
                 }
                 manager.scrollToPosition(position)
             }
-        })
+        }
+        pageChangeCallback = callback
+        emojisPager?.registerOnPageChangeCallback(callback)
         return view
     }
 
@@ -246,6 +251,17 @@ class EmojiconsPopup(private var rootView: View?, private val mContext: Activity
 
     fun destroy() {
         storeState()
+        repeatListener?.release()
+        repeatListener = null
+        pageChangeCallback?.let { emojisPager?.unregisterOnPageChangeCallback(it) }
+        pageChangeCallback = null
+        emojisPager = null
+        emojiContainer = null
+        onEmojiconClickedListener = null
+        onStickerClickedListener = null
+        onMyStickerClickedListener = null
+        onEmojiconBackspaceClickedListener = null
+        onSoftKeyboardOpenCloseListener = null
         rootView?.viewTreeObserver?.removeOnGlobalLayoutListener(onGlobalLayoutListener)
         rootView = null
     }
@@ -415,6 +431,11 @@ class EmojiconsPopup(private var rootView: View?, private val mContext: Activity
                 }
             }
             return false
+        }
+
+        fun release() {
+            handler.removeCallbacksAndMessages(null)
+            downView = null
         }
 
         init {

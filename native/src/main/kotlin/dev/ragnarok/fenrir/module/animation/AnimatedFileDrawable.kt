@@ -322,10 +322,11 @@ class AnimatedFileDrawable(
         isRecycled = true
         if (loadFrameTask == null) {
             if (nativePtr != 0L && !isInitializing) {
-                runBlocking(coroutineDispatcher) {
-                    destroyDecoder(nativePtr)
-                }
+                val ptr = nativePtr
                 nativePtr = 0
+                runBlocking(coroutineDispatcher) {
+                    destroyDecoder(ptr)
+                }
             }
             recycleResources()
             paint.shader = null
@@ -627,6 +628,15 @@ class AnimatedFileDrawable(
             withContext(Dispatchers.Main) {
                 isInitializing = false
                 if (isRecycled) {
+                    if (nativePtr != 0L) {
+                        val ptr = nativePtr
+                        nativePtr = 0
+                        withContext(coroutineDispatcher) {
+                            destroyDecoder(ptr)
+                        }
+                    }
+                    recycleResources()
+                    paint.shader = null
                     return@withContext
                 }
                 if (!decoderCreated) {

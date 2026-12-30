@@ -195,10 +195,10 @@ class BitmapCropTask(
             outStream = ByteArrayOutputStream()
             croppedBitmap.compress(mCompressFormat, mCompressQuality, outStream)
             outputStream.write(outStream.toByteArray())
-            croppedBitmap.recycle()
         } catch (exc: IOException) {
             Log.e(TAG, exc.localizedMessage.orEmpty())
         } finally {
+            croppedBitmap.recycle()
             BitmapLoadUtils.close(outputStream)
             BitmapLoadUtils.close(outStream)
         }

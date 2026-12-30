@@ -241,6 +241,9 @@ class AccountsPresenter(savedInstanceState: Bundle?) :
                 .hiddenIO()
         )
         Utils.clearReactionAssets(account.getOwnerObjectId())
+        com.vkmint.android.api.impl.VKApies.remove(account.getOwnerObjectId())
+        (Includes.networkInterfaces.getVkRestProvider() as? com.vkmint.android.api.VKRestProvider)
+            ?.removeAccount(account.getOwnerObjectId())
 
         DBHelper.removeDatabaseFor(applicationContext, account.getOwnerObjectId())
 
@@ -559,7 +562,9 @@ class AccountsPresenter(savedInstanceState: Bundle?) :
                 path
             )
             if (file.exists()) {
-                val elem = kJson.parseToJsonElement(file.source().buffer()).jsonObject
+                val elem = file.source().buffer().use { src ->
+                    kJson.parseToJsonElement(src).jsonObject
+                }
 
                 val exchangeToken = elem["exchange_token"]?.asPrimitiveSafe?.contentOrNull
                     ?: return
@@ -636,7 +641,9 @@ class AccountsPresenter(savedInstanceState: Bundle?) :
                 path
             )
             if (file.exists()) {
-                val obj = kJson.parseToJsonElement(file.source().buffer()).jsonObject
+                val obj = file.source().buffer().use { src ->
+                    kJson.parseToJsonElement(src).jsonObject
+                }
                 if (obj["app"]?.asJsonObjectSafe?.get("settings_format")?.asPrimitiveSafe?.intOrNull != Constants.EXPORT_SETTINGS_FORMAT) {
                     view?.customToast?.setDuration(Toast.LENGTH_LONG)
                         ?.showToastError(R.string.wrong_settings_format)
@@ -988,25 +995,28 @@ class AccountsPresenter(savedInstanceState: Bundle?) :
                             .build()
                         val call = client.build().newCall(request)
                         try {
-                            val response = call.execute()
-                            if (!response.isSuccessful) {
-                                throw HttpException(response.code)
-                            } else {
-                                emit(response)
+                            val decoded = call.execute().use { response ->
+                                if (!response.isSuccessful) {
+                                    throw HttpException(response.code)
+                                }
+                                if (response.body.isMsgPack()) {
+                                    MsgPack.decodeFromOkioStream<BaseResponse<List<VKApiUser>>>(
+                                        response.body.source()
+                                    )
+                                } else {
+                                    kJson.decodeFromBufferedSource<BaseResponse<List<VKApiUser>>>(
+                                        response.body.source()
+                                    )
+                                }
                             }
-                            response.close()
+                            emit(decoded)
                         } catch (e: CancellationException) {
                             call.cancel()
                             throw e
                         }
                     }
                 }
-                .map {
-                    if (it.body.isMsgPack()
-                    ) MsgPack.decodeFromOkioStream<BaseResponse<List<VKApiUser>>>(it.body.source()) else kJson.decodeFromBufferedSource<BaseResponse<List<VKApiUser>>>(
-                        it.body.source()
-                    )
-                }.map { it1 ->
+                .map { it1 ->
                     it1.error.requireNonNull {
                         throw ApiException(it)
                     }

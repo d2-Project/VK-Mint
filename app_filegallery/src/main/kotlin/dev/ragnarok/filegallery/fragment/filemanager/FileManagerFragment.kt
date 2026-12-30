@@ -119,6 +119,27 @@ class FileManagerFragment : BaseMvpFragment<FileManagerPresenter, IFileManagerVi
         }
     }
 
+    override fun onDestroyView() {
+        animationDispose.cancel()
+        animLoad?.cancel()
+        animLoad = null
+        mRecyclerView?.adapter = null
+        mRecyclerView = null
+        mLayoutManager = null
+        empty = null
+        loading = null
+        tvCurrentDir = null
+        mAdapter = null
+        mSwipeRefreshLayout = null
+        mSelected = null
+        mySearchView = null
+        musicButton = null
+        mUploadAdapter = null
+        mUploadRoot = null
+        appBarView = null
+        super.onDestroyView()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         animationDispose.cancel()

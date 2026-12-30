@@ -169,9 +169,26 @@ class WallPostFragment : PlaceSupportMvpFragment<WallPostPresenter, IWallPostVie
         return pRoot
     }
 
+    override fun onDestroyView() {
+        animationDispose.cancel()
+        animLoad?.cancel()
+        animLoad = null
+        loading = null
+        mSignerRootView = null
+        mSignerAvatar = null
+        mShareButton = null
+        mCommentsButton = null
+        mLikeButton = null
+        mText = null
+        mAttachmentsViews = null
+        root = null
+        super.onDestroyView()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         animationDispose.cancel()
+        attachmentsViewBinder = null
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {

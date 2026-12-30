@@ -1,8 +1,9 @@
 package com.vkmint.android.api.interfaces
 
 import kotlinx.coroutines.flow.Flow
-import okhttp3.ResponseBody
 
 interface IOtherApi {
-    fun rawRequest(method: String, postParams: Map<String, String>): Flow<ResponseBody?>
+    class RawResponse(val bytes: ByteArray, val isMsgPack: Boolean)
+
+    fun rawRequest(method: String, postParams: Map<String, String>): Flow<RawResponse?>
 }

@@ -526,9 +526,7 @@ class MainActivity : AppCompatActivity(), OnSectionResumeCallback, PlaceProvider
         mCompositeDisposable.cancel()
         supportFragmentManager.removeOnBackStackChangedListener(mOnBackStackChangedListener)
 
-        if (!isChangingConfigurations) {
-            unbindFromAudioPlayService()
-        }
+        unbindFromAudioPlayService()
         super.onDestroy()
     }
 

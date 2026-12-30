@@ -241,6 +241,28 @@ class DirectAuthIdVKDialog : BaseMvpDialogFragment<DirectAuthIdVKPresenter, IDir
         )
     }
 
+    override fun onDestroyView() {
+        mContentRoot = null
+        mErrorInfoRoot = null
+        mErrorInfoText = null
+        mAuthProfileRoot = null
+        mAuthProfileAvatar = null
+        mAuthProfileFirstname = null
+        mAuthProfileLastname = null
+        mLoadingRoot = null
+        mUserNameRoot = null
+        mUserName = null
+        mValidationMethodRoot = null
+        mValidationMethod = null
+        mPasswordRoot = null
+        mPassword = null
+        mCodeRoot = null
+        mCode = null
+        mSavePassword = null
+        mNextFlow = null
+        super.onDestroyView()
+    }
+
     override fun openImageCaptcha(request: VkIdSession.Request, image: String) {
         val context = requireContext()
         val padding = (24 * resources.displayMetrics.density).toInt()

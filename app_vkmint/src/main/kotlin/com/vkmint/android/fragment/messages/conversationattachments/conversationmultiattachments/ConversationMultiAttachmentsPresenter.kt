@@ -405,6 +405,7 @@ class ConversationMultiAttachmentsPresenter(
 
     override fun onDestroyed() {
         actualDataDisposable.cancel()
+        serviceStatusJob.cancel()
         super.onDestroyed()
     }
 

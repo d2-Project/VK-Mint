@@ -122,7 +122,13 @@ class PhotoAllCommentFragment :
     }
 
     override fun dismissDeepLookingCommentProgress() {
-        mDeepLookingProgressDialog?.dismiss()
+        runCatching { mDeepLookingProgressDialog?.dismiss() }
+        mDeepLookingProgressDialog = null
+    }
+
+    override fun onDestroyView() {
+        dismissDeepLookingCommentProgress()
+        super.onDestroyView()
     }
 
     override fun displayDeepLookingCommentProgress() {

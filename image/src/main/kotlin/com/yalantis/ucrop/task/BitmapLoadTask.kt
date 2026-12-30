@@ -96,7 +96,11 @@ class BitmapLoadTask(
                     } finally {
                         BitmapLoadUtils.close(stream)
                     }
-                    if (checkSize(decodeSampledBitmap, options)) continue
+                    if (checkSize(decodeSampledBitmap, options)) {
+                        decodeSampledBitmap?.recycle()
+                        decodeSampledBitmap = null
+                        continue
+                    }
                     decodeAttemptSuccess = true
                 } catch (error: OutOfMemoryError) {
                     Log.e(TAG, "doInBackground: BitmapFactory.decodeFileDescriptor: ", error)

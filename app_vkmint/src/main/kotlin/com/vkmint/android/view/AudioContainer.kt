@@ -194,6 +194,7 @@ class AudioContainer : LinearLayout {
 
     fun dispose() {
         mPlayerDisposable.cancel()
+        audioListDisposable.cancel()
         audios = emptyList()
     }
 
@@ -693,8 +694,10 @@ class AudioContainer : LinearLayout {
             root.visibility = VISIBLE
         }
         mPlayerDisposable.cancel()
-        mPlayerDisposable += observeServiceBinding()
-            .sharedFlowToMain { onServiceBindEvent(it) }
+        if (isAttachedToWindow) {
+            mPlayerDisposable += observeServiceBinding()
+                .sharedFlowToMain { onServiceBindEvent(it) }
+        }
     }
 
     private fun indexOf(startPos: Int, audio: Audio): Int {
@@ -752,6 +755,7 @@ class AudioContainer : LinearLayout {
                 }
             }
 
+            mPlayerDisposable.cancel()
             mPlayerDisposable += observeServiceBinding()
                 .sharedFlowToMain { onServiceBindEvent(it) }
         } else {

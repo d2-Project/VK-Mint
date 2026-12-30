@@ -19,6 +19,11 @@ class ImportantMessagesPresenter(accountId: Long, savedInstanceState: Bundle?) :
     private var actualDataReceived = false
     private var endOfContent = false
     private var actualDataLoading = false
+    override fun onDestroyed() {
+        actualDataDisposable.cancel()
+        super.onDestroyed()
+    }
+
     private fun loadActualData(offset: Int) {
         actualDataLoading = true
         resolveRefreshingView()

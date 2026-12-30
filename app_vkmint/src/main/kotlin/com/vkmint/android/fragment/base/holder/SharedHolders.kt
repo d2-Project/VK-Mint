@@ -35,7 +35,7 @@ class SharedHolders<T : IdentificableHolder>(supportManyHoldersForEntity: Boolea
     fun put(entityId: Int, holder: T) {
         //Logger.d(TAG, "TRY to put holder, entityId: " + entityId);
         var success = false
-        for (i in 0 until cache.size) {
+        for (i in cache.size - 1 downTo 0) {
             val key = cache.keyAt(i)
             val holders = cache[key]
             val mustHaveInThisSet = entityId == key
@@ -68,6 +68,9 @@ class SharedHolders<T : IdentificableHolder>(supportManyHoldersForEntity: Boolea
                 val reference = WeakReference(holder)
                 holders.add(reference)
                 success = true
+            }
+            if (holders.isEmpty()) {
+                cache.removeAt(i)
             }
         }
         if (!success) {

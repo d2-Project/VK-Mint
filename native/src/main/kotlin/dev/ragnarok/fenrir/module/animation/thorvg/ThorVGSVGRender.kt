@@ -32,9 +32,14 @@ object ThorVGSVGRender {
         if (!FenrirNative.isNativeLoaded) {
             return null
         }
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        createBitmapNative(readRes(res)?.pointer ?: return null, bitmap, w, h)
-        return bitmap
+        val buffer = readRes(res) ?: return null
+        return try {
+            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            createBitmapNative(buffer.pointer, bitmap, w, h)
+            bitmap
+        } finally {
+            buffer.release()
+        }
     }
 
     private fun readRes(@RawRes rawRes: Int): BufferWriteNative? {
@@ -43,7 +48,7 @@ object ThorVGSVGRender {
             inputStream = FenrirNative.appContext.resources.openRawResource(rawRes)
             val res = BufferWriteNative.fromStreamEndlessNull(inputStream)
             if (res.bufferSize() <= 0) {
-                inputStream.close()
+                res.release()
                 return null
             }
             res

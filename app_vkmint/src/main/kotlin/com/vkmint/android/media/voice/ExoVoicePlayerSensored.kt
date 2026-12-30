@@ -85,29 +85,46 @@ class ExoVoicePlayerSensored(context: Context, config: ProxyConfig?) : IVoicePla
             )
             sensorManager?.registerListener(this, proxym, SensorManager.SENSOR_DELAY_NORMAL)
             val filter = IntentFilter(Intent.ACTION_HEADSET_PLUG)
-            app.registerReceiver(headset, filter)
+            try {
+                app.registerReceiver(headset, filter)
+            } catch (_: Exception) {
+                sensorManager?.unregisterListener(this)
+                Registered = false
+            }
         } catch (_: Exception) {
+            sensorManager?.unregisterListener(this)
+            Registered = false
         }
     }
 
     internal fun UnRegisterCallBack() {
         if (!Registered) return
+        Registered = false
         try {
-            Registered = false
             sensorManager?.unregisterListener(this)
+        } catch (_: Exception) {
+        }
+        try {
             app.unregisterReceiver(headset)
+        } catch (_: Exception) {
+        }
+        try {
             if (HasPlaying) {
                 playOrPause()
             }
+        } catch (_: Exception) {
+        } finally {
             HasPlaying = false
             if (ProximitRegistered) {
                 ProximitRegistered = false
-                proximityWakelock?.release()
+                try {
+                    proximityWakelock?.release()
+                } catch (_: Exception) {
+                }
             }
             isProximityNear = false
             isHeadset = false
             isPlaying = false
-        } catch (_: Exception) {
         }
     }
 
@@ -255,12 +272,14 @@ class ExoVoicePlayerSensored(context: Context, config: ProxyConfig?) : IVoicePla
 
     override fun release() {
         try {
-            if (exoPlayer != null) {
-                exoPlayer?.stop()
-                exoPlayer?.release()
-                UnRegisterCallBack()
-            }
+            exoPlayer?.stop()
+            exoPlayer?.release()
         } catch (_: Exception) {
+        } finally {
+            exoPlayer = null
+            statusListener = null
+            errorListener = null
+            UnRegisterCallBack()
         }
     }
 

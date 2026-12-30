@@ -184,9 +184,9 @@ public class PersistedInstallation {
               SETTINGS_FILE_NAME_PREFIX, "tmp", firebaseApp.getApplicationContext().getFilesDir());
 
       // Werialize the JSON object into a string and write the bytes to a temp file
-      FileOutputStream fos = new FileOutputStream(tmpFile);
-      fos.write(json.toString().getBytes(StandardCharsets.UTF_8));
-      fos.close();
+      try (FileOutputStream fos = new FileOutputStream(tmpFile)) {
+        fos.write(json.toString().getBytes(StandardCharsets.UTF_8));
+      }
 
       // Snapshot the temp file to the actual file
       if (!tmpFile.renameTo(getDataFile())) {

@@ -416,6 +416,10 @@ class IMGView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         removeCallbacks(this)
+        mHomingAnimator?.cancel()
+        mHomingAnimator?.removeAllUpdateListeners()
+        mHomingAnimator?.removeAllListeners()
+        mHomingAnimator = null
         mImage.release()
     }
 

@@ -1657,7 +1657,10 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
         editAttachmentsDialog = LandscapeExpandBottomSheetDialog(requireActivity())
             .apply {
                 setContentView(view)
-                setOnDismissListener { reference.get()?.editAttachmentsHolder = null }
+                setOnDismissListener {
+                    reference.get()?.editAttachmentsHolder = null
+                    reference.get()?.editAttachmentsDialog = null
+                }
                 show()
             }
     }
@@ -2263,8 +2266,42 @@ class ChatFragment : PlaceSupportMvpFragment<ChatPresenter, IChatView>(), IChatV
 
     override fun onDestroyView() {
         super.onDestroyView()
+        runCatching { editAttachmentsDialog?.dismiss() }
+        editAttachmentsDialog = null
+        editAttachmentsHolder = null
         inputViewController?.destroyView()
         inputViewController = null
+        recyclerView?.adapter = null
+        stickersKeywordsView?.adapter = null
+        recyclerView = null
+        stickersKeywordsView = null
+        stickersAdapter = null
+        adapter = null
+        headerView = null
+        loadMoreFooterHelper = null
+        downMenuGroup = null
+        emptyContainer = null
+        emptyAnimation = null
+        pinnedView = null
+        pinnedAvatar = null
+        pinnedTitle = null
+        pinnedSubtitle = null
+        buttonUnpin = null
+        toolbarRootView = null
+        actionModeHolder = null
+        editMessageGroup = null
+        editMessageText = null
+        gotoButton = null
+        typingMsgGroup = null
+        typingMsg = null
+        typingMsgAva = null
+        typingMsgType = null
+        toolbarTitle = null
+        toolbarSubTitle = null
+        toolbarAvatar = null
+        toolbar = null
+        emptyAvatar = null
+        inputView = null
     }
 
     companion object {

@@ -111,6 +111,23 @@ class VideoPreviewFragment : BaseMvpFragment<VideoPreviewPresenter, IVideoPrevie
                 configuration.smallestScreenWidthDp >= 600
     }
 
+    override fun onDestroyView() {
+        mRootView = null
+        likeButton = null
+        commentsButton = null
+        mTitleText = null
+        mSubtitleText = null
+        mPreviewImage = null
+        mOwnerAvatar = null
+        mOwnerText = null
+        mUploadDate = null
+        mAddedDate = null
+        mOwnerGroup = null
+        mVideoPlayButton = null
+        mVideoPlayIcon = null
+        super.onDestroyView()
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().addMenuProvider(this, viewLifecycleOwner)

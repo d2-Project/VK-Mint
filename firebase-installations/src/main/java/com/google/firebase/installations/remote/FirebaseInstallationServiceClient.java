@@ -490,68 +490,65 @@ public class FirebaseInstallationServiceClient {
   // Read the response from the createFirebaseInstallation API.
   private InstallationResponse readCreateResponse(HttpURLConnection conn)
       throws AssertionError, IOException {
-    InputStream inputStream = conn.getInputStream();
-    JsonReader reader = new JsonReader(new InputStreamReader(inputStream, UTF_8));
-    TokenResult.Builder tokenResult = TokenResult.builder();
-    InstallationResponse.Builder builder = InstallationResponse.builder();
-    // JsonReader.peek will sometimes throw AssertionErrors in Android 8.0 and above. See
-    // b/79920590 for details.
-    reader.beginObject();
-    while (reader.hasNext()) {
-      String name = reader.nextName();
+    try (InputStream inputStream = conn.getInputStream();
+         JsonReader reader = new JsonReader(new InputStreamReader(inputStream, UTF_8))) {
+      TokenResult.Builder tokenResult = TokenResult.builder();
+      InstallationResponse.Builder builder = InstallationResponse.builder();
+      // JsonReader.peek will sometimes throw AssertionErrors in Android 8.0 and above. See
+      // b/79920590 for details.
+      reader.beginObject();
+      while (reader.hasNext()) {
+        String name = reader.nextName();
         switch (name) {
-            case "name" -> builder.setUri(reader.nextString());
-            case "fid" -> builder.setFid(reader.nextString());
-            case "refreshToken" -> builder.setRefreshToken(reader.nextString());
-            case "authToken" -> {
-                reader.beginObject();
-                while (reader.hasNext()) {
-                    String key = reader.nextName();
-                    if (key.equals("token")) {
-                        tokenResult.setToken(reader.nextString());
-                    } else if (key.equals("expiresIn")) {
-                        tokenResult.setTokenExpirationTimestamp(
-                                parseTokenExpirationTimestamp(reader.nextString()));
-                    } else {
-                        reader.skipValue();
-                    }
-                }
-                builder.setAuthToken(tokenResult.build());
-                reader.endObject();
+          case "name" -> builder.setUri(reader.nextString());
+          case "fid" -> builder.setFid(reader.nextString());
+          case "refreshToken" -> builder.setRefreshToken(reader.nextString());
+          case "authToken" -> {
+            reader.beginObject();
+            while (reader.hasNext()) {
+              String key = reader.nextName();
+              if (key.equals("token")) {
+                tokenResult.setToken(reader.nextString());
+              } else if (key.equals("expiresIn")) {
+                tokenResult.setTokenExpirationTimestamp(
+                    parseTokenExpirationTimestamp(reader.nextString()));
+              } else {
+                reader.skipValue();
+              }
             }
-            default -> reader.skipValue();
+            builder.setAuthToken(tokenResult.build());
+            reader.endObject();
+          }
+          default -> reader.skipValue();
         }
+      }
+      reader.endObject();
+      return builder.setResponseCode(ResponseCode.OK).build();
     }
-    reader.endObject();
-    reader.close();
-    inputStream.close();
-    return builder.setResponseCode(ResponseCode.OK).build();
   }
 
   // Read the response from the generateAuthToken FirebaseInstallation API.
   private TokenResult readGenerateAuthTokenResponse(HttpURLConnection conn)
       throws AssertionError, IOException {
-    InputStream inputStream = conn.getInputStream();
-    JsonReader reader = new JsonReader(new InputStreamReader(inputStream, UTF_8));
-    TokenResult.Builder builder = TokenResult.builder();
-    // JsonReader.peek will sometimes throw AssertionErrors in Android 8.0 and above. See
-    // b/79920590 for details.
-    reader.beginObject();
-    while (reader.hasNext()) {
-      String name = reader.nextName();
-      if (name.equals("token")) {
-        builder.setToken(reader.nextString());
-      } else if (name.equals("expiresIn")) {
-        builder.setTokenExpirationTimestamp(parseTokenExpirationTimestamp(reader.nextString()));
-      } else {
-        reader.skipValue();
+    try (InputStream inputStream = conn.getInputStream();
+         JsonReader reader = new JsonReader(new InputStreamReader(inputStream, UTF_8))) {
+      TokenResult.Builder builder = TokenResult.builder();
+      // JsonReader.peek will sometimes throw AssertionErrors in Android 8.0 and above. See
+      // b/79920590 for details.
+      reader.beginObject();
+      while (reader.hasNext()) {
+        String name = reader.nextName();
+        if (name.equals("token")) {
+          builder.setToken(reader.nextString());
+        } else if (name.equals("expiresIn")) {
+          builder.setTokenExpirationTimestamp(parseTokenExpirationTimestamp(reader.nextString()));
+        } else {
+          reader.skipValue();
+        }
       }
+      reader.endObject();
+      return builder.setResponseCode(TokenResult.ResponseCode.OK).build();
     }
-    reader.endObject();
-    reader.close();
-    inputStream.close();
-
-    return builder.setResponseCode(TokenResult.ResponseCode.OK).build();
   }
 
   /** Gets the Android package's SHA-1 fingerprint. */

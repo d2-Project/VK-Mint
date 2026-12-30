@@ -152,6 +152,9 @@ Java_dev_ragnarok_fenrir_module_animation_thorvg_ThorVGSVGRender_createBitmapNat
         }
         delete canvas;
         AndroidBitmap_unlockPixels(env, bitmap);
+    } else {
+        delete canvas;
+        tvg::Paint::rel(picture);
     }
 }
 

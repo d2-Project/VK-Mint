@@ -425,7 +425,8 @@ class CommentsFragment : PlaceSupportMvpFragment<CommentsPresenter, ICommentsVie
     }
 
     override fun dismissDeepLookingCommentProgress() {
-        mDeepLookingProgressDialog?.dismiss()
+        runCatching { mDeepLookingProgressDialog?.dismiss() }
+        mDeepLookingProgressDialog = null
     }
 
     override fun setCanSendSelectAuthor(can: Boolean) {
@@ -780,6 +781,7 @@ class CommentsFragment : PlaceSupportMvpFragment<CommentsPresenter, ICommentsVie
     }
 
     override fun onDestroyView() {
+        dismissDeepLookingCommentProgress()
         super.onDestroyView()
         mInputController?.destroyView()
         mInputController = null

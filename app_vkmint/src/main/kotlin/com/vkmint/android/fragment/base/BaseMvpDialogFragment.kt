@@ -95,10 +95,17 @@ abstract class BaseMvpDialogFragment<P : AbsPresenter<V>, V : IMvpView> :
     }
 
     override fun dismissProgressDialog() {
-        if (mLoadingProgressDialog?.isShowing == true) {
-            mLoadingProgressDialog?.cancel()
-            mLoadingProgressDialog = null
+        runCatching {
+            if (mLoadingProgressDialog?.isShowing == true) {
+                mLoadingProgressDialog?.cancel()
+            }
         }
+        mLoadingProgressDialog = null
+    }
+
+    override fun onDestroyView() {
+        dismissProgressDialog()
+        super.onDestroyView()
     }
 
     override val customToast: AbsCustomToast?

@@ -1066,8 +1066,7 @@ static bool ffmpegDecodeAudioMono(const std::string &filename, int outputSampleR
 
                 if (r > 0 && !callback(pcm.data(), r)) {
                     av_frame_unref(frame);
-                    cleanup();
-                    return false;
+                    return AVERROR_EXIT;
                 }
 
                 av_frame_unref(frame);

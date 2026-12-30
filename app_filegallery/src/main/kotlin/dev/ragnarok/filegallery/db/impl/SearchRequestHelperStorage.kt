@@ -77,6 +77,10 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
 
     override fun getFiles(parent: String): Flow<List<FileItem>> {
         return flow {
+            if (!isActive()) {
+                emit(emptyList())
+                return@flow
+            }
             val where = FilesColumns.PARENT_DIR + " = ?"
             val args = arrayOf(parent)
             val cursor = helper.writableDatabase.query(
@@ -88,10 +92,6 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
                 null,
                 FilesColumns.IS_DIR + " DESC," + FilesColumns.MODIFICATIONS + " DESC"
             )
-            if (!isActive()) {
-                emit(emptyList())
-                return@flow
-            }
             val data: MutableList<FileItem> = ArrayList(cursor.count)
             cursor.use {
                 while (it.moveToNext()) {
@@ -207,7 +207,7 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
                 val nameClean = name.trim()
                 val db = helper.writableDatabase
 
-                val cCheck = db.query(
+                val checkCount = db.query(
                     TagOwnerColumns.TABLENAME,
                     arrayOf(BaseColumns._ID, TagOwnerColumns.NAME),
                     TagOwnerColumns.NAME + " = ?",
@@ -215,9 +215,7 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
                     null,
                     null,
                     null
-                )
-                val checkCount = cCheck.count
-                cCheck.close()
+                ).use { it.count }
                 if (checkCount > 0) {
                     throw Throwable("A unique Name is required!!!")
                 } else {
@@ -237,7 +235,7 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
             } else {
                 val nameClean = name.trim()
                 val db = helper.writableDatabase
-                val cCheck = db.query(
+                val checkCount = db.query(
                     TagOwnerColumns.TABLENAME,
                     arrayOf(BaseColumns._ID, TagOwnerColumns.NAME),
                     TagOwnerColumns.NAME + " = ?",
@@ -245,9 +243,7 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
                     null,
                     null,
                     null
-                )
-                val checkCount = cCheck.count
-                cCheck.close()
+                ).use { it.count }
                 if (checkCount > 0) {
                     throw Throwable("A unique Name is required!!!")
                 } else {
@@ -448,7 +444,7 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
                     val id = it.getLong(BaseColumns._ID)
                     val where = TagDirsColumns.OWNER_ID + " = ?"
                     val args = arrayOf(id.toString())
-                    val c = db.query(
+                    val count = db.query(
                         TagDirsColumns.TABLENAME,
                         arrayOf(BaseColumns._ID, TagDirsColumns.OWNER_ID),
                         where,
@@ -456,12 +452,11 @@ class SearchRequestHelperStorage internal constructor(context: Context) :
                         null,
                         null,
                         null
-                    )
+                    ).use { it.count }
                     data.add(
-                        TagOwner().setId(id).setCount(c.count)
+                        TagOwner().setId(id).setCount(count)
                             .setName(it.getString(TagOwnerColumns.NAME))
                     )
-                    c.close()
                 }
             }
             emit(data)

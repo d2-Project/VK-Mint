@@ -110,13 +110,11 @@ class DeltaOwnerActivity : AppCompatActivity(), PlaceProvider, ActivityFuturesLi
                 intent.data?.let { uri ->
                     contentResolver.openInputStream(
                         uri
-                    )?.let {
-                        val s = kJson.decodeFromBufferedSource(
+                    )?.use {
+                        kJson.decodeFromBufferedSource(
                             DeltaOwner.serializer(),
                             it.source().buffer()
                         )
-                        it.close()
-                        s
                     }
                 } ?: DeltaOwner()
             } catch (e: Exception) {

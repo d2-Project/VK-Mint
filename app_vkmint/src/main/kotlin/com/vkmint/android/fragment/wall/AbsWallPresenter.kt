@@ -254,6 +254,7 @@ abstract class AbsWallPresenter<V : IWallView> internal constructor(
 
     override fun onDestroyed() {
         cacheCompositeDisposable.cancel()
+        netCompositeDisposable.cancel()
         super.onDestroyed()
     }
 

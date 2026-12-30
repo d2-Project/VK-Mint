@@ -120,24 +120,28 @@ object UploadUtils {
         if (size == Upload.IMAGE_SIZE_FULL || size == Upload.IMAGE_SIZE_CROPPING) {
             return Pair(originalLength, originalStream?.source())
         }
-        var bitmap = BitmapFactory.decodeStream(originalStream)
-        var originalExif: ExifInterface? = null
-        val matrix = Matrix()
-        var bApply = false
-        try {
-            originalExif = ExifInterface(createStream(context, uri) ?: return Pair(-1, null))
-            if (originalExif.rotationDegrees != 0) {
-                matrix.preRotate(originalExif.rotationDegrees.toFloat())
-                bApply = true
-            }
-        } catch (_: Exception) {
-        }
-        if (bApply) {
-            bitmap = transformBitmap(bitmap, matrix)
-        }
-        val tempFile = File(context.externalCacheDir.toString() + File.separator + "scale.jpg")
+        var bitmap: Bitmap? = null
         var target: Bitmap? = null
         return try {
+            bitmap = BitmapFactory.decodeStream(originalStream)
+            var originalExif: ExifInterface? = null
+            val matrix = Matrix()
+            var bApply = false
+            try {
+                createStream(context, uri)?.use { exifStream ->
+                    originalExif = ExifInterface(exifStream)
+                    if (originalExif?.rotationDegrees != 0) {
+                        matrix.preRotate(originalExif!!.rotationDegrees.toFloat())
+                        bApply = true
+                    }
+                }
+            } catch (_: Exception) {
+            }
+            if (bApply && bitmap != null) {
+                bitmap = transformBitmap(bitmap, matrix)
+            }
+            val safeBitmap = bitmap ?: return Pair(-1, null)
+            val tempFile = File(context.externalCacheDir.toString() + File.separator + "scale.jpg")
             if (tempFile.exists()) {
                 if (!tempFile.delete()) {
                     throw IOException("Unable to delete old image file")
@@ -146,13 +150,13 @@ object UploadUtils {
             if (!tempFile.createNewFile()) {
                 throw IOException("Unable to create new file")
             }
-            val oStream = FileOutputStream(tempFile)
-            target = scaleDown(bitmap, size.toFloat(), true)
-            target.compress(Bitmap.CompressFormat.JPEG, 100, oStream)
-            oStream.flush()
-            oStream.close()
-            if (originalExif != null) {
-                copyExif(originalExif, bitmap.width, bitmap.height, tempFile)
+            target = scaleDown(safeBitmap, size.toFloat(), true)
+            FileOutputStream(tempFile).use { oStream ->
+                target.compress(Bitmap.CompressFormat.JPEG, 100, oStream)
+                oStream.flush()
+            }
+            originalExif?.let {
+                copyExif(it, safeBitmap.width, safeBitmap.height, tempFile)
             }
             Pair(tempFile.length(), tempFile.source())
         } finally {

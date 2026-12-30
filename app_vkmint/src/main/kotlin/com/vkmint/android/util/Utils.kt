@@ -236,7 +236,8 @@ object Utils {
 
     fun clearReactionAssets(account_id: Long) {
         reload_reactions_assets.remove(account_id)
-        reactionsAssets[account_id]?.clear()
+        reload_dialogs.remove(account_id)
+        reactionsAssets.remove(account_id)
     }
 
     fun needReloadDialogs(account_id: Long): Boolean {

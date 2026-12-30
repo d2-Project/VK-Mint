@@ -20,6 +20,7 @@ public:
 
         ParcelEntity entity = parcel->read();
         int8_t ret = entity.readBool();
+        entity.destroy();
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -35,6 +36,7 @@ public:
 
         ParcelEntity entity = parcel->read();
         int8_t ret = entity.readByte();
+        entity.destroy();
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -50,6 +52,7 @@ public:
 
         ParcelEntity entity = parcel->read();
         int32_t ret = entity.readInt();
+        entity.destroy();
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -65,6 +68,7 @@ public:
 
         ParcelEntity entity = parcel->read();
         int64_t ret = entity.readLong();
+        entity.destroy();
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -80,6 +84,7 @@ public:
 
         ParcelEntity entity = parcel->read();
         float ret = entity.readFloat();
+        entity.destroy();
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -95,6 +100,7 @@ public:
 
         ParcelEntity entity = parcel->read();
         double ret = entity.readDouble();
+        entity.destroy();
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -110,6 +116,9 @@ public:
 
         ParcelEntity entity = parcel->read();
         char *ret = entity.readString();
+        if (ret == nullptr) {
+            entity.destroy();
+        }
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -125,6 +134,9 @@ public:
 
         ParcelEntity entity = parcel->read();
         auto *ret = entity.readBinary();
+        if (ret == nullptr) {
+            entity.destroy();
+        }
 
         if (parcel->parcels.empty()) {
             delete parcel;
@@ -143,6 +155,9 @@ public:
     static void forceDestroy(Parcel *parcel) {
         if (parcel == nullptr) {
             return;
+        }
+        for (auto &entity : parcel->parcels) {
+            entity.destroy();
         }
         parcel->parcels.clear();
     }
@@ -377,6 +392,19 @@ private:
             return (int8_t *) (intptr_t) numeric.longValue;
         }
 
+        void destroy() {
+            if (!numeric.longValue) {
+                return;
+            }
+            if (type == Types::TYPE_STRING) {
+                delete[] (char *) (intptr_t) numeric.longValue;
+                numeric.longValue = 0;
+            } else if (type == Types::TYPE_BINARY) {
+                delete[] (int8_t *) (intptr_t) numeric.longValue;
+                numeric.longValue = 0;
+            }
+        }
+
         enum class Types {
             TYPE_NULL,
             TYPE_BOOL,
@@ -555,6 +583,21 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_putNullBinary(JNIEnv *, jobj
     Parcel::putNullBinary(parcel);
 }
 
+static void notifyParcelDestroyed(JNIEnv *env, jobject listener) {
+    if (listener == nullptr) {
+        return;
+    }
+    jclass ref = env->GetObjectClass(listener);
+    if (ref == nullptr) {
+        return;
+    }
+    auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
+    if (method != nullptr) {
+        env->CallVoidMethod(listener, method, 0ll);
+    }
+    env->DeleteLocalRef(ref);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readBoolean(JNIEnv *env, jobject,
                                                                 jlong parcel_native,
@@ -566,12 +609,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readBoolean(JNIEnv *env, job
     auto ret = Parcel::getBoolean(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
 
     return (uint8_t) ret;
@@ -588,12 +626,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readByte(JNIEnv *env, jobjec
     auto ret = Parcel::getByte(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
 
     return ret;
@@ -610,12 +643,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readInt(JNIEnv *env, jobject
     auto ret = Parcel::getInt(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
 
     return ret;
@@ -632,12 +660,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readLong(JNIEnv *env, jobjec
     auto ret = Parcel::getLong(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
 
     return ret;
@@ -654,12 +677,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readFloat(JNIEnv *env, jobje
     auto ret = Parcel::getFloat(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
 
     return ret;
@@ -677,12 +695,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readDouble(JNIEnv *env, jobj
 
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
 
     return ret;
@@ -699,12 +712,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readString(JNIEnv *env, jobj
     auto ret = Parcel::getString(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
     jstring res;
     if (ret != nullptr) {
@@ -727,12 +735,7 @@ Java_dev_ragnarok_fenrir_module_parcel_ParcelNative_readBinary(JNIEnv *env, jobj
     auto ret = Parcel::getBinary(parcel);
 
     if (parcel == nullptr && listener != nullptr) {
-        jweak store_Wlistener = env->NewWeakGlobalRef(listener);
-        jclass ref = env->GetObjectClass(store_Wlistener);
-        auto method = env->GetMethodID(ref, "doUpdateNative", "(J)V");
-        if (ref != nullptr && method != nullptr) {
-            env->CallVoidMethod(store_Wlistener, method, 0ll);
-        }
+        notifyParcelDestroyed(env, listener);
     }
     jbyteArray res;
     if (ret != nullptr) {

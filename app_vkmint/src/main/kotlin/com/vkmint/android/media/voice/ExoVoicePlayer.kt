@@ -174,8 +174,14 @@ class ExoVoicePlayer(context: Context, config: ProxyConfig?) : IVoicePlayer {
     }
 
     override fun release() {
-        exoPlayer?.stop()
-        exoPlayer?.release()
+        try {
+            exoPlayer?.stop()
+            exoPlayer?.release()
+        } finally {
+            exoPlayer = null
+            statusListener = null
+            errorListener = null
+        }
     }
 
     companion object {

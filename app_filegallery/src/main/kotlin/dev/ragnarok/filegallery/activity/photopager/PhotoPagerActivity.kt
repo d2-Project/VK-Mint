@@ -36,6 +36,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.squareup.picasso3.Callback
 import com.squareup.picasso3.Rotatable
 import dev.ragnarok.fenrir.module.FenrirNative
+import dev.ragnarok.fenrir.module.parcel.ParcelNative
 import dev.ragnarok.filegallery.Extra
 import dev.ragnarok.filegallery.R
 import com.vkmint.common.StubAnimatorListener
@@ -91,8 +92,18 @@ class PhotoPagerActivity : BaseMvpActivity<PhotoPagerPresenter, IPhotoPagerView>
 
         var mLastBackPressedTime: Long = 0
 
+        private fun releaseNativeParcelIfRegistered(args: Bundle?) {
+            if (args == null) return
+            val ptr = args.getLong(EXTRA_PHOTOS, 0L)
+            if (ptr != 0L && Utils.isParcelNativeRegistered(ptr)) {
+                Utils.unregisterParcelNative(ptr)
+                ParcelNative.fromNative(ptr).forceDestroy()
+            }
+        }
+
         fun newInstance(context: Context, placeType: Int, args: Bundle?): Intent? {
             if (mLastBackPressedTime + 1000 > System.currentTimeMillis()) {
+                releaseNativeParcelIfRegistered(args)
                 return null
             }
             mLastBackPressedTime = System.currentTimeMillis()

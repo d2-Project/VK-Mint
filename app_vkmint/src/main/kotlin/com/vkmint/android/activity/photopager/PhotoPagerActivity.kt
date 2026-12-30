@@ -75,6 +75,7 @@ import com.vkmint.android.model.Text
 import com.vkmint.android.model.TmpSource
 import com.vkmint.android.model.menu.Item
 import dev.ragnarok.fenrir.module.FenrirNative
+import dev.ragnarok.fenrir.module.parcel.ParcelNative
 import com.vkmint.common.nonNullNoEmpty
 import com.vkmint.android.picasso.PicassoInstance
 import com.vkmint.android.place.Place
@@ -215,8 +216,20 @@ class PhotoPagerActivity : BaseMvpActivity<PhotoPagerPresenter, IPhotoPagerView>
 
         private var mLastBackPressedTime: Long = 0
 
+        private fun releaseNativeParcelIfRegistered(args: Bundle?) {
+            if (args == null) return
+            for (key in arrayOf(EXTRA_PHOTOS, Extra.SOURCE)) {
+                val ptr = args.getLong(key, 0L)
+                if (ptr != 0L && Utils.isParcelNativeRegistered(ptr)) {
+                    Utils.unregisterParcelNative(ptr)
+                    ParcelNative.fromNative(ptr).forceDestroy()
+                }
+            }
+        }
+
         fun newInstance(context: Context, placeType: Int, args: Bundle?): Intent? {
             if (mLastBackPressedTime + 1000 > System.currentTimeMillis()) {
+                releaseNativeParcelIfRegistered(args)
                 return null
             }
             mLastBackPressedTime = System.currentTimeMillis()

@@ -29,6 +29,12 @@ class VKRestProvider(
         }
     }
 
+    fun removeAccount(accountId: Long) {
+        synchronized(restCacheLock) {
+            restCache.remove(accountId)?.stop()
+        }
+    }
+
     override fun provideNormalRest(accountId: Long): Flow<SimplePostHttp> {
         return flow {
             var rest: SimplePostHttp?

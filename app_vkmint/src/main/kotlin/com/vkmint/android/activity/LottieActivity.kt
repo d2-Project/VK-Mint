@@ -172,7 +172,9 @@ class LottieActivity : AppCompatActivity() {
         val file = File(parentDir(), "lottie_view.json")
 
         file.sink().buffer().use { output ->
-            output.writeAll(source)
+            source.use { input ->
+                output.writeAll(input)
+            }
         }
         return file
     }

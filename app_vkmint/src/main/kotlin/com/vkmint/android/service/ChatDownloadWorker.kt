@@ -515,12 +515,12 @@ class ChatDownloadWorker(context: Context, workerParams: WorkerParameters) :
                     ).orEmpty(), "html"
                 )
             )
-            val output: OutputStream = FileOutputStream(html)
-            val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
-            output.write(bom)
-            output.write(main.toByteArray(Charsets.UTF_8))
-            output.flush()
-            output.close()
+            FileOutputStream(html).use { output ->
+                val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+                output.write(bom)
+                output.write(main.toByteArray(Charsets.UTF_8))
+                output.flush()
+            }
             applicationContext.sendBroadcast(
                 @Suppress("deprecation")
                 Intent(
@@ -620,71 +620,70 @@ class ChatDownloadWorker(context: Context, workerParams: WorkerParameters) :
                     ).orEmpty(), "json"
                 )
             )
-            val output = OutputStreamWriter(FileOutputStream(html), Charsets.UTF_8)
-            val bom = charArrayOf('\ufeff')
-            output.write(bom)
-            var offset = 0
-            var isFirst = true
-            if (Peer.getType(owner_id) == PeerType.CHAT) {
-                output.write("{ \"type\": \"chat\", \"chat\": [")
-            } else {
-                output.write("{ \"type\": \"dialog\", \"dialog\": [")
-            }
-            while (true) {
-                if (isStopped) {
-                    if (AppPerms.hasNotificationPermissionSimple(applicationContext)) {
-                        mNotifyManager.cancel(
-                            id.toString(),
-                            NotificationHelper.NOTIFICATION_DOWNLOADING
-                        )
-                    }
-                    output.flush()
-                    output.close()
-                    html.delete()
-                    return
+            OutputStreamWriter(FileOutputStream(html), Charsets.UTF_8).use { output ->
+                val bom = charArrayOf('\ufeff')
+                output.write(bom)
+                var offset = 0
+                var isFirst = true
+                if (Peer.getType(owner_id) == PeerType.CHAT) {
+                    output.write("{ \"type\": \"chat\", \"chat\": [")
+                } else {
+                    output.write("{ \"type\": \"dialog\", \"dialog\": [")
                 }
-                try {
-                    val messages =
-                        messagesRepository.getJsonHistory(account_id, offset, 200, owner_id)
-                            .syncSingle()
-                    if (messages.isEmpty()) break
-                    mBuilder.setContentTitle(applicationContext.getString(R.string.downloading) + " " + offset)
-                    if (AppPerms.hasNotificationPermissionSimple(applicationContext)) {
-                        mNotifyManager.notify(
-                            id.toString(),
-                            NotificationHelper.NOTIFICATION_DOWNLOADING,
-                            mBuilder.build()
-                        )
-                    }
-                    for (i in messages) {
-                        try {
-                            if (isFirst) {
-                                isFirst = false
-                            } else {
-                                output.write(','.code)
-                            }
-                            output.write(i)
-                        } catch (_: Exception) {
+                while (true) {
+                    if (isStopped) {
+                        if (AppPerms.hasNotificationPermissionSimple(applicationContext)) {
+                            mNotifyManager.cancel(
+                                id.toString(),
+                                NotificationHelper.NOTIFICATION_DOWNLOADING
+                            )
                         }
+                        output.flush()
+                        html.delete()
+                        return
                     }
-                    offset += messages.size
-                } catch (_: Throwable) {
-                    break
+                    try {
+                        val messages =
+                            messagesRepository.getJsonHistory(account_id, offset, 200, owner_id)
+                                .syncSingle()
+                        if (messages.isEmpty()) break
+                        mBuilder.setContentTitle(applicationContext.getString(R.string.downloading) + " " + offset)
+                        if (AppPerms.hasNotificationPermissionSimple(applicationContext)) {
+                            mNotifyManager.notify(
+                                id.toString(),
+                                NotificationHelper.NOTIFICATION_DOWNLOADING,
+                                mBuilder.build()
+                            )
+                        }
+                        for (i in messages) {
+                            try {
+                                if (isFirst) {
+                                    isFirst = false
+                                } else {
+                                    output.write(','.code)
+                                }
+                                output.write(i)
+                            } catch (_: Exception) {
+                            }
+                        }
+                        offset += messages.size
+                    } catch (_: Throwable) {
+                        break
+                    }
                 }
+                output.write("], \"vk_api_version\": { \"string\": \"" + Constants.API_VERSION + "\", \"float\": " + Constants.API_VERSION + " }, ")
+                output.write(
+                    "\"page_id\": $owner_id, \"page_title\": \"" + makeLegalFilename(
+                        peer_title ?: return, null
+                    ) + "\""
+                )
+                if (Peer.getType(owner_id) != PeerType.CHAT && Peer.getType(owner_id) != PeerType.GROUP) {
+                    val own = owner as User?
+                    output.write(", \"page_avatar\": \"" + (own ?: return).maxSquareAvatar + "\"")
+                }
+                output.write(" }")
+                output.flush()
             }
-            output.write("], \"vk_api_version\": { \"string\": \"" + Constants.API_VERSION + "\", \"float\": " + Constants.API_VERSION + " }, ")
-            output.write(
-                "\"page_id\": $owner_id, \"page_title\": \"" + makeLegalFilename(
-                    peer_title ?: return, null
-                ) + "\""
-            )
-            if (Peer.getType(owner_id) != PeerType.CHAT && Peer.getType(owner_id) != PeerType.GROUP) {
-                val own = owner as User?
-                output.write(", \"page_avatar\": \"" + (own ?: return).maxSquareAvatar + "\"")
-            }
-            output.write(" }")
-            output.flush()
-            output.close()
             applicationContext.sendBroadcast(
                 @Suppress("deprecation")
                 Intent(

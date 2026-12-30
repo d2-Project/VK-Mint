@@ -79,18 +79,17 @@ class SimplePostHttp(
             )
             val call = client.newCall(request.build())
             try {
-                val response = call.execute()
-                if (!response.isSuccessful && onlySuccessful) {
-                    throw HttpException(response.code)
-                } else {
-                    val ret = if (response.body.isMsgPack()) MsgPack().decodeFromOkioStream(
-                        serial, response.body.source()
-                    ) else kJson.decodeFromBufferedSource(
-                        serial, response.body.source()
-                    )
-                    emit(ret)
+                val ret = call.execute().use { response ->
+                    if (!response.isSuccessful && onlySuccessful) {
+                        throw HttpException(response.code)
+                    }
+                    if (response.body.isMsgPack()) {
+                        MsgPack().decodeFromOkioStream(serial, response.body.source())
+                    } else {
+                        kJson.decodeFromBufferedSource(serial, response.body.source())
+                    }
                 }
-                response.close()
+                emit(ret)
             } catch (e: CancellationException) {
                 call.cancel()
                 throw e

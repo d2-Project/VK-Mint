@@ -130,6 +130,7 @@ class UploadManagerImpl(
     }
 
     private fun startWithNotification() {
+        notificationUpdateDisposable.clear()
         updateNotification(null)
         notificationUpdateDisposable.add(
             observeProgress().sharedFlowToMain {

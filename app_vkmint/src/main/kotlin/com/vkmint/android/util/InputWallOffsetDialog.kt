@@ -64,7 +64,14 @@ class InputWallOffsetDialog internal constructor(
             dialog.dismiss()
         }
 
+        val focusRunnable = Runnable {
+            val inputMethodManager =
+                context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
+            inputMethodManager?.showSoftInput(input, 0)
+        }
         builder.setOnDismissListener {
+            disposable.cancel()
+            input.removeCallbacks(focusRunnable)
             if (!onHasResult) {
                 callback?.onCanceled()
             }
@@ -72,11 +79,7 @@ class InputWallOffsetDialog internal constructor(
 
         builder.show()
         input.requestFocus()
-        input.postDelayed({
-            val inputMethodManager =
-                context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
-            inputMethodManager?.showSoftInput(input, 0)
-        }, 500)
+        input.postDelayed(focusRunnable, 500)
         input.addTextChangedListener(object : TextWatcherAdapter() {
             override fun afterTextChanged(s: Editable?) {
                 disposable.cancel()
